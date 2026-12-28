@@ -67,10 +67,10 @@
           <img src="HEZZI_LOGO_2023.png" alt="HEZZI Logo" class="brand-logo-img brand-logo-img--auth">
         </div>
 
-        <span class="eyebrow">Member Verification</span>
-        <h1 class="auth-card-title">Sign in to hezziclub.com</h1>
-        <p class="auth-card-subtitle">
-          A verified <strong>@gmail.com</strong> (or <strong>@hezziclub.com</strong>) address is required to access the HEZZI member dashboard.
+        <span class="eyebrow">Member Access</span>
+        <h1 class="auth-card-title" id="authCardTitle">Welcome to hezziclub.com</h1>
+        <p class="auth-card-subtitle" id="authCardSubtitle">
+          Sign in with Google or use your email and password to access the HEZZI member dashboard.
         </p>
 
         <div id="authErrorBox" class="alert alert-error hidden" role="alert" style="margin-top: 18px;">
@@ -78,85 +78,155 @@
           <span id="authErrorText"></span>
         </div>
 
-        <!-- Step 1: Enter Gmail / Google Sign-In -->
-        <div id="authStepEmail" style="margin-top: 24px;">
-          <!-- Live GIS button mounts here when GOOGLE_CLIENT_ID is set -->
+        <div style="margin-top: 22px;">
+          <!-- Live Google Identity Services button mounts here when GOOGLE_CLIENT_ID is configured -->
           <div id="gisButtonMount" class="gis-button-mount hidden"></div>
 
-          <!-- Styled fallback button that focuses Gmail verification in preview mode -->
-          <button type="button" id="googlePreviewBtn" class="google-btn">
+          <!-- Google Sign-In button (opens clean preview picker while GOOGLE_CLIENT_ID is empty) -->
+          <button type="button" id="googleSignInBtn" class="google-btn">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
               <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
               <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
               <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
             </svg>
-            Continue with Google (Gmail)
+            Sign in with Google
           </button>
 
-          <div class="auth-divider">Verify Gmail Address</div>
+          <div class="auth-divider">or with email &amp; password</div>
 
-          <form id="emailVerifyForm" class="auth-form" novalidate>
+          <!-- Sign In / Sign Up Switcher -->
+          <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+            <button type="button" role="tab" id="tabSignIn" class="auth-tab is-active" aria-selected="true" aria-controls="signInForm">Sign In</button>
+            <button type="button" role="tab" id="tabSignUp" class="auth-tab" aria-selected="false" aria-controls="signUpForm">Sign Up</button>
+          </div>
+
+          <!-- Email & Password Sign In Form -->
+          <form id="signInForm" class="auth-form" role="tabpanel" aria-labelledby="tabSignIn" novalidate>
             <div class="field">
-              <label for="authEmailInput">Gmail Address</label>
+              <label for="signInEmail">Email Address</label>
               <input
                 type="email"
-                id="authEmailInput"
+                id="signInEmail"
                 class="input"
-                placeholder="yourname@gmail.com"
+                placeholder="you@example.com"
                 autocomplete="email"
                 required
               >
-              <span class="hint">Only verified @gmail.com or @hezziclub.com emails are accepted.</span>
             </div>
 
-            <button type="submit" id="sendCodeBtn" class="btn btn-primary btn-lg btn-full">
-              Send Verification Code
+            <div class="field">
+              <label for="signInPassword">Password</label>
+              <div class="password-wrap">
+                <input
+                  type="password"
+                  id="signInPassword"
+                  class="input"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  required
+                >
+                <button type="button" class="password-toggle" data-toggle-password="signInPassword" aria-label="Show password">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" id="signInSubmitBtn" class="btn btn-primary btn-lg btn-full">
+              Sign In
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </button>
+
+            <p class="auth-switch-hint">
+              New to HEZZI? <button type="button" id="switchToSignUpLink">Create an account</button>
+            </p>
+          </form>
+
+          <!-- Email & Password Sign Up Form -->
+          <form id="signUpForm" class="auth-form hidden" role="tabpanel" aria-labelledby="tabSignUp" novalidate>
+            <div class="field">
+              <label for="signUpName">Full Name</label>
+              <input
+                type="text"
+                id="signUpName"
+                class="input"
+                placeholder="Jordan Taylor"
+                autocomplete="name"
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="signUpEmail">Email Address</label>
+              <input
+                type="email"
+                id="signUpEmail"
+                class="input"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="signUpPassword">Password</label>
+              <div class="password-wrap">
+                <input
+                  type="password"
+                  id="signUpPassword"
+                  class="input"
+                  placeholder="At least 8 characters"
+                  autocomplete="new-password"
+                  required
+                >
+                <button type="button" class="password-toggle" data-toggle-password="signUpPassword" aria-label="Show password">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <div class="strength-row" aria-live="polite">
+                <div class="strength-bars">
+                  <div class="strength-bar" data-sbar="1"></div>
+                  <div class="strength-bar" data-sbar="2"></div>
+                  <div class="strength-bar" data-sbar="3"></div>
+                  <div class="strength-bar" data-sbar="4"></div>
+                </div>
+                <span id="strengthLabel" class="strength-label">Min 8 chars</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="signUpConfirm">Confirm Password</label>
+              <div class="password-wrap">
+                <input
+                  type="password"
+                  id="signUpConfirm"
+                  class="input"
+                  placeholder="Re-enter your password"
+                  autocomplete="new-password"
+                  required
+                >
+                <button type="button" class="password-toggle" data-toggle-password="signUpConfirm" aria-label="Show password">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" id="signUpSubmitBtn" class="btn btn-primary btn-lg btn-full">
+              Create Account
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+
+            <p class="auth-switch-hint">
+              Already have an account? <button type="button" id="switchToSignInLink">Sign in</button>
+            </p>
           </form>
 
           <div id="previewAuthNote" class="alert alert-yellow" style="margin-top: 18px;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
             <div>
-              <strong>Preview Verification Mode:</strong> Live Google OAuth activates automatically once your Google Cloud <code>GOOGLE_CLIENT_ID</code> is added to <code>auth.js</code>.
+              <strong>Interactive Preview:</strong> Try <em>Sign in with Google</em> or create an <em>Email &amp; Password</em> account (stored locally in your browser until live Google OAuth &amp; a backend auth provider are connected).
             </div>
           </div>
-        </div>
-
-        <!-- Step 2: Enter 6-Digit Verification Code -->
-        <div id="authStepCode" class="hidden" style="margin-top: 24px;">
-          <div class="auth-code-banner">
-            <div>
-              <div class="auth-code-label">Preview Confirmation Code</div>
-              <div class="auth-code-sub">Generated for <strong id="pendingEmailLabel"></strong></div>
-            </div>
-            <div id="previewCodeDisplay" class="auth-code-value">000000</div>
-          </div>
-
-          <form id="codeVerifyForm" class="auth-form" style="margin-top: 18px;" novalidate>
-            <div class="field">
-              <label for="authCodeInput">Enter 6-Digit Verification Code</label>
-              <input
-                type="text"
-                id="authCodeInput"
-                class="input input-otp"
-                inputmode="numeric"
-                maxlength="6"
-                placeholder="000000"
-                autocomplete="one-time-code"
-                required
-              >
-            </div>
-
-            <button type="submit" id="confirmCodeBtn" class="btn btn-primary btn-lg btn-full">
-              Verify &amp; Enter Dashboard
-            </button>
-
-            <button type="button" id="backToEmailBtn" class="btn btn-ghost btn-full">
-              Use a different Gmail address
-            </button>
-          </form>
         </div>
 
         <div class="auth-footer-note">
@@ -175,7 +245,7 @@
     <!-- Subtle Preview Mode Notice Ribbon -->
     <div id="modeRibbon" class="mode-ribbon hidden">
       <div class="mode-ribbon-inner">
-        <span><strong>Preview Auth Active:</strong> Signed in via local Gmail verification. Add <code>GOOGLE_CLIENT_ID</code> in <code>auth.js</code> to enable live Google Sign-In.</span>
+        <span><strong>Preview Auth Active:</strong> Signed in locally for testing. Connect <code>GOOGLE_CLIENT_ID</code> and a backend auth database (e.g. Clerk / Better Auth) before production launch.</span>
         <button type="button" id="dismissRibbonBtn" class="mode-ribbon-dismiss">Dismiss</button>
       </div>
     </div>
@@ -296,7 +366,7 @@
         <div class="welcome-strip">
           <div class="welcome-strip-inner">
             <div class="welcome-text">
-              Welcome back, <strong id="homeWelcomeName">Member</strong> · Verified via Gmail (<span id="homeWelcomeEmail" class="mono"></span>)
+              Welcome back, <strong id="homeWelcomeName">Member</strong> · Signed in via <span id="homeWelcomeProvider">Member Account</span> (<span id="homeWelcomeEmail" class="mono"></span>)
             </div>
             <div class="quick-metrics">
               <div class="quick-metric">
@@ -790,7 +860,7 @@
                       <input type="text" id="contactName" class="input" placeholder="Your name" required>
                     </div>
                     <div class="field">
-                      <label for="contactEmail">Verified Gmail</label>
+                      <label for="contactEmail">Account Email</label>
                       <input type="email" id="contactEmail" class="input" readonly required>
                     </div>
                   </div>
@@ -932,7 +1002,7 @@
             <input type="text" id="regName" class="input" required>
           </div>
           <div class="field">
-            <label for="regEmail">Verified Gmail</label>
+            <label for="regEmail">Account Email</label>
             <input type="email" id="regEmail" class="input" readonly required>
           </div>
           <div class="field">
@@ -946,6 +1016,61 @@
           <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; flex-wrap: wrap;">
             <button type="button" class="btn btn-outline" data-close-modal="registerModal">Cancel</button>
             <button type="submit" class="btn btn-primary">Confirm Registration</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview Google Sign-In Picker Modal (shown only when GOOGLE_CLIENT_ID is empty) -->
+  <div id="googlePreviewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="googlePreviewModalTitle">
+    <div class="modal modal--narrow">
+      <button type="button" class="modal-close" data-close-modal="googlePreviewModal" aria-label="Close modal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="modal-content">
+        <span class="eyebrow">Google Sign-In · Preview</span>
+        <h2 id="googlePreviewModalTitle" class="modal-title">Choose a Google Account</h2>
+        <p style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.55;">
+          Preview picker for testing. Adding your Google Cloud <code>GOOGLE_CLIENT_ID</code> to <code>auth.js</code> replaces this modal with Google's live OAuth prompt.
+        </p>
+
+        <div class="google-picker-list">
+          <button type="button" class="google-picker-item" data-google-quick data-name="Alex Rivera" data-email="alex.rivera@gmail.com">
+            <span class="google-picker-avatar">A</span>
+            <div>
+              <div class="google-picker-name">Alex Rivera</div>
+              <div class="google-picker-email">alex.rivera@gmail.com</div>
+            </div>
+          </button>
+          <button type="button" class="google-picker-item" data-google-quick data-name="HEZZI Member" data-email="member@hezziclub.com">
+            <span class="google-picker-avatar">H</span>
+            <div>
+              <div class="google-picker-name">HEZZI Member</div>
+              <div class="google-picker-email">member@hezziclub.com</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="auth-divider" style="margin: 14px 0;">or use another Gmail</div>
+
+        <div id="googlePreviewError" class="alert alert-error hidden" role="alert" style="margin-bottom: 12px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span id="googlePreviewErrorText"></span>
+        </div>
+
+        <form id="googlePreviewForm" class="auth-form" novalidate>
+          <div class="field">
+            <label for="googlePreviewName">Display Name (Optional)</label>
+            <input type="text" id="googlePreviewName" class="input" placeholder="Your name">
+          </div>
+          <div class="field">
+            <label for="googlePreviewEmail">Gmail Address</label>
+            <input type="email" id="googlePreviewEmail" class="input" placeholder="you@gmail.com" required>
+          </div>
+          <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline" data-close-modal="googlePreviewModal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Continue with Google</button>
           </div>
         </form>
       </div>

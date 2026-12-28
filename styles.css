@@ -653,6 +653,172 @@ a {
   width: 100%;
 }
 
+/* Segmented Sign In / Sign Up Tabs */
+.auth-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+
+.auth-tab {
+  padding: 9px 12px;
+  border-radius: calc(var(--radius-sm) - 2px);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: background-color var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.auth-tab:hover {
+  color: var(--text-primary);
+}
+
+.auth-tab.is-active {
+  background: var(--white);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Password Input With Visibility Toggle */
+.password-wrap {
+  position: relative;
+}
+
+.password-wrap .input {
+  padding-right: 44px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: color var(--t-fast), background-color var(--t-fast);
+}
+
+.password-toggle:hover {
+  color: var(--text-primary);
+  background: var(--surface-alt);
+}
+
+.password-toggle svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Password Strength Bar */
+.strength-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.strength-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  flex: 1;
+}
+
+.strength-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  transition: background-color var(--t-fast);
+}
+
+.strength-bar.is-weak { background: #C53030; }
+.strength-bar.is-fair { background: #D69E2E; }
+.strength-bar.is-good { background: var(--forest-500); }
+.strength-bar.is-strong { background: var(--forest-800); }
+
+.strength-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  min-width: 60px;
+  text-align: right;
+}
+
+.auth-switch-hint {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.auth-switch-hint button {
+  color: var(--forest-800);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Preview Google Account Picker Modal */
+.google-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+.google-picker-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  text-align: left;
+  transition: border-color var(--t-fast), background-color var(--t-fast);
+}
+
+.google-picker-item:hover {
+  border-color: var(--forest-800);
+  background: var(--forest-50);
+}
+
+.google-picker-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--forest-800);
+  color: var(--yellow);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.google-picker-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.google-picker-email {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 .auth-code-banner {
   background: var(--forest-50);
   border: 1px solid rgba(27, 67, 50, 0.25);
@@ -736,7 +902,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 14px;
 }
 
 .brand-link {
@@ -759,8 +925,9 @@ a {
 .nav-tabs {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   height: 100%;
+  min-width: 0;
 }
 
 .nav-tab {
@@ -769,8 +936,8 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0 13px;
-  font-size: 13.5px;
+  padding: 0 10px;
+  font-size: 13px;
   font-weight: 500;
   color: #C4CCC7;
   transition: color var(--t-fast);
@@ -789,8 +956,8 @@ a {
 .nav-tab.is-active::after {
   content: '';
   position: absolute;
-  left: 12px;
-  right: 12px;
+  left: 10px;
+  right: 10px;
   bottom: 0;
   height: 3px;
   background: var(--yellow);
@@ -807,19 +974,19 @@ a {
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
 .user-pill {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   background: #171B18;
   border: 1px solid rgba(255, 255, 255, 0.13);
   border-radius: 999px;
   padding: 4px 12px 4px 5px;
-  max-width: 230px;
+  max-width: 185px;
 }
 
 .user-avatar {
@@ -2443,10 +2610,13 @@ a {
 /* ============================================================================
    RESPONSIVE BREAKPOINTS
    ============================================================================ */
-@media (max-width: 1120px) {
+@media (max-width: 1290px) {
   .brand-sub {
     display: none;
   }
+}
+
+@media (max-width: 1120px) {
   .hub-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

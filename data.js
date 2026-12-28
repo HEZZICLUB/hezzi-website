@@ -288,8 +288,8 @@ window.HEZZI_DATA = {
 
   faqs: [
     {
-      q: 'Why do I need a Gmail address to sign in?',
-      a: 'We use Google / Gmail verification to keep our member dashboard, event registrations, and upcoming wellness tracking tools protected for real community members without requiring you to manage another password.',
+      q: 'How can I sign in or create a HEZZI Club account?',
+      a: 'You can either use "Sign in with Google" or create an account with your email and password on the Sign Up tab. Both methods give you access to event registrations, tournament archives, and the upcoming Wellness Tracking Portal.',
     },
     {
       q: 'When will the Wellness Tracking Portal launch?',
