@@ -192,13 +192,18 @@ const HezziAuth = (() => {
     if (!clerkInstance) return;
     activeAuthView = mode === 'signup' ? 'signup' : 'signin';
 
+    const redirectUrl = window.location.origin + window.location.pathname;
+
     if (activeAuthView === 'signup') {
       if (signInEl) signInEl.classList.add('hidden');
       if (signUpEl) {
         signUpEl.classList.remove('hidden');
         if (!signUpMounted) {
           clerkInstance.mountSignUp(signUpEl, {
-            routing: 'virtual',
+            routing: 'hash',
+            oauthFlow: 'popup',
+            fallbackRedirectUrl: redirectUrl,
+            signInFallbackRedirectUrl: redirectUrl,
             appearance: CLERK_APPEARANCE,
           });
           signUpMounted = true;
@@ -210,7 +215,11 @@ const HezziAuth = (() => {
         signInEl.classList.remove('hidden');
         if (!signInMounted) {
           clerkInstance.mountSignIn(signInEl, {
-            routing: 'virtual',
+            routing: 'hash',
+            oauthFlow: 'popup',
+            transferable: true,
+            fallbackRedirectUrl: redirectUrl,
+            signUpFallbackRedirectUrl: redirectUrl,
             appearance: CLERK_APPEARANCE,
           });
           signInMounted = true;
