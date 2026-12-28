@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HEZZI Club | Member Dashboard — Wellness Through Sports</title>
   <meta name="description" content="HEZZI Club member dashboard featuring the 2026 Wellness Story (Acatenango Hike & Toronto TCS Marathon), wellness portal roadmap, event registrations, tournament archives, and club mission.">
   <meta name="theme-color" content="#0B0D0C">
@@ -70,16 +70,17 @@
     <main class="auth-panel">
       <div class="auth-card">
         <div class="auth-mobile-logo">
-          <img src="HEZZI_LOGO_2023.png" alt="HEZZI Logo" class="brand-logo-img brand-logo-img--auth">
+          <img src="HEZZI_LOGO_2023.png" alt="HEZZI Logo" class="brand-logo-img brand-logo-img--mobile">
+          <span class="auth-mobile-meta">Non-Profit · Wellness Through Sports</span>
         </div>
 
         <span class="eyebrow">Member Access · Powered by Clerk</span>
         <h1 class="auth-card-title" id="authCardTitle">Welcome to hezziclub.com</h1>
         <p class="auth-card-subtitle" id="authCardSubtitle">
-          Sign in with Google or create an account with your email and password.
+          Sign in with Google or email &amp; password.
         </p>
 
-        <div id="authErrorBox" class="alert alert-error hidden" role="alert" style="margin-top: 18px;">
+        <div id="authErrorBox" class="alert alert-error hidden" role="alert" style="margin-top: 12px;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
           <div>
             <span id="authErrorText"></span>
@@ -89,7 +90,7 @@
           </div>
         </div>
 
-        <div style="margin-top: 20px;">
+        <div class="auth-widget-wrap">
           <!-- Sign In / Sign Up Switcher -->
           <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
             <button type="button" role="tab" id="tabSignIn" class="auth-tab is-active" aria-selected="true">Sign In</button>

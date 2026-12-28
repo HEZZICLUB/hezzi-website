@@ -33,6 +33,7 @@ const HezziAuth = (() => {
       colorInputText: '#101412',
       colorNeutral: '#101412',
       borderRadius: '6px',
+      spacingUnit: '0.85rem',
       fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
       fontFamilyButtons: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
     },
@@ -40,24 +41,55 @@ const HezziAuth = (() => {
       rootBox: { width: '100%' },
       cardBox: {
         width: '100%',
+        maxWidth: '100%',
         boxShadow: 'none',
         border: '1px solid #D5DBD7',
         borderRadius: '10px',
       },
       card: {
         boxShadow: 'none',
-        padding: '24px 24px 20px',
+        padding: '16px 20px 14px',
+        gap: '12px',
+      },
+      header: {
+        gap: '4px',
       },
       headerTitle: {
         fontFamily: "'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif",
+        fontSize: '18px',
         fontWeight: '700',
         letterSpacing: '-0.025em',
+      },
+      headerSubtitle: {
+        fontSize: '12.5px',
+      },
+      main: {
+        gap: '12px',
+      },
+      dividerRow: {
+        margin: '0',
+      },
+      form: {
+        gap: '10px',
+      },
+      formFieldRow: {
+        gap: '6px',
+      },
+      formFieldLabel: {
+        fontSize: '12.5px',
+        fontWeight: '600',
+      },
+      formFieldInput: {
+        fontSize: '16px', // prevents iOS Safari auto-zoom on focus
+        padding: '8px 12px',
+        minHeight: '40px',
       },
       formButtonPrimary: {
         backgroundColor: '#1B4332',
         color: '#FFFFFF',
         fontWeight: '600',
         fontSize: '14px',
+        minHeight: '40px',
         '&:hover': {
           backgroundColor: '#23533E',
         },
@@ -65,9 +97,17 @@ const HezziAuth = (() => {
       socialButtonsBlockButton: {
         border: '1px solid #B7C0BB',
         fontWeight: '600',
+        fontSize: '13.5px',
+        minHeight: '40px',
         '&:hover': {
           backgroundColor: '#F4F5F3',
         },
+      },
+      footer: {
+        background: '#F4F5F3',
+      },
+      footerAction: {
+        padding: '10px 16px',
       },
       footerActionLink: {
         color: '#1B4332',
