@@ -1,321 +1,276 @@
 /**
- * HEZZI Club — Authentication Module (Google Sign-In + Email & Password)
+ * HEZZI Club — Clerk Authentication Module (Core 3 / ClerkJS v6)
  * --------------------------------------------------------------------------
- * LIVE GOOGLE OAUTH SETUP:
- *   1. Create an OAuth 2.0 Web Client ID in Google Cloud Console.
- *   2. Add Authorized JavaScript origins:
- *        - https://hezziclub.com
- *        - https://www.hezziclub.com
- *        - https://*.vercel.app (preview deployments if testing GIS)
- *   3. Paste the public Client ID into GOOGLE_CLIENT_ID below.
+ * Uses the PUBLIC Clerk Publishable Key provisioned via Vercel Marketplace
+ * (NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY). Never place CLERK_SECRET_KEY in any
+ * frontend file.
  *
- * NOTE ON PREVIEW MODE:
- *   When GOOGLE_CLIENT_ID is empty and no backend database is connected,
- *   Email & Password accounts and Preview Google Sign-In run locally in the
- *   browser (localStorage with salted SHA-256 password hashing). Before storing
- *   real member health data in production, connect a server-verified auth
- *   provider such as Clerk, Better Auth + Neon Postgres, or Auth0.
+ * When switching from Clerk Development (`pk_test_...`) to Production
+ * (`pk_live_...`) for hezziclub.com, replace PUBLISHABLE_KEY below and the
+ * `src` / `data-clerk-publishable-key` attributes in index.html.
  */
 
-window.HEZZI_AUTH_CONFIG = {
-  GOOGLE_CLIENT_ID: '', // e.g. '123456789-abcdef.apps.googleusercontent.com'
-  ALLOWED_GOOGLE_DOMAINS: ['gmail.com', 'googlemail.com', 'hezziclub.com'],
-  SESSION_KEY: 'hezzi_member_session_v2',
-  USERS_KEY: 'hezzi_preview_users_v1',
+window.HEZZI_CLERK_CONFIG = {
+  PUBLISHABLE_KEY: 'pk_test_cmVsYXhlZC1tb3RoLTE5MTIuY2xlcmsuYWNjb3VudHMuZGV2JA',
 };
 
 const HezziAuth = (() => {
-  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  let clerkInstance = null;
+  let uiLoadedPromise = null;
+  let signInMounted = false;
+  let signUpMounted = false;
+  let activeAuthView = 'signin';
+  let userButtonsMounted = false;
 
-  function normalizeEmail(raw) {
-    return (raw || '').trim().toLowerCase();
-  }
+  const CLERK_APPEARANCE = {
+    variables: {
+      colorPrimary: '#1B4332',
+      colorPrimaryForeground: '#FFFFFF',
+      colorBackground: '#FFFFFF',
+      colorText: '#101412',
+      colorTextSecondary: '#48514C',
+      colorInputBackground: '#FFFFFF',
+      colorInputText: '#101412',
+      colorNeutral: '#101412',
+      borderRadius: '6px',
+      fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+      fontFamilyButtons: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+    },
+    elements: {
+      rootBox: { width: '100%' },
+      cardBox: {
+        width: '100%',
+        boxShadow: 'none',
+        border: '1px solid #D5DBD7',
+        borderRadius: '10px',
+      },
+      card: {
+        boxShadow: 'none',
+        padding: '24px 24px 20px',
+      },
+      headerTitle: {
+        fontFamily: "'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif",
+        fontWeight: '700',
+        letterSpacing: '-0.025em',
+      },
+      formButtonPrimary: {
+        backgroundColor: '#1B4332',
+        color: '#FFFFFF',
+        fontWeight: '600',
+        fontSize: '14px',
+        '&:hover': {
+          backgroundColor: '#23533E',
+        },
+      },
+      socialButtonsBlockButton: {
+        border: '1px solid #B7C0BB',
+        fontWeight: '600',
+        '&:hover': {
+          backgroundColor: '#F4F5F3',
+        },
+      },
+      footerActionLink: {
+        color: '#1B4332',
+        fontWeight: '700',
+      },
+      userButtonAvatarBox: {
+        width: '32px',
+        height: '32px',
+        border: '2px solid #FFD000',
+      },
+    },
+  };
 
-  function isValidEmail(raw) {
-    return EMAIL_REGEX.test(normalizeEmail(raw));
-  }
-
-  function isValidGoogleEmail(raw) {
-    const email = normalizeEmail(raw);
-    if (!isValidEmail(email)) return false;
-    const domain = email.split('@')[1];
-    return window.HEZZI_AUTH_CONFIG.ALLOWED_GOOGLE_DOMAINS.includes(domain);
-  }
-
-  function deriveDisplayName(email) {
-    const local = normalizeEmail(email).split('@')[0] || 'Member';
-    return local
-      .replace(/[._-]+/g, ' ')
-      .split(' ')
-      .filter(Boolean)
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join(' ');
-  }
-
-  function getUsers() {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(window.HEZZI_AUTH_CONFIG.USERS_KEY) || '{}');
-      return parsed && typeof parsed === 'object' ? parsed : {};
-    } catch {
-      return {};
+  function deriveClerkDomain(publishableKey) {
+    const parts = String(publishableKey || '').split('_');
+    if (parts.length < 3) {
+      throw new Error('Invalid Clerk publishable key format.');
     }
+    const decoded = atob(parts.slice(2).join('_'));
+    return decoded.replace(/\$+$/, '');
   }
 
-  function saveUsers(users) {
-    localStorage.setItem(window.HEZZI_AUTH_CONFIG.USERS_KEY, JSON.stringify(users));
-  }
-
-  function randomSalt() {
-    if (window.crypto?.getRandomValues) {
-      const bytes = new Uint8Array(16);
-      window.crypto.getRandomValues(bytes);
-      return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-    }
-    return String(Date.now()) + Math.random().toString(16).slice(2);
-  }
-
-  async function hashPassword(password, salt) {
-    const input = `${salt}:${password}`;
-    if (window.crypto?.subtle) {
-      const data = new TextEncoder().encode(input);
-      const digest = await window.crypto.subtle.digest('SHA-256', data);
-      return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
-    }
-    // Lightweight fallback only if Web Crypto is unavailable
-    let h = 2166136261;
-    for (let i = 0; i < input.length; i++) {
-      h ^= input.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return `fnv_${(h >>> 0).toString(16)}`;
-  }
-
-  function scorePassword(password) {
-    const pw = String(password || '');
-    if (!pw) return { score: 0, label: '' };
-    let score = 0;
-    if (pw.length >= 8) score++;
-    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
-    if (/\d/.test(pw)) score++;
-    if (/[^A-Za-z0-9]/.test(pw) || pw.length >= 12) score++;
-    const labels = ['Too short', 'Weak', 'Fair', 'Good', 'Strong'];
-    return { score, label: labels[score] || 'Weak' };
-  }
-
-  function parseJwtPayload(token) {
-    const parts = token.split('.');
-    if (parts.length !== 3) throw new Error('Invalid credential format');
-    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
-    return JSON.parse(atob(padded));
-  }
-
-  function getSession() {
-    try {
-      const raw = localStorage.getItem(window.HEZZI_AUTH_CONFIG.SESSION_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (!parsed || !parsed.email || !isValidEmail(parsed.email)) {
-        return null;
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) {
+        if (existing.dataset.loaded === 'true') {
+          resolve();
+          return;
+        }
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)), { once: true });
+        return;
       }
-      return parsed;
-    } catch {
-      return null;
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      script.onload = () => {
+        script.dataset.loaded = 'true';
+        resolve();
+      };
+      script.onerror = () => reject(new Error(`Failed to load ${src}`));
+      document.head.appendChild(script);
+    });
+  }
+
+  async function waitForWindowClerk(timeoutMs = 12000) {
+    const start = Date.now();
+    while (!window.Clerk) {
+      if (Date.now() - start > timeoutMs) {
+        throw new Error('Timed out loading Clerk authentication script.');
+      }
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    return window.Clerk;
+  }
+
+  async function ensureUiBundle(domain) {
+    if (window.__internal_ClerkUICtor) return window.__internal_ClerkUICtor;
+    if (!uiLoadedPromise) {
+      uiLoadedPromise = loadScript(`https://${domain}/npm/@clerk/ui@1/dist/ui.browser.js`);
+    }
+    await uiLoadedPromise;
+    return window.__internal_ClerkUICtor;
+  }
+
+  function toSession(user) {
+    if (!user) return null;
+    const primaryEmail =
+      user.primaryEmailAddress?.emailAddress ||
+      user.emailAddresses?.[0]?.emailAddress ||
+      '';
+    const fullName =
+      user.fullName ||
+      [user.firstName, user.lastName].filter(Boolean).join(' ') ||
+      (primaryEmail ? primaryEmail.split('@')[0] : 'HEZZI Member');
+    const hasGoogle = Array.isArray(user.externalAccounts)
+      ? user.externalAccounts.some((acc) => String(acc.provider || '').includes('google'))
+      : false;
+
+    return {
+      id: user.id,
+      email: primaryEmail,
+      name: fullName,
+      picture: user.imageUrl || '',
+      provider: hasGoogle ? 'Google (Clerk)' : 'Clerk Account',
+    };
+  }
+
+  async function init(onSessionChange) {
+    const key = window.HEZZI_CLERK_CONFIG.PUBLISHABLE_KEY;
+    if (!key) {
+      throw new Error('Missing Clerk publishable key.');
+    }
+    const domain = deriveClerkDomain(key);
+
+    // Load Core 3 UI constructor alongside ClerkJS browser bundle
+    const [, clerk] = await Promise.all([
+      ensureUiBundle(domain),
+      waitForWindowClerk(),
+    ]);
+
+    const loadOptions = {
+      appearance: CLERK_APPEARANCE,
+    };
+    if (window.__internal_ClerkUICtor) {
+      loadOptions.ui = { ClerkUI: window.__internal_ClerkUICtor };
+    }
+
+    await clerk.load(loadOptions);
+    clerkInstance = clerk;
+
+    clerk.addListener(({ user }) => {
+      onSessionChange(toSession(user));
+    });
+
+    return toSession(clerk.user);
+  }
+
+  function mountAuthView(mode, signInEl, signUpEl) {
+    if (!clerkInstance) return;
+    activeAuthView = mode === 'signup' ? 'signup' : 'signin';
+
+    if (activeAuthView === 'signup') {
+      if (signInEl) signInEl.classList.add('hidden');
+      if (signUpEl) {
+        signUpEl.classList.remove('hidden');
+        if (!signUpMounted) {
+          clerkInstance.mountSignUp(signUpEl, {
+            routing: 'virtual',
+            appearance: CLERK_APPEARANCE,
+          });
+          signUpMounted = true;
+        }
+      }
+    } else {
+      if (signUpEl) signUpEl.classList.add('hidden');
+      if (signInEl) {
+        signInEl.classList.remove('hidden');
+        if (!signInMounted) {
+          clerkInstance.mountSignIn(signInEl, {
+            routing: 'virtual',
+            appearance: CLERK_APPEARANCE,
+          });
+          signInMounted = true;
+        }
+      }
     }
   }
 
-  function saveSession(session) {
-    localStorage.setItem(window.HEZZI_AUTH_CONFIG.SESSION_KEY, JSON.stringify(session));
-  }
-
-  function signOut() {
-    localStorage.removeItem(window.HEZZI_AUTH_CONFIG.SESSION_KEY);
-    if (window.google?.accounts?.id) {
+  function unmountAuthViews(signInEl, signUpEl) {
+    if (!clerkInstance) return;
+    if (signInMounted && signInEl) {
       try {
-        window.google.accounts.id.disableAutoSelect();
+        clerkInstance.unmountSignIn(signInEl);
       } catch {
-        // Ignore GIS cleanup issues
+        // Safe cleanup
       }
+      signInMounted = false;
     }
-  }
-
-  function isLiveGoogleConfigured() {
-    return Boolean(
-      window.HEZZI_AUTH_CONFIG.GOOGLE_CLIENT_ID &&
-      window.HEZZI_AUTH_CONFIG.GOOGLE_CLIENT_ID.trim().length > 10
-    );
-  }
-
-  function handleGoogleCredential(response, onSuccess, onError) {
-    try {
-      const payload = parseJwtPayload(response.credential);
-      const email = normalizeEmail(payload.email);
-
-      if (!payload.email_verified) {
-        onError('This Google account email is not verified. Please use a verified Google account.');
-        return;
+    if (signUpMounted && signUpEl) {
+      try {
+        clerkInstance.unmountSignUp(signUpEl);
+      } catch {
+        // Safe cleanup
       }
-      if (!isValidEmail(email)) {
-        onError('Could not read a valid email address from Google Sign-In.');
-        return;
-      }
-
-      const session = {
-        email,
-        name: payload.name || deriveDisplayName(email),
-        picture: payload.picture || '',
-        provider: 'Google',
-        verifiedAt: new Date().toISOString(),
-        mode: 'google_oauth',
-      };
-      saveSession(session);
-      onSuccess(session);
-    } catch {
-      onError('Could not verify your Google sign-in token. Please try again.');
+      signUpMounted = false;
     }
   }
 
-  function initGoogleButton(mountEl, onSuccess, onError) {
-    if (!isLiveGoogleConfigured() || !mountEl) return false;
-    if (!window.google?.accounts?.id) return false;
-
-    window.google.accounts.id.initialize({
-      client_id: window.HEZZI_AUTH_CONFIG.GOOGLE_CLIENT_ID,
-      callback: (res) => handleGoogleCredential(res, onSuccess, onError),
-      auto_select: false,
-      cancel_on_tap_outside: true,
-    });
-
-    window.google.accounts.id.renderButton(mountEl, {
-      theme: 'outline',
-      size: 'large',
-      width: 360,
-      text: 'signin_with',
-      shape: 'rectangular',
-    });
-    return true;
+  function mountUserButtons(desktopEl, mobileEl) {
+    if (!clerkInstance || userButtonsMounted) return;
+    if (desktopEl) {
+      clerkInstance.mountUserButton(desktopEl, {
+        afterSignOutUrl: window.location.pathname,
+        appearance: CLERK_APPEARANCE,
+      });
+    }
+    if (mobileEl) {
+      clerkInstance.mountUserButton(mobileEl, {
+        afterSignOutUrl: window.location.pathname,
+        appearance: CLERK_APPEARANCE,
+      });
+    }
+    userButtonsMounted = true;
   }
 
-  function signInWithPreviewGoogle(rawEmail, rawName) {
-    const email = normalizeEmail(rawEmail);
-    if (!isValidGoogleEmail(email)) {
-      return {
-        ok: false,
-        error: 'Please enter a @gmail.com or @hezziclub.com address for Google preview sign-in.',
-      };
-    }
-    const name = (rawName || '').trim() || deriveDisplayName(email);
-    const session = {
-      email,
-      name,
-      picture: '',
-      provider: 'Google (Preview)',
-      verifiedAt: new Date().toISOString(),
-      mode: 'preview_google',
-    };
-    saveSession(session);
-    return { ok: true, session };
+  async function signOut() {
+    if (!clerkInstance) return;
+    await clerkInstance.signOut();
   }
 
-  async function signUpWithPassword({ name, email, password, confirmPassword }) {
-    const cleanName = String(name || '').trim();
-    const cleanEmail = normalizeEmail(email);
-    const pw = String(password || '');
-    const confirm = String(confirmPassword || '');
-
-    if (cleanName.length < 2) {
-      return { ok: false, error: 'Please enter your full name.' };
-    }
-    if (!isValidEmail(cleanEmail)) {
-      return { ok: false, error: 'Please enter a valid email address.' };
-    }
-    if (pw.length < 8) {
-      return { ok: false, error: 'Password must be at least 8 characters long.' };
-    }
-    if (pw !== confirm) {
-      return { ok: false, error: 'Passwords do not match. Please re-enter them.' };
-    }
-
-    const users = getUsers();
-    if (users[cleanEmail]) {
-      return {
-        ok: false,
-        error: 'An account with this email already exists. Switch to Sign In instead.',
-      };
-    }
-
-    const salt = randomSalt();
-    const passwordHash = await hashPassword(pw, salt);
-
-    users[cleanEmail] = {
-      name: cleanName,
-      email: cleanEmail,
-      salt,
-      passwordHash,
-      createdAt: new Date().toISOString(),
-    };
-    saveUsers(users);
-
-    const session = {
-      email: cleanEmail,
-      name: cleanName,
-      picture: '',
-      provider: 'Email & Password',
-      verifiedAt: new Date().toISOString(),
-      mode: 'preview_password',
-    };
-    saveSession(session);
-    return { ok: true, session };
-  }
-
-  async function signInWithPassword({ email, password }) {
-    const cleanEmail = normalizeEmail(email);
-    const pw = String(password || '');
-
-    if (!isValidEmail(cleanEmail)) {
-      return { ok: false, error: 'Please enter a valid email address.' };
-    }
-    if (!pw) {
-      return { ok: false, error: 'Please enter your password.' };
-    }
-
-    const users = getUsers();
-    const record = users[cleanEmail];
-    if (!record) {
-      return {
-        ok: false,
-        error: 'No account found for that email. Switch to Sign Up to create one.',
-      };
-    }
-
-    const hash = await hashPassword(pw, record.salt);
-    if (hash !== record.passwordHash) {
-      return { ok: false, error: 'Incorrect password. Please try again.' };
-    }
-
-    const session = {
-      email: record.email,
-      name: record.name || deriveDisplayName(record.email),
-      picture: '',
-      provider: 'Email & Password',
-      verifiedAt: new Date().toISOString(),
-      mode: 'preview_password',
-    };
-    saveSession(session);
-    return { ok: true, session };
+  function isLive() {
+    return Boolean(clerkInstance);
   }
 
   return {
-    getSession,
+    init,
+    mountAuthView,
+    unmountAuthViews,
+    mountUserButtons,
     signOut,
-    isLiveGoogleConfigured,
-    initGoogleButton,
-    signInWithPreviewGoogle,
-    signUpWithPassword,
-    signInWithPassword,
-    scorePassword,
-    isValidEmail,
-    isValidGoogleEmail,
-    deriveDisplayName,
+    isLive,
   };
 })();

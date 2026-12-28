@@ -684,6 +684,53 @@ a {
   box-shadow: var(--shadow-xs);
 }
 
+/* Clerk Embedded Component Containers */
+.clerk-mount {
+  width: 100%;
+  min-height: 220px;
+}
+
+.clerk-mount > div {
+  width: 100%;
+}
+
+.clerk-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 220px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.clerk-spinner {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  border-top-color: var(--forest-800);
+  animation: clerkSpin 750ms linear infinite;
+}
+
+@keyframes clerkSpin {
+  to { transform: rotate(360deg); }
+}
+
+.clerk-user-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+}
+
 /* Password Input With Visibility Toggle */
 .password-wrap {
   position: relative;

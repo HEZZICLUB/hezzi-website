@@ -65,10 +65,10 @@ window.HEZZI_DATA = {
   roadmap: [
     {
       phase: 'Phase 01',
-      title: 'Verified Gmail Member Access',
-      desc: 'Single sign-in gate restricting private club tools to verified @gmail.com and @hezziclub.com accounts.',
+      title: 'Clerk Member Authentication',
+      desc: 'Secure sign-in powered by Clerk with Google OAuth and email & password accounts.',
       status: 'done',
-      badge: 'Live Preview',
+      badge: 'Active',
     },
     {
       phase: 'Phase 02',

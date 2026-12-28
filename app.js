@@ -60,22 +60,27 @@
     }, 3400);
   }
 
-  // ---- Auth UI Handling ----
+  // ---- Clerk Auth UI Handling ----
   const authScreen = document.getElementById('authScreen');
   const appShell = document.getElementById('appShell');
   const authErrorBox = document.getElementById('authErrorBox');
   const authErrorText = document.getElementById('authErrorText');
+  const authCardTitle = document.getElementById('authCardTitle');
+  const authCardSubtitle = document.getElementById('authCardSubtitle');
   const tabSignIn = document.getElementById('tabSignIn');
   const tabSignUp = document.getElementById('tabSignUp');
-  const signInForm = document.getElementById('signInForm');
-  const signUpForm = document.getElementById('signUpForm');
-  const signUpPassword = document.getElementById('signUpPassword');
-  const strengthLabel = document.getElementById('strengthLabel');
-  const modeRibbon = document.getElementById('modeRibbon');
+  const clerkLoadingState = document.getElementById('clerkLoadingState');
+  const clerkSignInMount = document.getElementById('clerkSignInMount');
+  const clerkSignUpMount = document.getElementById('clerkSignUpMount');
+  const clerkUserButton = document.getElementById('clerkUserButton');
+  const mobileClerkUserButton = document.getElementById('mobileClerkUserButton');
+
+  let desiredAuthTab = 'signin';
 
   function showAuthError(msg) {
     authErrorText.textContent = msg;
     authErrorBox.classList.remove('hidden');
+    clerkLoadingState.classList.add('hidden');
   }
 
   function clearAuthError() {
@@ -84,44 +89,39 @@
   }
 
   function setAuthTab(mode) {
-    clearAuthError();
-    const isSignUp = mode === 'signup';
+    desiredAuthTab = mode === 'signup' ? 'signup' : 'signin';
+    const isSignUp = desiredAuthTab === 'signup';
     tabSignIn.classList.toggle('is-active', !isSignUp);
     tabSignUp.classList.toggle('is-active', isSignUp);
     tabSignIn.setAttribute('aria-selected', String(!isSignUp));
     tabSignUp.setAttribute('aria-selected', String(isSignUp));
-    signInForm.classList.toggle('hidden', isSignUp);
-    signUpForm.classList.toggle('hidden', !isSignUp);
-  }
 
-  function updateStrengthMeter(password) {
-    const { score, label } = HezziAuth.scorePassword(password);
-    const tierClass = ['', 'is-weak', 'is-fair', 'is-good', 'is-strong'][score] || '';
-    document.querySelectorAll('[data-sbar]').forEach((bar) => {
-      const idx = Number(bar.dataset.sbar);
-      bar.className = 'strength-bar';
-      if (password && idx <= score && tierClass) {
-        bar.classList.add(tierClass);
-      }
-    });
-    strengthLabel.textContent = password ? label : 'Min 8 chars';
+    if (authCardTitle) {
+      authCardTitle.textContent = isSignUp ? 'Join HEZZI Club' : 'Welcome to hezziclub.com';
+    }
+    if (authCardSubtitle) {
+      authCardSubtitle.textContent = isSignUp
+        ? 'Create your member account with Google or your email and password.'
+        : 'Sign in with Google or your email and password to open the member dashboard.';
+    }
+
+    if (HezziAuth.isLive()) {
+      HezziAuth.mountAuthView(desiredAuthTab, clerkSignInMount, clerkSignUpMount);
+    }
   }
 
   function enterDashboard(session) {
     currentSession = session;
+    HezziAuth.unmountAuthViews(clerkSignInMount, clerkSignUpMount);
     authScreen.classList.add('hidden');
     appShell.classList.remove('hidden');
     closeAllModals();
 
-    const initial = (session.name || session.email || 'H').charAt(0).toUpperCase();
-    document.getElementById('navUserAvatar').textContent = initial;
-    document.getElementById('navUserEmail').textContent = session.email;
-    document.getElementById('mobileUserAvatar').textContent = initial;
-    document.getElementById('mobileUserEmail').textContent = session.email;
+    document.getElementById('mobileUserEmail').textContent = session.email || session.name;
     document.getElementById('homeWelcomeName').textContent = session.name;
-    document.getElementById('homeWelcomeEmail').textContent = session.email;
+    document.getElementById('homeWelcomeEmail').textContent = session.email || 'Connected';
     const providerEl = document.getElementById('homeWelcomeProvider');
-    if (providerEl) providerEl.textContent = session.provider || 'Member Account';
+    if (providerEl) providerEl.textContent = session.provider || 'Clerk Account';
 
     // Pre-fill contact form email/name
     const contactEmail = document.getElementById('contactEmail');
@@ -129,11 +129,7 @@
     if (contactEmail) contactEmail.value = session.email;
     if (contactName && !contactName.value) contactName.value = session.name;
 
-    if (session.mode && session.mode.startsWith('preview_')) {
-      modeRibbon.classList.remove('hidden');
-    } else {
-      modeRibbon.classList.add('hidden');
-    }
+    HezziAuth.mountUserButtons(clerkUserButton, mobileClerkUserButton);
 
     updateMetrics();
     hydrateWaitlistState();
@@ -147,155 +143,60 @@
     currentSession = null;
     appShell.classList.add('hidden');
     authScreen.classList.remove('hidden');
-    setAuthTab('signin');
-    clearAuthError();
     closeAllModals();
+    setAuthTab(desiredAuthTab);
   }
 
-  function setupGoogleSignIn() {
-    const mount = document.getElementById('gisButtonMount');
-    const fallbackBtn = document.getElementById('googleSignInBtn');
-    const previewNote = document.getElementById('previewAuthNote');
+  async function bootstrapClerk() {
+    clearAuthError();
+    clerkLoadingState.classList.remove('hidden');
+    clerkSignInMount.classList.add('hidden');
+    clerkSignUpMount.classList.add('hidden');
 
-    if (HezziAuth.isLiveGoogleConfigured()) {
-      const tryMount = () => {
-        const mounted = HezziAuth.initGoogleButton(
-          mount,
-          (session) => {
-            showToast(`Signed in with Google as ${session.email}`);
-            enterDashboard(session);
-          },
-          (err) => showAuthError(err)
-        );
-        if (mounted) {
-          mount.classList.remove('hidden');
-          fallbackBtn.classList.add('hidden');
-          previewNote.classList.add('hidden');
+    try {
+      const initialSession = await HezziAuth.init((nextSession) => {
+        if (nextSession) {
+          enterDashboard(nextSession);
+        } else {
+          showSignInGate();
         }
-      };
-      tryMount();
-      setTimeout(tryMount, 800);
-    }
+      });
 
-    fallbackBtn.addEventListener('click', () => {
-      clearAuthError();
-      const errEl = document.getElementById('googlePreviewError');
-      if (errEl) errEl.classList.add('hidden');
-      document.getElementById('googlePreviewModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('googlePreviewEmail')?.focus(), 80);
-    });
+      clerkLoadingState.classList.add('hidden');
+      if (initialSession) {
+        enterDashboard(initialSession);
+      } else {
+        showSignInGate();
+      }
+    } catch (err) {
+      console.error('Clerk initialization failed:', err);
+      showAuthError(
+        'Could not load Clerk sign-in right now. Check your connection or ad-blocker, then retry.'
+      );
+    }
   }
 
-  // Auth Tab Switchers
   tabSignIn.addEventListener('click', () => setAuthTab('signin'));
   tabSignUp.addEventListener('click', () => setAuthTab('signup'));
-  document.getElementById('switchToSignUpLink').addEventListener('click', () => {
-    setAuthTab('signup');
-    document.getElementById('signUpName').focus();
-  });
-  document.getElementById('switchToSignInLink').addEventListener('click', () => {
-    setAuthTab('signin');
-    document.getElementById('signInEmail').focus();
-  });
+  document.getElementById('retryClerkBtn').addEventListener('click', () => bootstrapClerk());
 
-  // Password Visibility Toggles
-  document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const input = document.getElementById(btn.dataset.togglePassword);
-      if (!input) return;
-      const showing = input.type === 'text';
-      input.type = showing ? 'password' : 'text';
-      btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
-      btn.innerHTML = showing
-        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'
-        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
-    });
-  });
-
-  signUpPassword.addEventListener('input', (e) => updateStrengthMeter(e.target.value));
-
-  // Sign In with Email & Password
-  signInForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    clearAuthError();
-    const res = await HezziAuth.signInWithPassword({
-      email: document.getElementById('signInEmail').value,
-      password: document.getElementById('signInPassword').value,
-    });
-    if (!res.ok) {
-      showAuthError(res.error);
-      return;
+  document.getElementById('signOutBtn').addEventListener('click', async () => {
+    try {
+      await HezziAuth.signOut();
+      showToast('Signed out of HEZZI Club.');
+    } catch {
+      showToast('Could not sign out. Please refresh and try again.');
     }
-    showToast(`Welcome back, ${res.session.name}.`);
-    enterDashboard(res.session);
   });
 
-  // Sign Up with Email & Password
-  signUpForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    clearAuthError();
-    const res = await HezziAuth.signUpWithPassword({
-      name: document.getElementById('signUpName').value,
-      email: document.getElementById('signUpEmail').value,
-      password: document.getElementById('signUpPassword').value,
-      confirmPassword: document.getElementById('signUpConfirm').value,
-    });
-    if (!res.ok) {
-      showAuthError(res.error);
-      return;
-    }
-    signUpForm.reset();
-    updateStrengthMeter('');
-    showToast(`Account created! Welcome to HEZZI Club, ${res.session.name}.`);
-    enterDashboard(res.session);
-  });
-
-  // Preview Google Account Picker
-  document.querySelectorAll('[data-google-quick]').forEach((item) => {
-    item.addEventListener('click', () => {
-      const res = HezziAuth.signInWithPreviewGoogle(item.dataset.email, item.dataset.name);
-      if (res.ok) {
-        closeModal('googlePreviewModal');
-        showToast(`Signed in with Google (Preview) as ${res.session.email}`);
-        enterDashboard(res.session);
-      }
-    });
-  });
-
-  document.getElementById('googlePreviewForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const errEl = document.getElementById('googlePreviewError');
-    const errText = document.getElementById('googlePreviewErrorText');
-    errEl.classList.add('hidden');
-    const res = HezziAuth.signInWithPreviewGoogle(
-      document.getElementById('googlePreviewEmail').value,
-      document.getElementById('googlePreviewName').value
-    );
-    if (!res.ok) {
-      errText.textContent = res.error;
-      errEl.classList.remove('hidden');
-      return;
-    }
-    closeModal('googlePreviewModal');
-    showToast(`Signed in with Google (Preview) as ${res.session.email}`);
-    enterDashboard(res.session);
-  });
-
-  document.getElementById('signOutBtn').addEventListener('click', () => {
-    HezziAuth.signOut();
-    showSignInGate();
-    showToast('Signed out of HEZZI Club.');
-  });
-
-  document.getElementById('mobileSignOutBtn').addEventListener('click', () => {
-    HezziAuth.signOut();
+  document.getElementById('mobileSignOutBtn').addEventListener('click', async () => {
     closeMobileDrawer();
-    showSignInGate();
-    showToast('Signed out of HEZZI Club.');
-  });
-
-  document.getElementById('dismissRibbonBtn').addEventListener('click', () => {
-    modeRibbon.classList.add('hidden');
+    try {
+      await HezziAuth.signOut();
+      showToast('Signed out of HEZZI Club.');
+    } catch {
+      showToast('Could not sign out. Please refresh and try again.');
+    }
   });
 
   // ---- Navigation & Mobile Drawer ----
@@ -783,14 +684,7 @@
     renderEvents();
     renderArchives();
     renderFaqs();
-    setupGoogleSignIn();
-
-    const existing = HezziAuth.getSession();
-    if (existing) {
-      enterDashboard(existing);
-    } else {
-      showSignInGate();
-    }
+    bootstrapClerk();
   }
 
   init();
