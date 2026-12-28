@@ -126,13 +126,13 @@
         <nav class="nav-tabs" aria-label="Primary Navigation">
           <a href="#home" class="nav-tab is-active" data-nav="home">Home</a>
           <a href="#wellness" class="nav-tab" data-nav="wellness">
-            Wellness Portal
+            Wellness
             <span class="nav-tab-dot" title="In Development"></span>
           </a>
-          <a href="#events" class="nav-tab" data-nav="events">Event Registrations</a>
-          <a href="#archives" class="nav-tab" data-nav="archives">Tournament Archives</a>
-          <a href="#about" class="nav-tab" data-nav="about">About Us</a>
-          <a href="#contact" class="nav-tab" data-nav="contact">Contact Us</a>
+          <a href="#events" class="nav-tab" data-nav="events">Events</a>
+          <a href="#archives" class="nav-tab" data-nav="archives">Archives</a>
+          <a href="#about" class="nav-tab" data-nav="about">About</a>
+          <a href="#contact" class="nav-tab" data-nav="contact">Contact</a>
         </nav>
 
         <div class="topbar-right">
@@ -149,11 +149,11 @@
       <div id="mobileDrawer" class="mobile-drawer" aria-label="Mobile Navigation">
         <div class="mobile-nav-list">
           <button type="button" class="mobile-nav-tab is-active" data-nav="home">Home</button>
-          <button type="button" class="mobile-nav-tab" data-nav="wellness">Wellness Portal <span class="tag tag-yellow">Dev</span></button>
-          <button type="button" class="mobile-nav-tab" data-nav="events">Event Registrations</button>
-          <button type="button" class="mobile-nav-tab" data-nav="archives">Tournament Archives</button>
-          <button type="button" class="mobile-nav-tab" data-nav="about">About Us</button>
-          <button type="button" class="mobile-nav-tab" data-nav="contact">Contact Us</button>
+          <button type="button" class="mobile-nav-tab" data-nav="wellness">Wellness <span class="tag tag-yellow">Dev</span></button>
+          <button type="button" class="mobile-nav-tab" data-nav="events">Events</button>
+          <button type="button" class="mobile-nav-tab" data-nav="archives">Archives</button>
+          <button type="button" class="mobile-nav-tab" data-nav="about">About</button>
+          <button type="button" class="mobile-nav-tab" data-nav="contact">Contact</button>
         </div>
         <div class="mobile-drawer-user">
           <div style="display: flex; align-items: center; gap: 10px;">
@@ -188,8 +188,12 @@
                   2026 Wellness<br><span class="accent-yellow">Story Feature</span>
                 </h1>
                 <p class="hero-lead">
-                  Two defining chapters of endurance and community: climbing above the clouds on Acatenango Volcano in Guatemala, and running 42.2 kilometres home at the Toronto TCS Waterfront Marathon.
+                  Two defining chapters of endurance and community:
                 </p>
+                <ul class="hero-lead-list">
+                  <li><strong>Acatenango &amp; Fuego:</strong> Climbing above the clouds in Guatemala to face an active volcano.</li>
+                  <li><strong>Toronto TCS Marathon:</strong> Running 42.2 kilometres home along the Waterfront course.</li>
+                </ul>
                 <div class="hero-actions">
                   <button type="button" class="btn btn-yellow btn-lg" data-open-story="acatenango-2026">
                     Read Acatenango Chapter
@@ -228,7 +232,7 @@
         <div class="welcome-strip">
           <div class="welcome-strip-inner">
             <div class="welcome-text">
-              Welcome back, <strong id="homeWelcomeName">Member</strong> · Signed in via <span id="homeWelcomeProvider">Member Account</span> (<span id="homeWelcomeEmail" class="mono"></span>)
+              Welcome back, <strong id="homeWelcomeName">Member</strong>
             </div>
             <div class="quick-metrics">
               <div class="quick-metric">
@@ -274,7 +278,7 @@
                 <p class="quote-text">
                   “Individual discipline hits deeper when a community climbs, trains, and crosses the finish line together.”
                 </p>
-                <div class="quote-attr">HEZZI Club · Toronto Non-Profit Community</div>
+                <div class="quote-attr">HEZZI Club · Non-Profit Community</div>
               </div>
               <div>
                 <button type="button" class="btn btn-yellow btn-lg" data-nav="events">Explore 2027 Events</button>
@@ -788,10 +792,11 @@
           </div>
           <div class="footer-links">
             <button type="button" data-nav="home">Home</button>
-            <button type="button" data-nav="wellness">Wellness Portal</button>
+            <button type="button" data-nav="wellness">Wellness</button>
             <button type="button" data-nav="events">Events</button>
             <button type="button" data-nav="archives">Archives</button>
             <button type="button" data-nav="about">About</button>
+            <button type="button" data-nav="contact">Contact</button>
             <a href="https://www.instagram.com/hezziclub/" target="_blank" rel="noopener noreferrer">@hezziclub</a>
             <a href="mailto:info@hezziclub.com">info@hezziclub.com</a>
           </div>
@@ -814,8 +819,10 @@
         <h2 id="storyModalTitle" class="modal-title"></h2>
         <div id="storyModalStats" class="modal-stats-row"></div>
         <div id="storyModalBody" class="modal-prose"></div>
+        <div id="storyModalGallery" class="story-gallery-strip hidden"></div>
         <ul id="storyModalHighlights" class="modal-highlights"></ul>
         <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
+          <a id="storyModalStravaLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline hidden">View on Strava</a>
           <button type="button" class="btn btn-outline" data-close-modal="storyModal">Close</button>
           <button type="button" class="btn btn-primary" data-modal-to-events>View Upcoming Events</button>
         </div>

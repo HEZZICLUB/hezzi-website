@@ -108,9 +108,6 @@
 
     document.getElementById('mobileUserEmail').textContent = session.email || session.name;
     document.getElementById('homeWelcomeName').textContent = session.name;
-    document.getElementById('homeWelcomeEmail').textContent = session.email || 'Connected';
-    const providerEl = document.getElementById('homeWelcomeProvider');
-    if (providerEl) providerEl.textContent = session.provider || 'Clerk Account';
 
     // Pre-fill contact form email/name
     const contactEmail = document.getElementById('contactEmail');
@@ -328,6 +325,26 @@
     document.getElementById('storyModalBody').innerHTML = story.body
       .map((p) => `<p>${escapeHtml(p)}</p>`)
       .join('');
+
+    const galleryEl = document.getElementById('storyModalGallery');
+    if (Array.isArray(story.gallery) && story.gallery.length) {
+      galleryEl.innerHTML = story.gallery
+        .map((img) => `<img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" class="story-gallery-thumb">`)
+        .join('');
+      galleryEl.classList.remove('hidden');
+    } else {
+      galleryEl.innerHTML = '';
+      galleryEl.classList.add('hidden');
+    }
+
+    const stravaLink = document.getElementById('storyModalStravaLink');
+    if (story.stravaUrl) {
+      stravaLink.href = story.stravaUrl;
+      stravaLink.textContent = story.stravaLabel || 'View on Strava';
+      stravaLink.classList.remove('hidden');
+    } else {
+      stravaLink.classList.add('hidden');
+    }
 
     document.getElementById('storyModalHighlights').innerHTML = story.highlights
       .map((h) => `<li>${escapeHtml(h)}</li>`)

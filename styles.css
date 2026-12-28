@@ -981,11 +981,61 @@ a {
 }
 
 .hero-lead {
-  font-size: clamp(1rem, 1.4vw, 1.125rem);
-  line-height: 1.65;
-  color: rgba(244, 245, 243, 0.86);
+  font-size: clamp(1rem, 1.35vw, 1.1rem);
+  line-height: 1.55;
+  color: rgba(244, 245, 243, 0.9);
   max-width: 580px;
-  margin-bottom: 30px;
+  margin-bottom: 12px;
+}
+
+.hero-lead-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 560px;
+  margin-bottom: 28px;
+}
+
+.hero-lead-list li {
+  position: relative;
+  padding-left: 16px;
+  font-size: clamp(0.95rem, 1.25vw, 1.03rem);
+  line-height: 1.55;
+  color: rgba(244, 245, 243, 0.84);
+}
+
+.hero-lead-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+
+.hero-lead-list strong {
+  color: var(--white);
+  font-weight: 700;
+}
+
+.story-gallery-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 22px;
+}
+
+.story-gallery-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--charcoal);
 }
 
 .hero-actions {
