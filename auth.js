@@ -213,6 +213,18 @@ const HezziAuth = (() => {
 
     const loadOptions = {
       appearance: CLERK_APPEARANCE,
+      localization: {
+        signIn: {
+          start: {
+            title: 'Sign in to HEZZI CLUB',
+          },
+        },
+        signUp: {
+          start: {
+            title: 'Create your account',
+          },
+        },
+      },
     };
     if (window.__internal_ClerkUICtor) {
       loadOptions.ui = { ClerkUI: window.__internal_ClerkUICtor };

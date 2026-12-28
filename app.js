@@ -65,8 +65,6 @@
   const appShell = document.getElementById('appShell');
   const authErrorBox = document.getElementById('authErrorBox');
   const authErrorText = document.getElementById('authErrorText');
-  const authCardTitle = document.getElementById('authCardTitle');
-  const authCardSubtitle = document.getElementById('authCardSubtitle');
   const tabSignIn = document.getElementById('tabSignIn');
   const tabSignUp = document.getElementById('tabSignUp');
   const clerkLoadingState = document.getElementById('clerkLoadingState');
@@ -95,15 +93,6 @@
     tabSignUp.classList.toggle('is-active', isSignUp);
     tabSignIn.setAttribute('aria-selected', String(!isSignUp));
     tabSignUp.setAttribute('aria-selected', String(isSignUp));
-
-    if (authCardTitle) {
-      authCardTitle.textContent = isSignUp ? 'Join HEZZI Club' : 'Welcome to hezziclub.com';
-    }
-    if (authCardSubtitle) {
-      authCardSubtitle.textContent = isSignUp
-        ? 'Create your member account with Google or your email and password.'
-        : 'Sign in with Google or your email and password to open the member dashboard.';
-    }
 
     if (HezziAuth.isLive()) {
       HezziAuth.mountAuthView(desiredAuthTab, clerkSignInMount, clerkSignUpMount);
