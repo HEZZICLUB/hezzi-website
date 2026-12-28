@@ -307,8 +307,10 @@
     const story = window.HEZZI_DATA.stories.find((s) => s.id === storyId);
     if (!story) return;
 
-    document.getElementById('storyModalImg').src = story.image;
-    document.getElementById('storyModalImg').alt = story.alt;
+    const storyImg = document.getElementById('storyModalImg');
+    storyImg.src = story.image;
+    storyImg.alt = story.alt;
+    storyImg.style.objectPosition = story.imagePosition || 'center center';
     document.getElementById('storyModalEyebrow').textContent = `${story.chapter} · ${story.location} · ${story.date}`;
     document.getElementById('storyModalTitle').textContent = story.title;
 
@@ -329,7 +331,10 @@
     const galleryEl = document.getElementById('storyModalGallery');
     if (Array.isArray(story.gallery) && story.gallery.length) {
       galleryEl.innerHTML = story.gallery
-        .map((img) => `<img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" class="story-gallery-thumb">`)
+        .map(
+          (img) =>
+            `<img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" class="story-gallery-thumb" style="object-position: ${escapeHtml(img.position || 'center center')};">`
+        )
         .join('');
       galleryEl.classList.remove('hidden');
     } else {
@@ -357,8 +362,10 @@
     const item = window.HEZZI_DATA.archives.find((a) => a.id === archiveId);
     if (!item) return;
 
-    document.getElementById('archiveModalImg').src = item.image;
-    document.getElementById('archiveModalImg').alt = item.alt;
+    const archiveImg = document.getElementById('archiveModalImg');
+    archiveImg.src = item.image;
+    archiveImg.alt = item.alt;
+    archiveImg.style.objectPosition = item.imagePosition || 'center center';
     document.getElementById('archiveModalCategory').textContent = item.category;
     document.getElementById('archiveModalYear').textContent = item.year;
     document.getElementById('archiveModalTitle').textContent = item.title;
@@ -425,7 +432,7 @@
         (story) => `
       <article class="story-card">
         <div class="story-media">
-          <img src="${escapeHtml(story.image)}" alt="${escapeHtml(story.alt)}">
+          <img src="${escapeHtml(story.image)}" alt="${escapeHtml(story.alt)}" style="object-position: ${escapeHtml(story.imagePosition || 'center center')};">
           <span class="tag tag-dark story-media-tag">${escapeHtml(story.tag)}</span>
         </div>
         <div class="story-body">
@@ -615,7 +622,7 @@
         (item) => `
       <button type="button" class="archive-card" data-open-archive="${escapeHtml(item.id)}">
         <div class="archive-media">
-          <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt)}">
+          <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt)}" style="object-position: ${escapeHtml(item.imagePosition || 'center center')};">
           <div class="archive-media-scrim"></div>
           <span class="tag tag-yellow archive-media-badge">${escapeHtml(item.category)}</span>
           <span class="archive-media-year">${escapeHtml(item.year)}</span>

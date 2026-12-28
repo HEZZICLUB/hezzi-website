@@ -12,6 +12,7 @@ window.HEZZI_DATA = {
       tag: 'Volcano Hike',
       title: 'Acatenango Basecamp & Fuego Hike',
       image: 'assets/acatenango_hero.jpg',
+      imagePosition: 'center 72%',
       alt: 'Sunrise view from Acatenango ridge overlooking Volcán de Fuego with hikers along the ridgeline in Guatemala',
       excerpt:
         'Steep inclines, Tiger Balm Extra Strength, only 40 minutes at basecamp, and a brutal Fuego push — until the clouds broke to show eruptions.',
@@ -32,9 +33,9 @@ window.HEZZI_DATA = {
         'Sunrise hike the next morning sealed the trip',
       ],
       gallery: [
-        { src: 'assets/acatenango_fuego.jpg', alt: 'Volcán de Fuego erupting glowing lava at night' },
-        { src: 'assets/acatenango_sunrise.jpg', alt: 'Hiker celebrating at sunrise with Volcán de Fuego smoking behind' },
-        { src: 'assets/acatenango_crew.jpg', alt: 'HEZZI crew posing together along the ridge in Guatemala' },
+        { src: 'assets/acatenango_fuego.jpg', alt: 'Volcán de Fuego erupting glowing lava at night', position: 'center 54%' },
+        { src: 'assets/acatenango_sunrise.jpg', alt: 'Hiker celebrating at sunrise with Volcán de Fuego smoking behind', position: 'center 42%' },
+        { src: 'assets/acatenango_crew.jpg', alt: 'HEZZI crew posing together along the ridge in Guatemala', position: 'center 78%' },
       ],
       stravaUrl: 'https://www.strava.com/activities/17667880246',
       stravaLabel: 'View on Strava',
@@ -281,6 +282,7 @@ window.HEZZI_DATA = {
       year: '2026',
       category: 'Wellness Summits',
       image: 'assets/acatenango_hero.jpg',
+      imagePosition: 'center 72%',
       alt: 'Sunrise view from Acatenango ridge overlooking Volcán de Fuego with hikers along the ridgeline',
       summary: 'Real photos and recap from the March 2026 Acatenango Basecamp & Fuego hike featured on Home.',
       details:
