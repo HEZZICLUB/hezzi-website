@@ -500,7 +500,8 @@ window.HEZZI_DATA = {
       deck: 'Sweaty climb on the way up, biting wind at night. Here is what actually earned its spot in our packs.',
       byline: 'HEZZI Club Field Journal',
       image: 'assets/guide_what_to_pack.jpg',
-      imagePosition: 'center 38%',
+      imagePosition: 'center 50%',
+      heroPosition: 'center 40%',
       alt: 'Flat-lay packing kit for Acatenango showing shell jacket, puffer vest, gloves, headlamp, HEZZI cap and beanie, hydration bladder, and trail snacks',
       excerpt: 'The exact layers, headlamp, poles, and recovery essentials (yes, Tiger Balm Extra Strength) that saved our legs and warmth.',
       stats: [

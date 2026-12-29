@@ -2820,7 +2820,7 @@ a {
 
 .guide-media {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--charcoal);
 }
