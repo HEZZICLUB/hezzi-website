@@ -227,6 +227,11 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  let backdropMouseDownTarget = null;
+  document.addEventListener('mousedown', (e) => {
+    backdropMouseDownTarget = e.target.classList.contains('modal-backdrop') ? e.target : null;
+  });
+
   document.addEventListener('click', (e) => {
     const navTrigger = e.target.closest('[data-nav]');
     if (navTrigger) {
@@ -286,9 +291,10 @@
       return;
     }
 
-    if (e.target.classList.contains('modal-backdrop')) {
+    if (e.target.classList.contains('modal-backdrop') && backdropMouseDownTarget === e.target) {
       closeAllModals();
     }
+    backdropMouseDownTarget = null;
   });
 
   window.addEventListener('hashchange', () => {

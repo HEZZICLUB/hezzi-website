@@ -247,7 +247,7 @@ const HezziAuth = (() => {
       if (nextKey === lastSessionKey) return;
       lastSessionKey = nextKey;
       onSessionChange(next);
-    });
+    }, { skipInitialEmit: true });
 
     return initial;
   }

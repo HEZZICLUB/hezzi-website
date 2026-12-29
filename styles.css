@@ -909,11 +909,9 @@ a {
 @keyframes fadeSlideIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -922,6 +920,7 @@ a {
    ============================================================================ */
 .hero-editorial {
   position: relative;
+  isolation: isolate;
   background: var(--black);
   color: var(--white);
   overflow: hidden;
@@ -931,16 +930,20 @@ a {
 .hero-editorial-bg {
   position: absolute;
   inset: 0;
+  z-index: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 74%;
   opacity: 0.78;
+  pointer-events: none;
 }
 
 .hero-editorial-scrim {
   position: absolute;
   inset: 0;
+  z-index: 1;
+  pointer-events: none;
   background: linear-gradient(
     95deg,
     rgba(11, 13, 12, 0.92) 0%,
@@ -1028,9 +1031,12 @@ a {
 }
 
 .hero-chapter-card {
-  background: rgba(19, 42, 31, 0.84);
+  position: relative;
+  z-index: 3;
+  background: rgba(19, 42, 31, 0.92);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--radius-md);
   padding: 22px;
 }
