@@ -480,7 +480,7 @@
     const storyImg = document.getElementById('storyModalImg');
     storyImg.src = article.image;
     storyImg.alt = article.alt;
-    storyImg.style.objectPosition = article.imagePosition || 'center center';
+    storyImg.style.objectPosition = article.heroPosition || article.imagePosition || 'center center';
 
     document.getElementById('storyModalTag').textContent = article.tag || 'Field Story';
     document.getElementById('storyModalTitle').textContent = article.title;
