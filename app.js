@@ -221,6 +221,9 @@
     const navTrigger = e.target.closest('[data-nav]');
     if (navTrigger) {
       e.preventDefault();
+      closeModal('storyModal');
+      closeModal('archiveModal');
+      closeModal('registerModal');
       navigateTo(navTrigger.dataset.nav);
       return;
     }
@@ -312,6 +315,8 @@
   }
 
   function renderGuideCard(guide) {
+    const isStory = (window.HEZZI_DATA.stories || []).some((s) => s.id === guide.id);
+    const ctaText = isStory ? 'Read Story →' : 'Read Guide →';
     return `
       <button type="button" class="guide-card" data-open-story="${escapeHtml(guide.id)}">
         <div class="guide-media">
@@ -322,15 +327,35 @@
           <div class="guide-meta">${escapeHtml(guide.date)} · ${escapeHtml(guide.readTime || '3 min read')}</div>
           <h3 class="guide-title">${escapeHtml(guide.title)}</h3>
           <p class="guide-excerpt">${escapeHtml(guide.excerpt)}</p>
-          <span class="guide-cta">Read Guide →</span>
+          <span class="guide-cta">${escapeHtml(ctaText)}</span>
         </div>
       </button>`;
+  }
+
+  function renderActionLink(link) {
+    if (link.soon) {
+      return `<span class="mag-cta-btn mag-cta-btn--soon">${escapeHtml(link.label)}</span>`;
+    }
+    const cls = link.primary ? 'mag-cta-btn mag-cta-btn--primary' : 'mag-cta-btn';
+    if (link.storyId) {
+      return `<button type="button" class="${cls}" data-open-story="${escapeHtml(link.storyId)}">${escapeHtml(link.label)}</button>`;
+    }
+    if (link.nav) {
+      return `<button type="button" class="${cls}" data-nav="${escapeHtml(link.nav)}">${escapeHtml(link.label)}</button>`;
+    }
+    if (link.url) {
+      return `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" class="${cls}">${escapeHtml(link.label)}</a>`;
+    }
+    return '';
   }
 
   function renderMagazineSections(article) {
     if (Array.isArray(article.sections) && article.sections.length) {
       return article.sections
         .map((sec) => {
+          if (sec.type === 'disclosure') {
+            return `<div class="mag-disclosure"><strong>${escapeHtml(sec.label || 'Disclosure')}</strong>${escapeHtml(sec.text)}</div>`;
+          }
           if (sec.type === 'heading') {
             return `<h3 class="mag-subhead">${escapeHtml(sec.text)}</h3>`;
           }
@@ -344,6 +369,53 @@
                 <blockquote>“${escapeHtml(sec.text)}”</blockquote>
                 ${sec.caption ? `<figcaption>${escapeHtml(sec.caption)}</figcaption>` : ''}
               </figure>`;
+          }
+          if (sec.type === 'callout') {
+            const actions = (sec.links || [])
+              .map((l) => {
+                if (l.storyId) {
+                  return `<button type="button" class="btn btn-outline btn-sm" data-open-story="${escapeHtml(l.storyId)}">${escapeHtml(l.label)}</button>`;
+                }
+                if (l.nav) {
+                  return `<button type="button" class="btn btn-outline btn-sm" data-nav="${escapeHtml(l.nav)}">${escapeHtml(l.label)}</button>`;
+                }
+                if (l.url) {
+                  return `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">${escapeHtml(l.label)}</a>`;
+                }
+                return '';
+              })
+              .join('');
+            return `
+              <div class="mag-callout">
+                ${sec.text ? `<div class="mag-callout-text">${escapeHtml(sec.text)}</div>` : ''}
+                ${actions ? `<div class="mag-callout-actions">${actions}</div>` : ''}
+              </div>`;
+          }
+          if (sec.type === 'gearList') {
+            return `
+              <div class="mag-gear-list">
+                ${(sec.items || [])
+                  .map(
+                    (g) => `
+                  <div class="mag-gear-item">
+                    <div class="mag-gear-head">
+                      <span class="mag-gear-cat">${escapeHtml(g.category)}</span>
+                      ${g.retailer ? `<span class="mag-gear-retailer">${escapeHtml(g.retailer)}</span>` : ''}
+                    </div>
+                    <div class="mag-gear-title">${escapeHtml(g.name)}</div>
+                    <p class="mag-gear-desc">${escapeHtml(g.description)}</p>
+                  </div>`
+                  )
+                  .join('')}
+              </div>`;
+          }
+          if (sec.type === 'ctaLinks') {
+            return `
+              <div class="mag-cta-block">
+                ${sec.heading ? `<div class="mag-cta-heading">${escapeHtml(sec.heading)}</div>` : ''}
+                ${sec.copy ? `<p class="mag-cta-copy">${escapeHtml(sec.copy)}</p>` : ''}
+                <div class="mag-cta-links">${(sec.links || []).map(renderActionLink).join('')}</div>
+              </div>`;
           }
           if (sec.type === 'figure') {
             return `
@@ -438,6 +510,10 @@
 
     const relatedWrap = document.getElementById('storyModalRelated');
     const relatedGrid = document.getElementById('storyModalRelatedGrid');
+    const relatedTitle = document.getElementById('storyModalRelatedTitle');
+    if (relatedTitle) {
+      relatedTitle.textContent = article.relatedHeading || 'Keep Reading — Field Guides';
+    }
     let relatedIds = [];
     if (Array.isArray(article.relatedGuides) && article.relatedGuides.length) {
       relatedIds = article.relatedGuides;

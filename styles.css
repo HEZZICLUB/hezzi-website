@@ -2590,6 +2590,175 @@ a {
   margin: 0;
 }
 
+.mag-disclosure {
+  background: #F4F5F3;
+  border-left: 3px solid var(--forest-800);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 13px 16px;
+  margin: 4px 0 22px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.mag-disclosure strong {
+  color: var(--forest-800);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-right: 6px;
+}
+
+.mag-callout {
+  background: rgba(27, 67, 50, 0.06);
+  border: 1px solid rgba(27, 67, 50, 0.22);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  margin: 18px 0 22px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.mag-callout-text {
+  margin-bottom: 10px;
+}
+
+.mag-callout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mag-gear-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 14px 0 24px;
+}
+
+.mag-gear-item {
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--yellow);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 14px 16px;
+}
+
+.mag-gear-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 5px;
+}
+
+.mag-gear-cat {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--forest-800);
+  font-weight: 700;
+}
+
+.mag-gear-retailer {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.mag-gear-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.mag-gear-desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.mag-cta-block {
+  background: var(--forest-950);
+  color: var(--white);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  margin: 26px 0 18px;
+}
+
+.mag-cta-heading {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--yellow);
+  margin-bottom: 6px;
+}
+
+.mag-cta-copy {
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(244, 245, 243, 0.88);
+  margin-bottom: 14px;
+}
+
+.mag-cta-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mag-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--white);
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.mag-cta-btn:hover {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--black);
+}
+
+.mag-cta-btn--primary {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--black);
+}
+
+.mag-cta-btn--primary:hover {
+  background: #ffe047;
+  border-color: #ffe047;
+}
+
+.mag-cta-btn--soon {
+  cursor: default;
+  border-style: dashed;
+  color: rgba(244, 245, 243, 0.72);
+  background: transparent;
+}
+
+.mag-cta-btn--soon:hover {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.24);
+  color: rgba(244, 245, 243, 0.72);
+}
+
 .mag-related {
   margin-top: 30px;
   padding-top: 24px;

@@ -8,27 +8,45 @@ window.HEZZI_DATA = {
       id: 'acatenango-2026',
       location: 'Antigua, Guatemala',
       date: 'March 2026',
-      readTime: '4 min read',
+      readTime: '~5 min read',
       tag: 'Featured Story',
-      title: 'Acatenango Basecamp & Fuego Hike',
+      title: 'Above the Clouds & Into the Fire: How Acatenango Forged the Mental Axe',
       deck: 'Steep volcanic switchbacks, burning knees, a 40-minute reset, and a night when Volcán de Fuego finally broke through the clouds.',
-      byline: 'HEZZI Club Field Journal',
+      byline: 'By Winston Huang, Founder of HEZZI Club',
       image: 'assets/acatenango_hero.jpg',
       imagePosition: 'center 72%',
       alt: 'Sunrise view from Acatenango ridge overlooking Volcán de Fuego with hikers along the ridgeline in Guatemala',
       excerpt:
-        'Legs burning, Tiger Balm Extra Strength, only 40 minutes at basecamp, and a brutal Fuego push — until the clouds broke to reveal glowing eruptions.',
+        'Before running 42.2 km in Toronto, we kicked off 2026 at altitude in Guatemala — fighting burning knees, high winds, and clouds to stand face to face with an active volcano.',
       stats: [
         { value: '3,976 m', label: 'Acatenango Peak' },
         { value: '40 min', label: 'Basecamp Reset' },
         { value: 'Mar 2026', label: '2-Day Trek' },
       ],
+      relatedHeading: 'Keep Reading — Guatemala Field Guides & Marathon Recap',
       sections: [
+        {
+          type: 'disclosure',
+          label: 'Disclosure',
+          text: 'Some links in this post are affiliate links. If you pick up any of the gear we relied on for altitude or trail prep through these links, 100% of the commission goes directly back into HEZZI Club—an incorporated Ontario non-profit funding local gym permits, community runs, and social wellness initiatives—at no extra cost to you.',
+        },
         {
           type: 'prose',
           dropCap: true,
           paragraphs: [
-            'We flew to Guatemala for one reason: to stand face to face with an active volcano. On paper, Acatenango and Fuego look like a postcard — two dark cones rising above a sea of clouds outside Antigua. On the trail, they introduce themselves much faster than that.',
+            'At HEZZI Club, our mission has always been about more than just pickup basketball and Tuesday volleyball runs—it is about social wellness, and finding the balance between mental and physical well-being through sport.',
+            'We flew to Guatemala for one reason: to stand face to face with an active volcano. On paper, Volcán Acatenango and Volcán de Fuego look like a postcard—two dark cones rising above a sea of clouds outside Antigua. On the trail, they introduce themselves much faster than that. Before logging hundreds of kilometres on pavement across Stouffville and Markham for our first marathon, this climb became our first real test of mental grit.',
+          ],
+        },
+        {
+          type: 'heading',
+          text: 'January 4, 2026: Booking the Mental Conditioning Test',
+        },
+        {
+          type: 'prose',
+          paragraphs: [
+            'That trip didn’t happen in isolation. It started back on December 11, 2025, sitting at my house with Sanjevan (Sanje) and Edwin (Ed) talking through what we wanted to tackle in the new year. By January 1, Ed had messaged the group chat to lock in our 2026 commitments: train for our first full marathon in October—and just three days later, on January 4, book a flight to Guatemala to kick off the year by hiking an active volcano.',
+            'None of us had climbed anything like Acatenango. That was the whole point. If we were going to spend the next ten months chasing 42.2 kilometres, we wanted an early wake-up call that forced us to quiet the urge to quit when our bodies pushed back.',
           ],
         },
         {
@@ -38,35 +56,35 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'There is no gentle warm-up on Acatenango. Right from the start of the first and second leg, the trail tilts straight up through dirt switchbacks and thinning air. Within the first stretch, my legs and knees were already burning.',
-            'That is where Tiger Balm Extra Strength quietly became the MVP of the entire trip. Rub it in, breathe, take the next step, stay with the crew. Every rest stop became a quick check-in — water, snacks, laugh off the burn, and keep climbing.',
+            'There is no gentle warm-up on Acatenango. Right from the start of the first and second leg, the trail tilts straight up through dirt switchbacks, shifting volcanic scree, and noticeably thinner air. You feel the elevation quickly—your heart rate spikes earlier than expected, your breath gets shorter, and the small talk from the trailhead fades into steady footsteps.',
+            'Within those first steep stretches, my legs and knees were already burning. That is where Tiger Balm Extra Strength quietly became the MVP of the entire trip. Rub it in, breathe, take the next step, stay with the crew. Every rest stop became a quick check-in—water, snacks, laugh off the burn, and keep climbing. Having the group moving together turns a solo mental battle into shared momentum.',
           ],
         },
         {
           type: 'heading',
-          text: '40 Minutes at Basecamp',
+          text: '40 Minutes at Basecamp: Almost Skipping Fuego',
         },
         {
           type: 'prose',
           paragraphs: [
-            'When we finally pulled into basecamp, the altitude and cold hit together. We had barely 40 minutes to drop our packs, catch our breath, and decide whether to head back out for the evening push toward Fuego.',
-            'Honestly, I almost skipped it. My knees were cooked and the idea of staying wrapped up at camp sounded way too good. Then I looked around — the whole HEZZI crew was lacing up to go. You do not fly all the way to Guatemala to sit out the hardest part while your group walks into the clouds.',
+            'When we finally pulled into basecamp, the altitude and cold hit at the same time. The views were dramatic when the mist thinned, the wind cut right through sweaty layers, and we had barely 40 minutes to drop our packs, settle in, catch our breath, and decide whether to head straight back out for the evening push toward Fuego.',
+            'Honestly, I almost skipped it. My knees were cooked, my legs felt heavy from the climb up, and the thought of staying wrapped up at basecamp sounded way too good. Then I looked around—the whole HEZZI crew was already lacing up and gearing up to go. You do not fly all the way to Guatemala to sit out the hardest part while your group walks into the clouds.',
           ],
         },
         {
           type: 'quote',
           text: 'Brutal grind for the Mental Axe — almost skipped Fuego, glad I didn’t.',
-          caption: 'Strava Field Note · Acatenango Basecamp',
+          caption: 'Strava Field Note · Acatenango Basecamp & Fuego Hike',
         },
         {
           type: 'heading',
-          text: 'Clouds, High Winds — Then Fire',
+          text: 'High Winds, White Clouds — Then Fire on the Descent',
         },
         {
           type: 'prose',
           paragraphs: [
-            'Mother Nature didn’t hand us an easy payoff. High winds rolled across the ridge and thick clouds swallowed Fuego whole. For a long stretch, we were standing in the dark staring straight into white fog, questioning every decision that got us up there.',
-            'Then on the descent, the sky finally cracked open. Out of nowhere, Fuego lit up the darkness — glowing streams of lava spilling down the cone and sparks shooting into the ash plume. All the wind, cold, and burning legs went silent for a few seconds. We caught the exact eruptions we came for.',
+            'Mother Nature didn’t hand us an easy payoff. As we pushed across the saddle toward Fuego, high winds rolled across the ridge and thick clouds swallowed the volcano whole. For a long stretch, we were standing out there in the cold and dark staring straight into white fog, questioning every decision that got us up there.',
+            'That’s the part nobody warns you about when they post the highlight reel—sometimes you do all the hard work and the view still isn’t guaranteed. Then, right on our descent, the sky finally cracked open. Out of nowhere, Fuego lit up the darkness: glowing streams of lava spilling down the cone and sparks punching up into the ash plume. All the wind, cold, and burning legs went silent for a few seconds. We caught the exact eruptions we came for.',
           ],
         },
         {
@@ -83,8 +101,8 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'After barely enough sleep, we climbed back up on heavy legs before dawn. No clouds this time — just warm pastel sunrise bleeding over the horizon and Fuego’s razor-sharp peak sitting right across from us.',
-            'Standing there with trekking poles raised and the whole HEZZI crew smiling in the morning sun made the entire grind worth it. Trips like this remind you what you’re actually capable of when you refuse to tap out early.',
+            'After barely enough sleep, we climbed back up on heavy, stiff legs before dawn. No clouds this time—just crisp mountain air, warm pastel sunrise bleeding over the horizon, and Fuego’s razor-sharp peak sitting right across from us in full view.',
+            'Standing there with trekking poles raised and the whole HEZZI crew smiling in the morning sun made every brutal step of the climb worth it. That morning gave us a mental blueprint we carried home to Ontario: break hard moments down into short segments, trust your crew, and keep moving even when the view isn’t clear yet.',
           ],
         },
         {
@@ -104,12 +122,87 @@ window.HEZZI_DATA = {
             },
           ],
         },
+        {
+          type: 'callout',
+          text: 'Curious how this climb carried straight into 42.2 km on Toronto pavement seven months later? Read the full marathon recap or inspect our Guatemala elevation profile on Strava.',
+          links: [
+            { label: 'Read Toronto Marathon Recap →', storyId: 'toronto-tcs-2026' },
+            { label: 'View Activity on Strava ↗', url: 'https://www.strava.com/activities/17667880246' },
+          ],
+        },
+        {
+          type: 'heading',
+          text: 'The Mountain & Trek Gear That Carried Me Up Acatenango',
+        },
+        {
+          type: 'prose',
+          paragraphs: [
+            'Conditions on Acatenango swing fast from sweaty afternoon sun to freezing wind at basecamp. Here is the trail setup that saved my knees and kept me comfortable across both days (affiliate links coming soon — for the complete checklist, open our packing guide below):',
+          ],
+        },
+        {
+          type: 'gearList',
+          items: [
+            {
+              category: 'Recovery MVP',
+              retailer: 'Pharmacy / Outdoor',
+              name: 'Tiger Balm Extra Strength',
+              description:
+                'Single-handedly kept my knees and quads moving through the steep first and second legs and the quick turnaround from basecamp to Fuego.',
+            },
+            {
+              category: 'Layering System',
+              retailer: 'MEC / Uniqlo',
+              name: 'Merino Base Layer + Packable Down & Wind Shell',
+              description:
+                'Sweating uphill then stopping at 3,600+ m wind chill is brutal. Fast-wicking layers plus a packable insulated jacket made the night push and sunrise wait manageable.',
+            },
+            {
+              category: 'Stability & Traction',
+              retailer: 'MEC / Salomon',
+              name: 'Broken-In Trail Shoes + Trekking Poles',
+              description:
+                'Volcanic scree punishes ankles and knees on the descent. Poles took real load off my legs on the steep switchbacks and loose gravel coming back down.',
+            },
+            {
+              category: 'Night Visibility & Fuel',
+              retailer: 'MEC / Black Diamond',
+              name: 'Headlamp + Electrolytes & High-Carb Snacks',
+              description:
+                'Essential for the dark Fuego descent and predawn sunrise push. Steady salt and quick snacks prevented the late-altitude crash when cold sets in.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          text: 'What’s Next for HEZZI Club?',
+        },
+        {
+          type: 'prose',
+          paragraphs: [
+            'Crossing off Acatenango and Fuego together proved what happens when you put a bold target on the calendar and chase it with good people. Seven months later, that exact same Mental Axe carried us past the 33 km wall at the Toronto TCS Waterfront Marathon.',
+            'Massive thank you to our local guides, the whole HEZZI crew who kept pushing into the wind, and everyone back home following along. Planning your own Guatemala trip? Dive into the follow-up guides below—from our 5-day itinerary to what to pack and how to prep your legs.',
+          ],
+        },
+        {
+          type: 'ctaLinks',
+          heading: 'Want to train with us?',
+          copy: 'Whether you’re looking for competitive 5v5v5 pickup basketball in Markham/Unionville, Tuesday night volleyball, or a crew to keep you accountable for your next big challenge, come join a session.',
+          links: [
+            { label: 'Read Toronto Marathon Recap →', storyId: 'toronto-tcs-2026', primary: true },
+            { label: '5-Day Guatemala Itinerary →', storyId: 'guatemala-5-days' },
+            { label: 'What to Pack →', storyId: 'what-to-pack-acatenango' },
+            { label: 'Join an Upcoming Run →', nav: 'events' },
+            { label: 'Watch Recent Game Highlights →', nav: 'archives' },
+            { label: 'HEZZI Club Merch Coming Soon', soon: true },
+          ],
+        },
       ],
       highlights: [
         'Steep first and second leg — Tiger Balm Extra Strength kept the knees moving',
         '40-minute reset at basecamp before pushing Fuego with the HEZZI crew',
         'High winds and clouds rolled in, then cleared on descent for eruptions',
-        'Sunrise hike the next morning made every step worth it',
+        'Sunrise hike the next morning made every step worth it — and primed us for 42.2 km',
       ],
       relatedGuides: ['guatemala-5-days', 'what-to-pack-acatenango', 'mental-axe-prep'],
       stravaUrl: 'https://www.strava.com/activities/17667880246',
@@ -118,32 +211,194 @@ window.HEZZI_DATA = {
     {
       id: 'toronto-tcs-2026',
       location: 'Toronto, Ontario',
-      date: 'October 2026',
-      readTime: '3 min read',
+      date: 'October 18, 2026',
+      readTime: '~4 min read',
       tag: 'Road Marathon',
-      title: 'Toronto TCS Waterfront Marathon',
-      deck: 'Four months of early Saturday miles and rainy Tuesday workouts coming together on home streets along Lake Shore Boulevard.',
-      byline: 'HEZZI Club Field Journal',
-      image: 'assets/toronto_marathon.jpg',
-      alt: 'Runners in black, white, gray, and forest green apparel racing along Toronto waterfront with the CN Tower in autumn morning mist',
+      title: 'From Volcanic Summits to 42.2 KM: How 10 Months of Grit Defined My First Marathon',
+      deck: 'From a December living room conversation with Sanje and Ed to testing the Mental Axe in Guatemala and crossing the Toronto finish line in 4:16.',
+      byline: 'By Winston Huang, Founder of HEZZI Club',
+      image: 'assets/marathon_brothers.jpg',
+      imagePosition: 'center 40%',
+      alt: 'Edwin, Sanjevan, and Winston biting their 2026 TCS Toronto Waterfront Marathon finisher medals',
       excerpt:
-        'Four months of disciplined long runs and early Saturday miles came together along Toronto’s Lake Shore course — backed by loud HEZZI cheer squads from start to finish.',
+        'What started as a late-night conversation over the holidays turned into a 10-month endurance journey — kicking off in Guatemala and ending in 42.2 km on the streets of Toronto.',
       stats: [
         { value: '42.2 km', label: 'Full Distance' },
-        { value: 'Oct 2026', label: 'Race Season' },
-        { value: 'Toronto', label: 'Home Course' },
+        { value: '4:16', label: 'Finish Time' },
+        { value: '10 Months', label: 'Grit & Prep' },
       ],
-      body: [
-        'There is nothing quite like racing on home streets in October. The Toronto TCS Waterfront Marathon brought our runners, first-time marathoners, pacers, and sideline supporters together along one unforgettable autumn morning.',
-        'Training blocks start months before race day — early alarm clocks, rainy Tuesday intervals, recovery stretches in the park, and honest accountability inside the group chat. By the time runners lined up beneath the skyline mist, the hardest work was already done.',
-        'Whether chasing a personal best or crossing a finish line for the very first time, the 2026 Waterfront Marathon captured HEZZI’s core belief: individual discipline hits deeper when a community moves beside you.',
+      relatedHeading: 'Keep Reading — Guatemala Trek & Field Guides',
+      sections: [
+        {
+          type: 'disclosure',
+          label: 'Disclosure',
+          text: 'Some links in this post are affiliate links. If you pick up any of the gear I relied on for training or race day through these links, 100% of the commission goes directly back into HEZZI Club—an incorporated Ontario non-profit funding local gym permits, community runs, and social wellness initiatives—at no extra cost to you.',
+        },
+        {
+          type: 'prose',
+          dropCap: true,
+          paragraphs: [
+            'At HEZZI Club, our mission has always been about more than just pickup basketball and Tuesday volleyball runs—it is about social wellness, and finding the balance between mental and physical well-being through sport.',
+            'Last year, I decided to put that philosophy to the ultimate test. What started as a late-night conversation with friends over the holidays turned into a 10-month endurance journey—kicking off with a volcanic ascent in Guatemala and culminating in 42.2 kilometres on the streets of Toronto.',
+            'Here is how my marathon journey unfolded, from the living room conversation that sparked it all to crossing the finish line.',
+          ],
+        },
+        {
+          type: 'heading',
+          text: 'December 11, 2025: The Conversation',
+        },
+        {
+          type: 'prose',
+          paragraphs: [
+            'Our basketball season had just wrapped up, the holidays were around the corner, and I was preparing for a beach recharge in Jamaica. Before flying out, I gathered at my house with two close brothers—Sanjevan (Sanje) and Edwin (Ed)—to talk through the challenges we’d faced that year and what we wanted to tackle next.',
+            'Personally, I was riding a massive wave of momentum. I had completed my first 10K at the Sporting Life Toronto event back in May, and I had just gotten engaged to my fiancée, Patricia (Pat), in Hakone, Japan on October 30. With a new chapter starting, I wanted a physical goal that would push me completely outside my comfort zone.',
+          ],
+        },
+        {
+          type: 'heading',
+          text: 'January 1 & January 4, 2026: The Decision',
+        },
+        {
+          type: 'prose',
+          paragraphs: [
+            'The holidays flew by in a blur of family gatherings, and before we knew it, we had rung in 2026. On January 1, Ed messaged the group chat to lock in our New Year commitments. Within days, the plan was set: we would train for our first full marathon in October—and kick off the year’s mental conditioning by booking a trip to Guatemala on January 4 to hike an active volcano.',
+          ],
+        },
+        {
+          type: 'heading',
+          text: 'March 2026: Testing the Mental Axe in Guatemala',
+        },
+        {
+          type: 'prose',
+          paragraphs: [
+            'Before logging hundreds of kilometres on pavement across Stouffville and Markham, we put our endurance to the test at altitude on Volcán Acatenango and Volcán de Fuego in Guatemala.',
+            'That climb was our first real test of mental grit. Pushing through steep, relentless inclines on burning legs—with barely 40 minutes at basecamp before gearing up for the evening push toward Fuego—taught me how to quiet the urge to quit when physical fatigue sets in. Watching eruptions light up the ridge on our descent and catching sunrise above the clouds the next morning proved that our minds could carry us way past what our legs thought was possible.',
+          ],
+        },
+        {
+          type: 'callout',
+          text: 'Want the full breakdown of our Guatemala route, altitude prep, and day-by-day travel itinerary?',
+          links: [
+            { label: 'Read Guatemala & Acatenango Trek Recap →', storyId: 'acatenango-2026' },
+            { label: 'Elevation Profile on Strava ↗', url: 'https://www.strava.com/activities/17667880246' },
+          ],
+        },
+        {
+          type: 'heading',
+          text: 'October 18, 2026: 42.2 KM at the Toronto Waterfront Marathon',
+        },
+        {
+          type: 'prose',
+          paragraphs: [
+            'With Guatemala behind us, I locked into a 10-month running block of early-morning long runs, strength sessions, and disciplined recovery.',
+            'My training program capped out at 32 km, meaning every single step past that point on race day was uncharted territory and a new personal distance record. Through the first 30 km, pacing felt controlled and steady. Then, right around the 33 km mark, the wall hit.',
+            'I started feeling sharp pulses and numbing sensations shooting through my legs that I had never experienced in training. Entering the quieter highway stretch—where the crowds thin out—was easily the most grueling mental and physical test of the entire year. By 37 km, I genuinely wondered if my legs would carry me to the finish.',
+            'Around that same stretch, I witnessed another runner collapse right in front of me. Seeing that put me in a brief state of shock (thankfully, medical staff reached her quickly, and I’m wishing her a full recovery). It was a stark reminder to respect the distance and listen to my body. I forced myself to slow down in order to finish: walking and stretching every 10 minutes, only to realize stretching one cramped muscle threatened to pull the opposite side. Instead of thinking about the finish line, I relied on the same mental framing we used in Guatemala—breaking the race down into survival math and telling myself "just two more kilometres" until I reached 39 km.',
+          ],
+        },
+        {
+          type: 'quote',
+          text: 'Just two more kilometres. Hearing strangers shout “You’re doing great, Winston!” carried me home to 4:16.',
+          caption: 'Toronto TCS Waterfront Marathon · October 18, 2026',
+        },
+        {
+          type: 'prose',
+          paragraphs: [
+            'That’s when the Toronto crowd carried me home. Hearing strangers shout "Keep going!" and "You’re doing great, Winston!"—and slapping hands with kids lining the barricades along that final stretch of cowbells—gave me the exact surge of energy I needed to push through the pain and cross the line in 4 hours and 16 minutes.',
+          ],
+        },
+        {
+          type: 'figure',
+          src: 'assets/marathon_crew.jpg',
+          alt: 'Winston holding his 2026 marathon medal with Sanjevan, Edwin, friends, family, and a dog cheering squad at the Toronto finish',
+          position: 'center center',
+          caption: 'Finish-line crew at Nathan Phillips Square — Edwin, Sanjevan, friends, family, and the loudest cheer squad in Toronto.',
+        },
+        {
+          type: 'diptych',
+          items: [
+            {
+              src: 'assets/marathon_brothers.jpg',
+              alt: 'Edwin, Sanjevan, and Winston biting their 2026 TCS Toronto Waterfront Marathon finisher medals',
+              position: 'center 45%',
+              caption: 'From the Dec 11 conversation to 42.2 km medals: Edwin (7941), Sanjevan (8341), and Winston (3624).',
+            },
+            {
+              src: 'assets/marathon_podium.jpg',
+              alt: 'Winston flexing on the Garmin beat yesterday podium in front of the giant yellow finisher medal',
+              position: 'center 56%',
+              caption: 'Beat yesterday. Official 4:16 finish on October 18, 2026.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          text: 'The Running Gear That Carried Me to 42.2 KM',
+        },
+        {
+          type: 'prose',
+          paragraphs: [
+            'Whether you are training for your first 10K or gearing up for a fall marathon, reliable gear makes all the difference when high-mileage weeks start piling up. Here is the exact road-running setup I trusted through 10 months of training and race day (affiliate links coming soon — for my mountain layering and trek gear list, check out the Guatemala post):',
+          ],
+        },
+        {
+          type: 'gearList',
+          items: [
+            {
+              category: 'GPS & Pacing',
+              retailer: 'Garmin / MEC',
+              name: 'Garmin Forerunner 965',
+              description:
+                'Real-time pace alerts, heart-rate variability (HRV) recovery tracking, and training readiness metrics kept me from going out too fast in the first half of the race and helped me manage recovery during peak 30+ km weeks.',
+            },
+            {
+              category: 'Daily & Race-Day Footwear',
+              retailer: 'MEC',
+              name: 'Hoka Clifton 10 / New Balance Fresh Foam X 1080 / Nike Alphafly 3',
+              description:
+                'Rotating cushioned daily trainers for high-mileage pavement runs along Rouge National Urban Park and Ninth Line saved my knees, while a dedicated race-day shoe kept my legs turning over past 35 km.',
+            },
+            {
+              category: 'Fuel & Hydration',
+              retailer: 'MEC',
+              name: 'GU Energy Gels & Nuun Electrolyte Tablets',
+              description:
+                'Practicing mid-run fueling on every long run over 21 km prevented stomach issues and kept electrolytes balanced when late-race cramps threatened to derail the finish.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          text: 'What’s Next for HEZZI Club?',
+        },
+        {
+          type: 'prose',
+          paragraphs: [
+            'I can officially check a full marathon off the bucket list—and after celebrating with the biggest post-race Hakka meal imaginable, my body is still happily in recovery mode. Will I run another one? Never say never, though for now I’m back on the hardwood and volleyball court with the crew.',
+            'Massive thank you to the race volunteers, organizers, my fiancée Pat, my family, and the entire HEZZI Club community for the constant energy.',
+          ],
+        },
+        {
+          type: 'ctaLinks',
+          heading: 'Want to train with us?',
+          copy: 'Whether you’re looking for competitive 5v5v5 pickup basketball in Markham/Unionville, Tuesday night volleyball, or a group to keep you accountable for your next fitness goal, come join a session.',
+          links: [
+            { label: 'Read Guatemala & Acatenango Recap →', storyId: 'acatenango-2026', primary: true },
+            { label: 'Join an Upcoming Run →', nav: 'events' },
+            { label: 'Watch Recent Game Highlights →', nav: 'archives' },
+            { label: 'Support the Non-Profit: HEZZI Club Merch Coming Soon', soon: true },
+          ],
+        },
       ],
       highlights: [
-        'Full 42.2 km marathon & 21.1 km half-marathon course along Lake Shore Blvd',
-        'Community shakeout runs, fueling prep, and post-race recovery meetup',
-        'HEZZI cheer zone energy pushing teammates through the late kilometres',
-        'Editorial placeholder — add official member finish times & race gallery links',
+        'Dec 11, 2025 living room conversation with Sanje & Ed sparked the 10-month challenge',
+        'Tested the Mental Axe on Acatenango & Fuego in March before peak pavement training',
+        'Pushed past the 33 km wall with survival math ("just two more km") to finish in 4:16',
+        'Celebrated with Edwin, Sanjevan, Pat, family, friends, and a massive post-race Hakka meal',
       ],
+      relatedGuides: ['acatenango-2026', 'guatemala-5-days', 'mental-axe-prep'],
+      stravaUrl: 'https://www.strava.com/activities/20638756843',
+      stravaLabel: 'View Race Splits on Strava',
     },
   ],
 
@@ -582,6 +837,23 @@ window.HEZZI_DATA = {
         'Featured in the 2026 Wellness Story on the Home tab',
         'Includes Fuego eruption, sunrise, and HEZZI crew photos',
         'Linked to the Strava activity recap',
+      ],
+    },
+    {
+      id: 'toronto-marathon-archive',
+      title: '2026 Toronto TCS Waterfront Marathon',
+      year: '2026',
+      category: 'Wellness Summits',
+      image: 'assets/marathon_podium.jpg',
+      imagePosition: 'center 56%',
+      alt: 'Winston flexing on the Garmin beat yesterday podium in front of the giant yellow finisher medal at the Toronto TCS Waterfront Marathon',
+      summary: '10 months of grit from a December conversation to 42.2 km in 4:16 — Edwin, Sanjevan, and Winston crossing together.',
+      details:
+        'Following the March climb in Guatemala, Edwin (7941), Sanjevan (8341), and Winston (3624) trained through 10 months of long runs to complete their first full 42.2 km marathon on October 18, 2026.',
+      highlights: [
+        'Featured in the 2026 Wellness Story on the Home tab',
+        'Official 4:16 finish with crew photos and full gear breakdown',
+        'Linked to the Strava race splits',
       ],
     },
   ],
