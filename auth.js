@@ -52,16 +52,16 @@ const HezziAuth = (() => {
         gap: '12px',
       },
       header: {
-        gap: '4px',
+        gap: '0',
       },
       headerTitle: {
         fontFamily: "'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif",
-        fontSize: '18px',
+        fontSize: '19px',
         fontWeight: '700',
         letterSpacing: '-0.025em',
       },
       headerSubtitle: {
-        fontSize: '12.5px',
+        display: 'none',
       },
       main: {
         gap: '12px',
@@ -216,12 +216,14 @@ const HezziAuth = (() => {
       localization: {
         signIn: {
           start: {
-            title: 'Sign in to HEZZI CLUB',
+            title: 'Welcome back to HEZZI CLUB',
+            subtitle: '',
           },
         },
         signUp: {
           start: {
-            title: 'Create your account',
+            title: 'Join HEZZI CLUB',
+            subtitle: '',
           },
         },
       },
