@@ -303,18 +303,115 @@
     document.querySelectorAll('.modal-backdrop').forEach((el) => el.classList.add('hidden'));
   }
 
+  function findArticle(id) {
+    return (
+      window.HEZZI_DATA.stories.find((s) => s.id === id) ||
+      (window.HEZZI_DATA.guides || []).find((g) => g.id === id) ||
+      null
+    );
+  }
+
+  function renderGuideCard(guide) {
+    return `
+      <button type="button" class="guide-card" data-open-story="${escapeHtml(guide.id)}">
+        <div class="guide-media">
+          <img src="${escapeHtml(guide.image)}" alt="${escapeHtml(guide.alt)}" style="object-position: ${escapeHtml(guide.imagePosition || 'center center')};">
+          <span class="tag tag-yellow guide-media-tag">${escapeHtml(guide.tag)}</span>
+        </div>
+        <div class="guide-body">
+          <div class="guide-meta">${escapeHtml(guide.date)} · ${escapeHtml(guide.readTime || '3 min read')}</div>
+          <h3 class="guide-title">${escapeHtml(guide.title)}</h3>
+          <p class="guide-excerpt">${escapeHtml(guide.excerpt)}</p>
+          <span class="guide-cta">Read Guide →</span>
+        </div>
+      </button>`;
+  }
+
+  function renderMagazineSections(article) {
+    if (Array.isArray(article.sections) && article.sections.length) {
+      return article.sections
+        .map((sec) => {
+          if (sec.type === 'heading') {
+            return `<h3 class="mag-subhead">${escapeHtml(sec.text)}</h3>`;
+          }
+          if (sec.type === 'prose') {
+            const cls = sec.dropCap ? 'mag-prose mag-prose--dropcap' : 'mag-prose';
+            return `<div class="${cls}">${sec.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}</div>`;
+          }
+          if (sec.type === 'quote') {
+            return `
+              <figure class="mag-pullquote">
+                <blockquote>“${escapeHtml(sec.text)}”</blockquote>
+                ${sec.caption ? `<figcaption>${escapeHtml(sec.caption)}</figcaption>` : ''}
+              </figure>`;
+          }
+          if (sec.type === 'figure') {
+            return `
+              <figure class="mag-figure">
+                <img src="${escapeHtml(sec.src)}" alt="${escapeHtml(sec.alt)}" style="object-position: ${escapeHtml(sec.position || 'center center')};">
+                ${sec.caption ? `<figcaption>${escapeHtml(sec.caption)}</figcaption>` : ''}
+              </figure>`;
+          }
+          if (sec.type === 'diptych') {
+            return `
+              <div class="mag-diptych">
+                ${sec.items
+                  .map(
+                    (it) => `
+                  <figure>
+                    <img src="${escapeHtml(it.src)}" alt="${escapeHtml(it.alt)}" style="object-position: ${escapeHtml(it.position || 'center center')};">
+                    ${it.caption ? `<figcaption>${escapeHtml(it.caption)}</figcaption>` : ''}
+                  </figure>`
+                  )
+                  .join('')}
+              </div>`;
+          }
+          return '';
+        })
+        .join('');
+    }
+    // Fallback for concise stories using plain body paragraphs
+    return `<div class="mag-prose mag-prose--dropcap">${(article.body || []).map((p) => `<p>${escapeHtml(p)}</p>`).join('')}</div>`;
+  }
+
+  function updateReadingProgress() {
+    const scroller = document.getElementById('storyModalScroll');
+    const bar = document.getElementById('magProgressFill');
+    if (!scroller || !bar) return;
+    const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+    const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (scroller.scrollTop / maxScroll) * 100)) : 0;
+    bar.style.width = `${pct.toFixed(1)}%`;
+  }
+
+  document.getElementById('storyModalScroll')?.addEventListener('scroll', updateReadingProgress);
+
   function openStoryModal(storyId) {
-    const story = window.HEZZI_DATA.stories.find((s) => s.id === storyId);
-    if (!story) return;
+    const article = findArticle(storyId);
+    if (!article) return;
 
     const storyImg = document.getElementById('storyModalImg');
-    storyImg.src = story.image;
-    storyImg.alt = story.alt;
-    storyImg.style.objectPosition = story.imagePosition || 'center center';
-    document.getElementById('storyModalEyebrow').textContent = `${story.chapter} · ${story.location} · ${story.date}`;
-    document.getElementById('storyModalTitle').textContent = story.title;
+    storyImg.src = article.image;
+    storyImg.alt = article.alt;
+    storyImg.style.objectPosition = article.imagePosition || 'center center';
 
-    document.getElementById('storyModalStats').innerHTML = story.stats
+    document.getElementById('storyModalTag').textContent = article.tag || 'Field Story';
+    document.getElementById('storyModalTitle').textContent = article.title;
+    document.getElementById('storyModalDeck').textContent = article.deck || article.excerpt || '';
+    document.getElementById('storyModalByline').textContent = article.byline || 'HEZZI Club Field Journal';
+    document.getElementById('storyModalMeta').textContent = [article.location, article.date, article.readTime]
+      .filter(Boolean)
+      .join(' · ');
+
+    const backBtn = document.getElementById('storyModalBackBtn');
+    if (article.parentStoryId) {
+      backBtn.classList.remove('hidden');
+      backBtn.onclick = () => openStoryModal(article.parentStoryId);
+    } else {
+      backBtn.classList.add('hidden');
+      backBtn.onclick = null;
+    }
+
+    document.getElementById('storyModalStats').innerHTML = (article.stats || [])
       .map(
         (st) => `
         <div>
@@ -324,38 +421,42 @@
       )
       .join('');
 
-    document.getElementById('storyModalBody').innerHTML = story.body
-      .map((p) => `<p>${escapeHtml(p)}</p>`)
+    document.getElementById('storyModalBody').innerHTML = renderMagazineSections(article);
+
+    document.getElementById('storyModalHighlights').innerHTML = (article.highlights || [])
+      .map((h) => `<li>${escapeHtml(h)}</li>`)
       .join('');
 
-    const galleryEl = document.getElementById('storyModalGallery');
-    if (Array.isArray(story.gallery) && story.gallery.length) {
-      galleryEl.innerHTML = story.gallery
-        .map(
-          (img) =>
-            `<img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" class="story-gallery-thumb" style="object-position: ${escapeHtml(img.position || 'center center')};">`
-        )
-        .join('');
-      galleryEl.classList.remove('hidden');
-    } else {
-      galleryEl.innerHTML = '';
-      galleryEl.classList.add('hidden');
-    }
-
     const stravaLink = document.getElementById('storyModalStravaLink');
-    if (story.stravaUrl) {
-      stravaLink.href = story.stravaUrl;
-      stravaLink.textContent = story.stravaLabel || 'View on Strava';
+    if (article.stravaUrl) {
+      stravaLink.href = article.stravaUrl;
+      stravaLink.textContent = article.stravaLabel || 'View on Strava';
       stravaLink.classList.remove('hidden');
     } else {
       stravaLink.classList.add('hidden');
     }
 
-    document.getElementById('storyModalHighlights').innerHTML = story.highlights
-      .map((h) => `<li>${escapeHtml(h)}</li>`)
-      .join('');
+    const relatedWrap = document.getElementById('storyModalRelated');
+    const relatedGrid = document.getElementById('storyModalRelatedGrid');
+    let relatedIds = [];
+    if (Array.isArray(article.relatedGuides) && article.relatedGuides.length) {
+      relatedIds = article.relatedGuides;
+    } else if (article.parentStoryId) {
+      relatedIds = (window.HEZZI_DATA.guides || []).filter((g) => g.id !== article.id).map((g) => g.id);
+    }
+    const relatedGuides = relatedIds.map((id) => findArticle(id)).filter(Boolean);
+    if (relatedGuides.length) {
+      relatedGrid.innerHTML = relatedGuides.map(renderGuideCard).join('');
+      relatedWrap.classList.remove('hidden');
+    } else {
+      relatedGrid.innerHTML = '';
+      relatedWrap.classList.add('hidden');
+    }
 
     document.getElementById('storyModal').classList.remove('hidden');
+    const scroller = document.getElementById('storyModalScroll');
+    if (scroller) scroller.scrollTop = 0;
+    updateReadingProgress();
   }
 
   function openArchiveModal(archiveId) {
@@ -437,8 +538,8 @@
         </div>
         <div class="story-body">
           <div class="story-meta-row">
-            <span>${escapeHtml(story.chapter)} · ${escapeHtml(story.location)}</span>
-            <span>${escapeHtml(story.date)}</span>
+            <span>${escapeHtml(story.location)}</span>
+            <span>${escapeHtml([story.date, story.readTime].filter(Boolean).join(' · '))}</span>
           </div>
           <h3 class="story-title">${escapeHtml(story.title)}</h3>
           <p class="story-excerpt">${escapeHtml(story.excerpt)}</p>
@@ -454,7 +555,7 @@
               .join('')}
           </div>
           <button type="button" class="btn btn-primary" data-open-story="${escapeHtml(story.id)}">
-            Read Story Feature
+            Read Story
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </button>
         </div>
@@ -690,9 +791,16 @@
     showToast('Inquiry prepared for info@hezziclub.com');
   });
 
+  function renderHomeGuides() {
+    const grid = document.getElementById('homeGuidesGrid');
+    if (!grid) return;
+    grid.innerHTML = (window.HEZZI_DATA.guides || []).map(renderGuideCard).join('');
+  }
+
   // ---- Bootstrap ----
   function init() {
     renderHomeStories();
+    renderHomeGuides();
     renderWellnessPortal();
     renderEvents();
     renderArchives();

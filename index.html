@@ -11,7 +11,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
   <!-- Clerk Authentication SDK (Core 3 / public publishable key only) -->
   <script
@@ -196,7 +196,7 @@
                 </ul>
                 <div class="hero-actions">
                   <button type="button" class="btn btn-yellow btn-lg" data-open-story="acatenango-2026">
-                    Read Acatenango Chapter
+                    Read Acatenango Story
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                   </button>
                   <button type="button" class="btn btn-outline-light btn-lg" data-open-story="toronto-tcs-2026">
@@ -209,17 +209,11 @@
                 <div class="hero-chapter-label">In This Feature</div>
                 <div class="hero-chapter-list">
                   <button type="button" class="hero-chapter-item" data-open-story="acatenango-2026">
-                    <div>
-                      <span class="hero-chapter-num">01</span>
-                      <span class="hero-chapter-name">Acatenango Hike, Guatemala</span>
-                    </div>
+                    <span class="hero-chapter-name">Acatenango Hike, Guatemala</span>
                     <span class="hero-chapter-metric">3,976 m</span>
                   </button>
                   <button type="button" class="hero-chapter-item" data-open-story="toronto-tcs-2026">
-                    <div>
-                      <span class="hero-chapter-num">02</span>
-                      <span class="hero-chapter-name">Toronto TCS Marathon</span>
-                    </div>
+                    <span class="hero-chapter-name">Toronto TCS Marathon</span>
                     <span class="hero-chapter-metric">42.2 km</span>
                   </button>
                 </div>
@@ -237,7 +231,7 @@
             <div class="quick-metrics">
               <div class="quick-metric">
                 <span class="quick-metric-val">2</span>
-                <span class="quick-metric-lbl">2026 Chapters</span>
+                <span class="quick-metric-lbl">Featured Stories</span>
               </div>
               <div class="quick-metric">
                 <span class="quick-metric-val" id="homeUpcomingCount">6</span>
@@ -251,7 +245,7 @@
           </div>
         </div>
 
-        <!-- Featured Dual Chapters -->
+        <!-- Featured Stories -->
         <div class="section">
           <div class="container">
             <div class="section-header">
@@ -259,13 +253,31 @@
                 <span class="eyebrow">Featured Stories</span>
                 <h2 class="section-heading">Two Journeys, One Club Ethos</h2>
                 <p class="section-lead">
-                  High-altitude volcanic trails and autumn city pavement — documented to capture what consistent effort and community support look like across 2026.
+                  Volcanic ridges in Guatemala and autumn city pavement in Toronto — told straight from the trail and the course.
                 </p>
               </div>
               <button type="button" class="btn btn-outline" data-nav="contact">Submit Your 2026 Photos</button>
             </div>
 
             <div id="homeStoriesGrid" class="stories-grid"></div>
+          </div>
+        </div>
+
+        <!-- Guatemala Follow-Up Field Guides -->
+        <div class="section section--white section--tight">
+          <div class="container">
+            <div class="section-header" style="margin-bottom: 24px;">
+              <div class="section-header-text">
+                <span class="eyebrow">Guatemala Field Guides</span>
+                <h2 class="section-heading">Plan Your Own Acatenango Trip</h2>
+                <p class="section-lead">
+                  Follow-up reads from our hike: a 5-day itinerary, packing checklist, and how to train your legs before you fly.
+                </p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-open-story="acatenango-2026">Read Main Story →</button>
+            </div>
+
+            <div id="homeGuidesGrid" class="guides-grid"></div>
           </div>
         </div>
 
@@ -809,22 +821,52 @@
        MODALS (Story Reader, Archive Lightbox, Event Registration)
        ====================================================================== -->
   <div id="storyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="storyModalTitle">
-    <div class="modal">
+    <div id="storyModalScroll" class="modal modal--magazine">
+      <div class="mag-progress-bar" aria-hidden="true">
+        <div id="magProgressFill" class="mag-progress-fill"></div>
+      </div>
       <button type="button" class="modal-close" data-close-modal="storyModal" aria-label="Close modal">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
-      <img id="storyModalImg" class="modal-hero" src="" alt="">
-      <div class="modal-content">
-        <span id="storyModalEyebrow" class="eyebrow"></span>
-        <h2 id="storyModalTitle" class="modal-title"></h2>
+
+      <div class="mag-hero-wrap">
+        <img id="storyModalImg" class="modal-hero" src="" alt="">
+        <div class="mag-hero-scrim"></div>
+        <div class="mag-hero-overlay">
+          <span id="storyModalTag" class="tag tag-yellow"></span>
+          <h2 id="storyModalTitle" class="mag-hero-title"></h2>
+          <p id="storyModalDeck" class="mag-hero-deck"></p>
+        </div>
+      </div>
+
+      <div class="mag-body">
+        <button type="button" id="storyModalBackBtn" class="mag-back-btn hidden">← Back to Acatenango Story</button>
+
+        <div class="mag-byline-bar">
+          <span id="storyModalByline"></span>
+          <span id="storyModalMeta"></span>
+        </div>
+
         <div id="storyModalStats" class="modal-stats-row"></div>
-        <div id="storyModalBody" class="modal-prose"></div>
-        <div id="storyModalGallery" class="story-gallery-strip hidden"></div>
-        <ul id="storyModalHighlights" class="modal-highlights"></ul>
+
+        <article id="storyModalBody" class="mag-article"></article>
+
+        <div class="mag-takeaways">
+          <div class="mag-takeaways-label">Key Takeaways</div>
+          <ul id="storyModalHighlights" class="modal-highlights"></ul>
+        </div>
+
         <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
           <a id="storyModalStravaLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline hidden">View on Strava</a>
           <button type="button" class="btn btn-outline" data-close-modal="storyModal">Close</button>
           <button type="button" class="btn btn-primary" data-modal-to-events>View Upcoming Events</button>
+        </div>
+
+        <div id="storyModalRelated" class="mag-related hidden">
+          <div class="mag-related-head">
+            <h3 class="mag-related-title">Keep Reading — Guatemala Field Guides</h3>
+          </div>
+          <div id="storyModalRelatedGrid" class="guides-grid"></div>
         </div>
       </div>
     </div>
