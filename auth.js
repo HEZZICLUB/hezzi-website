@@ -155,7 +155,7 @@ const HezziAuth = (() => {
     });
   }
 
-  async function waitForWindowClerk(timeoutMs = 12000) {
+  async function waitForWindowClerk(timeoutMs = 20000) {
     const start = Date.now();
     while (!window.Clerk) {
       if (Date.now() - start > timeoutMs) {
@@ -233,11 +233,23 @@ const HezziAuth = (() => {
     await clerk.load(loadOptions);
     clerkInstance = clerk;
 
-    clerk.addListener(({ user }) => {
-      onSessionChange(toSession(user));
+    const initial = toSession(clerk.user);
+    let lastSessionKey = initial ? `${initial.id}:${initial.email}:${initial.name}` : null;
+
+    clerk.addListener((resources) => {
+      const user = resources ? resources.user : undefined;
+      const session = resources ? resources.session : undefined;
+      // Ignore transient hydration emissions while Clerk refreshes tokens
+      if (user === undefined) return;
+      if (!user && session) return;
+      const next = toSession(user);
+      const nextKey = next ? `${next.id}:${next.email}:${next.name}` : null;
+      if (nextKey === lastSessionKey) return;
+      lastSessionKey = nextKey;
+      onSessionChange(next);
     });
 
-    return toSession(clerk.user);
+    return initial;
   }
 
   function mountAuthView(mode, signInEl, signUpEl) {

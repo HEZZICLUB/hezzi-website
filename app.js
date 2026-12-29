@@ -99,21 +99,31 @@
     }
   }
 
-  function enterDashboard(session) {
+  function syncSessionProfile(session) {
     currentSession = session;
+    document.getElementById('mobileUserEmail').textContent = session.email || session.name;
+    document.getElementById('homeWelcomeName').textContent = session.name;
+
+    const contactEmail = document.getElementById('contactEmail');
+    const contactName = document.getElementById('contactName');
+    if (contactEmail && !contactEmail.value) contactEmail.value = session.email;
+    if (contactName && !contactName.value) contactName.value = session.name;
+  }
+
+  function enterDashboard(session) {
+    // Background Clerk token refreshes and tab-focus polls re-emit the active user.
+    // Update profile fields in place without closing open stories or resetting scroll.
+    const isSameUser = Boolean(currentSession && session && currentSession.id === session.id);
+    if (isSameUser) {
+      syncSessionProfile(session);
+      return;
+    }
+
+    syncSessionProfile(session);
     HezziAuth.unmountAuthViews(clerkSignInMount, clerkSignUpMount);
     authScreen.classList.add('hidden');
     appShell.classList.remove('hidden');
     closeAllModals();
-
-    document.getElementById('mobileUserEmail').textContent = session.email || session.name;
-    document.getElementById('homeWelcomeName').textContent = session.name;
-
-    // Pre-fill contact form email/name
-    const contactEmail = document.getElementById('contactEmail');
-    const contactName = document.getElementById('contactName');
-    if (contactEmail) contactEmail.value = session.email;
-    if (contactName && !contactName.value) contactName.value = session.name;
 
     HezziAuth.mountUserButtons(clerkUserButton, mobileClerkUserButton);
 
