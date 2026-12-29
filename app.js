@@ -236,9 +236,7 @@
     const navTrigger = e.target.closest('[data-nav]');
     if (navTrigger) {
       e.preventDefault();
-      closeModal('storyModal');
-      closeModal('archiveModal');
-      closeModal('registerModal');
+      closeAllModals();
       navigateTo(navTrigger.dataset.nav);
       return;
     }
@@ -246,6 +244,11 @@
     const storyTrigger = e.target.closest('[data-open-story]');
     if (storyTrigger) {
       openStoryModal(storyTrigger.dataset.openStory);
+      return;
+    }
+
+    if (e.target.closest('[data-open-submit-story]')) {
+      openSubmitStoryModal();
       return;
     }
 
@@ -610,6 +613,91 @@
     updateMetrics();
     renderEvents();
     showToast(`Confirmed spot (${division}). Saved to your dashboard.`);
+  });
+
+  // ---- Submit Your Story Modal ----
+  const STORY_SUBMISSIONS_KEY = 'hezzi_story_submissions_v1';
+  let storyPhotoPreviewUrl = null;
+  let selectedStoryPhotoName = '';
+
+  function clearStoryPhotoPreview() {
+    if (storyPhotoPreviewUrl) {
+      URL.revokeObjectURL(storyPhotoPreviewUrl);
+      storyPhotoPreviewUrl = null;
+    }
+    selectedStoryPhotoName = '';
+    const input = document.getElementById('storySubmitPhoto');
+    if (input) input.value = '';
+    document.getElementById('storyPhotoPreviewWrap')?.classList.add('hidden');
+    const previewImg = document.getElementById('storyPhotoPreviewImg');
+    if (previewImg) previewImg.src = '';
+    const labelText = document.getElementById('storyPhotoLabelText');
+    if (labelText) labelText.textContent = 'Choose a photo from your device';
+  }
+
+  function openSubmitStoryModal() {
+    const nameInput = document.getElementById('storySubmitName');
+    const emailInput = document.getElementById('storySubmitEmail');
+    if (currentSession) {
+      nameInput.value = currentSession.name || '';
+      emailInput.value = currentSession.email || '';
+    }
+    document.getElementById('storySubmitSuccessBox').classList.add('hidden');
+    document.getElementById('submitStoryModal').classList.remove('hidden');
+  }
+
+  document.getElementById('storySubmitPhoto')?.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) {
+      clearStoryPhotoPreview();
+      return;
+    }
+    if (storyPhotoPreviewUrl) {
+      URL.revokeObjectURL(storyPhotoPreviewUrl);
+    }
+    storyPhotoPreviewUrl = URL.createObjectURL(file);
+    selectedStoryPhotoName = file.name;
+    document.getElementById('storyPhotoPreviewImg').src = storyPhotoPreviewUrl;
+    document.getElementById('storyPhotoPreviewName').textContent = file.name;
+    document.getElementById('storyPhotoPreviewWrap').classList.remove('hidden');
+    document.getElementById('storyPhotoLabelText').textContent = 'Change selected photo';
+  });
+
+  document.getElementById('storyPhotoClearBtn')?.addEventListener('click', clearStoryPhotoPreview);
+
+  document.getElementById('submitStoryForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('storySubmitName').value.trim();
+    const email = document.getElementById('storySubmitEmail').value.trim();
+    const title = document.getElementById('storySubmitTitle').value.trim();
+    const story = document.getElementById('storySubmitBody').value.trim();
+    const photoNote = selectedStoryPhotoName ? `\nPhoto to attach: ${selectedStoryPhotoName}` : '';
+
+    try {
+      const existing = JSON.parse(localStorage.getItem(STORY_SUBMISSIONS_KEY) || '[]');
+      existing.unshift({
+        name,
+        email,
+        title,
+        story,
+        photoName: selectedStoryPhotoName || null,
+        submittedAt: new Date().toISOString(),
+      });
+      localStorage.setItem(STORY_SUBMISSIONS_KEY, JSON.stringify(existing.slice(0, 20)));
+    } catch {
+      // Non-blocking local backup
+    }
+
+    const subject = encodeURIComponent(`[HEZZI Story] ${title} — ${name}`);
+    const body = encodeURIComponent(
+      `Name: ${name}\nEmail: ${email}\nTitle / Activity: ${title}${photoNote}\n\n${story}`
+    );
+    document.getElementById('storySubmitMailLink').href = `mailto:info@hezziclub.com?subject=${subject}&body=${body}`;
+    document.getElementById('storySubmitPhotoNote').classList.toggle('hidden', !selectedStoryPhotoName);
+    const successBox = document.getElementById('storySubmitSuccessBox');
+    successBox.classList.remove('hidden');
+    successBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    showToast('Story draft prepared for info@hezziclub.com');
   });
 
   // ---- Renderers ----
