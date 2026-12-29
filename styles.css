@@ -1277,6 +1277,10 @@ a {
   margin-bottom: 20px;
 }
 
+.story-specs--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .story-spec-val {
   font-family: var(--font-mono);
   font-size: 14px;
@@ -2315,6 +2319,10 @@ a {
   border-radius: var(--radius-md);
   padding: 16px;
   margin: 18px 0 22px;
+}
+
+.modal-stats-row--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .modal-stat-val {

@@ -19,9 +19,10 @@ window.HEZZI_DATA = {
       excerpt:
         'Before running 42.2 km in Toronto, we kicked off 2026 at altitude in Guatemala — fighting burning knees, high winds, and clouds to stand face to face with an active volcano.',
       stats: [
-        { value: '3,976 m', label: 'Acatenango Peak' },
-        { value: '40 min', label: 'Basecamp Reset' },
-        { value: 'Mar 2026', label: '2-Day Trek' },
+        { value: '1,872 m', label: 'Elevation' },
+        { value: '12.8 km', label: 'Total Distance' },
+        { value: '5h 26m', label: 'Moving Time' },
+        { value: '4,300', label: 'Calories' },
       ],
       relatedHeading: 'Keep Reading — Guatemala Field Guides & Marathon Recap',
       sections: [

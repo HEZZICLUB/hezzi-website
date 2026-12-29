@@ -499,7 +499,10 @@
       backBtn.onclick = null;
     }
 
-    document.getElementById('storyModalStats').innerHTML = (article.stats || [])
+    const statsRow = document.getElementById('storyModalStats');
+    const statsList = article.stats || [];
+    statsRow.classList.toggle('modal-stats-row--4', statsList.length === 4);
+    statsRow.innerHTML = statsList
       .map(
         (st) => `
         <div>
@@ -635,7 +638,7 @@
           </div>
           <h3 class="story-title">${escapeHtml(story.title)}</h3>
           <p class="story-excerpt">${escapeHtml(story.excerpt)}</p>
-          <div class="story-specs">
+          <div class="story-specs${story.stats.length === 4 ? ' story-specs--4' : ''}">
             ${story.stats
               .map(
                 (st) => `
