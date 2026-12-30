@@ -313,8 +313,8 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                 </div>
                 <div class="hub-tile-title">Wellness Portal</div>
-                <div class="hub-tile-desc">Currently in development — preview the wearable sync roadmap and join the beta waitlist.</div>
-                <span class="hub-tile-link">View Roadmap →</span>
+                <div class="hub-tile-desc">Coming soon — a personalized dashboard for tracking your runs, hikes, and wellness goals.</div>
+                <span class="hub-tile-link">Learn More →</span>
               </button>
 
               <button type="button" class="hub-tile" data-nav="events">
@@ -349,102 +349,35 @@
       </section>
 
       <!-- ==================================================================
-           TAB 2: WELLNESS TRACKING PORTAL (In Development)
+           TAB 2: WELLNESS (Coming Soon)
            ================================================================== -->
       <section id="view-wellness" class="page-view hidden">
         <div class="page-banner">
           <div class="container">
             <div class="page-banner-inner">
               <div>
-                <span class="tag tag-yellow">In Development</span>
-                <h1 class="page-banner-title">Wellness Tracking Portal</h1>
+                <span class="tag tag-yellow">Coming Soon</span>
+                <h1 class="page-banner-title">Wellness</h1>
                 <p class="page-banner-desc">
-                  We are actively building a calm, privacy-first portal to track personal running, hiking, mobility, and recovery goals alongside your HEZZI community.
+                  Your personalized wellness dashboard is on the way.
                 </p>
               </div>
-              <span class="eyebrow eyebrow--light">Target Rollout · 2027</span>
             </div>
           </div>
         </div>
 
         <div class="section">
           <div class="container">
-            <div class="dev-layout">
-              <!-- Left: Build Progress & Roadmap -->
-              <div class="panel">
-                <div class="panel-header">
-                  <div>
-                    <h2 class="panel-title">Development Roadmap</h2>
-                    <p class="panel-sub">No fabricated live health data is shown — this space is being wired for real wearable integrations.</p>
-                  </div>
-                  <span class="tag tag-forest">Phase 2 Active</span>
-                </div>
-
-                <div class="build-progress-wrap">
-                  <div class="build-progress-top">
-                    <span>Platform Foundation Progress</span>
-                    <span>38% Complete</span>
-                  </div>
-                  <div class="build-progress-track">
-                    <div class="build-progress-fill" style="width: 38%;"></div>
-                  </div>
-                </div>
-
-                <div id="roadmapList" class="roadmap-list"></div>
-
-                <div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--border);">
-                  <h3 class="panel-title" style="font-size: 1.08rem;">Planned Device &amp; App Integrations</h3>
-                  <p class="panel-sub">Syncing will remain strictly opt-in for verified members once launched.</p>
-                  <div id="integrationsGrid" class="integrations-grid"></div>
-                </div>
+            <div class="panel" style="max-width: 680px; margin: 0 auto; text-align: center; padding: 48px 32px;">
+              <span class="eyebrow" style="justify-content: center;">In Development</span>
+              <h2 class="section-heading" style="margin-top: 10px; font-size: clamp(1.5rem, 2.6vw, 2rem);">Personalized Wellness Dashboard</h2>
+              <p class="section-lead" style="margin: 14px auto 26px;">
+                We’re building a simple, private space where HEZZI members can track their runs, hikes, workouts, and wellness goals over time. Stay tuned — we’ll share updates here as it rolls out.
+              </p>
+              <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <button type="button" class="btn btn-primary" data-nav="events">View Upcoming Runs</button>
+                <button type="button" class="btn btn-outline" data-nav="contact">Share Feedback</button>
               </div>
-
-              <!-- Right: Beta Waitlist & Feature Priority Vote -->
-              <aside class="panel panel--dark">
-                <span class="eyebrow eyebrow--light">Early Access</span>
-                <h2 class="panel-title" style="margin-top: 8px; color: var(--white);">Join the Beta Waitlist</h2>
-                <p class="panel-sub" style="color: #B4BDB8;">
-                  Tell us which wellness integrations and tools matter most to you. Saved to your verified Gmail profile.
-                </p>
-
-                <form id="wellnessWaitlistForm">
-                  <div class="poll-list">
-                    <label class="poll-option">
-                      <input type="checkbox" name="feature" value="Strava Club Sync" checked>
-                      <span>Strava route &amp; weekly run sync</span>
-                    </label>
-                    <label class="poll-option">
-                      <input type="checkbox" name="feature" value="Garmin Connect" checked>
-                      <span>Garmin watch &amp; hike elevation sync</span>
-                    </label>
-                    <label class="poll-option">
-                      <input type="checkbox" name="feature" value="Apple Health">
-                      <span>Apple Health steps &amp; sleep trends</span>
-                    </label>
-                    <label class="poll-option">
-                      <input type="checkbox" name="feature" value="Wyze Scale S">
-                      <span>Wyze Scale S body check-ins</span>
-                    </label>
-                    <label class="poll-option">
-                      <input type="checkbox" name="feature" value="Mobility & Recovery Logs">
-                      <span>Mobility &amp; habit accountability log</span>
-                    </label>
-                  </div>
-
-                  <button type="submit" id="waitlistSubmitBtn" class="btn btn-yellow btn-full btn-lg">
-                    Request Early Access
-                  </button>
-                </form>
-
-                <div id="waitlistConfirmation" class="alert alert-forest hidden" style="margin-top: 16px;">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                  <span id="waitlistConfirmText"></span>
-                </div>
-
-                <p style="font-size: 11.5px; color: #8F9993; margin-top: 14px; line-height: 1.5;">
-                  Note: Waitlist preferences are currently saved in browser storage during dashboard preview. Connect a backend database before public launch.
-                </p>
-              </aside>
             </div>
           </div>
         </div>

@@ -5,7 +5,6 @@
 (() => {
   const VALID_VIEWS = ['home', 'wellness', 'events', 'archives', 'about', 'contact'];
   const REGISTRATIONS_KEY = 'hezzi_event_registrations_v1';
-  const WAITLIST_KEY = 'hezzi_wellness_waitlist_v1';
 
   let currentSession = null;
   let activeEventFilter = 'All';
@@ -23,18 +22,6 @@
 
   function saveRegistrations(map) {
     localStorage.setItem(REGISTRATIONS_KEY, JSON.stringify(map));
-  }
-
-  function getWaitlist() {
-    try {
-      return JSON.parse(localStorage.getItem(WAITLIST_KEY) || 'null');
-    } catch {
-      return null;
-    }
-  }
-
-  function saveWaitlist(entry) {
-    localStorage.setItem(WAITLIST_KEY, JSON.stringify(entry));
   }
 
   // ---- Utilities ----
@@ -128,7 +115,6 @@
     HezziAuth.mountUserButtons(clerkUserButton, mobileClerkUserButton);
 
     updateMetrics();
-    hydrateWaitlistState();
     renderEvents();
 
     const hashView = window.location.hash.replace('#', '').toLowerCase();
@@ -917,74 +903,6 @@
       .join('');
   }
 
-  function renderWellnessPortal() {
-    const roadmapList = document.getElementById('roadmapList');
-    roadmapList.innerHTML = window.HEZZI_DATA.roadmap
-      .map((step, i) => {
-        const cls = step.status === 'done' ? 'is-done' : step.status === 'current' ? 'is-current' : '';
-        const tagCls = step.status === 'done' ? 'tag-forest' : step.status === 'current' ? 'tag-yellow' : 'tag-gray';
-        const marker = step.status === 'done' ? '✓' : `0${i + 1}`;
-        return `
-        <div class="roadmap-item ${cls}">
-          <div class="roadmap-marker">${marker}</div>
-          <div>
-            <div class="roadmap-title">${escapeHtml(step.phase)} — ${escapeHtml(step.title)}</div>
-            <div class="roadmap-desc">${escapeHtml(step.desc)}</div>
-          </div>
-          <span class="tag ${tagCls}">${escapeHtml(step.badge)}</span>
-        </div>`;
-      })
-      .join('');
-
-    const integrationsGrid = document.getElementById('integrationsGrid');
-    integrationsGrid.innerHTML = window.HEZZI_DATA.integrations
-      .map(
-        (intg) => `
-      <div class="integration-card">
-        <div>
-          <div class="integration-name">${escapeHtml(intg.name)}</div>
-          <div class="integration-note">${escapeHtml(intg.note)}</div>
-        </div>
-        <span class="tag tag-gray">${escapeHtml(intg.status)}</span>
-      </div>`
-      )
-      .join('');
-  }
-
-  function hydrateWaitlistState() {
-    const saved = getWaitlist();
-    const confirmBox = document.getElementById('waitlistConfirmation');
-    const confirmText = document.getElementById('waitlistConfirmText');
-    const btn = document.getElementById('waitlistSubmitBtn');
-
-    if (saved && currentSession && saved.email === currentSession.email) {
-      document.querySelectorAll('#wellnessWaitlistForm input[name="feature"]').forEach((cb) => {
-        cb.checked = saved.features.includes(cb.value);
-      });
-      confirmText.textContent = `You're on the beta list with ${saved.email} (${saved.features.length} feature${saved.features.length === 1 ? '' : 's'} prioritized).`;
-      confirmBox.classList.remove('hidden');
-      btn.textContent = 'Update Preferences';
-    } else {
-      confirmBox.classList.add('hidden');
-      btn.textContent = 'Request Early Access';
-    }
-  }
-
-  document.getElementById('wellnessWaitlistForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (!currentSession) return;
-    const features = Array.from(document.querySelectorAll('#wellnessWaitlistForm input[name="feature"]:checked')).map(
-      (cb) => cb.value
-    );
-    saveWaitlist({
-      email: currentSession.email,
-      features,
-      updatedAt: new Date().toISOString(),
-    });
-    hydrateWaitlistState();
-    showToast('Wellness Portal waitlist preferences saved.');
-  });
-
   function buildScheduleHtml(ev, reqDates) {
     const today = getTodayIso();
     const blackoutMap = {};
@@ -1266,7 +1184,6 @@
   function init() {
     renderHomeStories();
     renderHomeGuides();
-    renderWellnessPortal();
     renderEvents();
     renderArchives();
     renderFaqs();

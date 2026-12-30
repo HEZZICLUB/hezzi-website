@@ -647,44 +647,6 @@ window.HEZZI_DATA = {
     },
   ],
 
-  roadmap: [
-    {
-      phase: 'Phase 01',
-      title: 'Clerk Member Authentication',
-      desc: 'Secure sign-in powered by Clerk with Google OAuth and email & password accounts.',
-      status: 'done',
-      badge: 'Active',
-    },
-    {
-      phase: 'Phase 02',
-      title: 'Wearable & Activity Integrations',
-      desc: 'Connect Garmin, Strava, Apple Health, and Wyze Scale S to sync mileage, elevation, and recovery automatically.',
-      status: 'current',
-      badge: 'In Development',
-    },
-    {
-      phase: 'Phase 03',
-      title: 'Shared Goals & Season Challenges',
-      desc: 'Opt-in team distance milestones, hike prep blocks, and marathon build dashboards without toxic leaderboards.',
-      status: 'planned',
-      badge: 'Planned',
-    },
-    {
-      phase: 'Phase 04',
-      title: 'Recovery, Mobility & Habit Logs',
-      desc: 'Simple weekly check-ins covering sleep, strength, mobility work, and community accountability prompts.',
-      status: 'planned',
-      badge: 'Planned',
-    },
-  ],
-
-  integrations: [
-    { name: 'Garmin Connect', note: 'Running, hiking & heart rate sync', status: 'Soon' },
-    { name: 'Strava', note: 'Club routes & weekly mileage logs', status: 'Soon' },
-    { name: 'Apple Health', note: 'Daily movement & sleep trends', status: 'Soon' },
-    { name: 'Wyze Scale S', note: 'Body composition check-ins', status: 'Soon' },
-  ],
-
   events: [
     {
       id: 'monday-basketball-bill-crothers',
@@ -884,7 +846,7 @@ window.HEZZI_DATA = {
     },
     {
       q: 'When will the Wellness Tracking Portal launch?',
-      a: 'The portal is actively in development right now. You can view the build roadmap on the Wellness Portal tab, vote on the wearable integrations you want first (Garmin, Strava, Apple Health, Wyze Scale S), and join the beta waitlist.',
+      a: 'We’re building a personalized wellness dashboard for HEZZI members to track runs, hikes, workouts, and personal goals over time. Stay tuned on the Wellness tab for launch updates.',
     },
     {
       q: 'How can I submit photos or updates for the 2026 Wellness Story or Archives?',
