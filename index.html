@@ -1,71 +1,1079 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HEZZI | Launching Soon</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            yellow: '#FFCC00',
-                            dark: '#0A0A0C',
-                            card: '#141418',
-                            border: '#26262E',
-                            muted: '#A1A1AA'
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Plus Jakarta Sans', 'sans-serif'],
-                        heading: ['Space Grotesk', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>HEZZI CLUB | Member Dashboard — Wellness Through Sports</title>
+  <meta name="description" content="HEZZI CLUB member dashboard featuring the 2026 Wellness Story (Acatenango Hike & Toronto TCS Marathon), wellness portal roadmap, event registrations, tournament archives, and club mission.">
+  <meta name="theme-color" content="#0B0D0C">
+  <link rel="icon" type="image/png" href="assets/hezzi_favicon.png">
+  <link rel="apple-touch-icon" href="assets/hezzi_favicon.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Clerk Authentication SDK (Core 3 / public publishable keys only) -->
+  <script type="text/javascript">
+    (function () {
+      var host = window.location.hostname.toLowerCase();
+      var isProd = host === 'hezziclub.com' || host === 'www.hezziclub.com';
+      var key = isProd
+        ? 'pk_live_Y2xlcmsuaGV6emljbHViLmNvbSQ'
+        : 'pk_test_cmVsYXhlZC1tb3RoLTE5MTIuY2xlcmsuYWNjb3VudHMuZGV2JA';
+      var domain = isProd
+        ? 'clerk.hezziclub.com'
+        : 'relaxed-moth-1912.clerk.accounts.dev';
+
+      window.HEZZI_CLERK_CONFIG = {
+        PUBLISHABLE_KEY: key,
+        DOMAIN: domain,
+        IS_PRODUCTION: isProd,
+      };
+
+      var s = document.createElement('script');
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.type = 'text/javascript';
+      s.setAttribute('data-clerk-publishable-key', key);
+      s.src = 'https://' + domain + '/npm/@clerk/clerk-js@6/dist/clerk.browser.js';
+      document.head.appendChild(s);
+    })();
+  </script>
+
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body class="bg-brand-dark text-white font-sans antialiased min-h-screen flex flex-col justify-between p-6">
+<body>
 
-    <div class="max-w-5xl mx-auto w-full pt-12 text-center flex-1 flex flex-col justify-center items-center">
-        
-        <!-- HEZZI Logo Image -->
-        <img src="HEZZI_LOGO_2023.png" alt="HEZZI Logo" class="h-16 sm:h-20 w-auto object-contain mb-8">
+  <!-- ======================================================================
+       SIGN-IN GATE (Required Gmail / @hezziclub.com Verification)
+       ====================================================================== -->
+  <div id="authScreen" class="auth-screen">
+    <!-- Left Visual Editorial Panel -->
+    <aside class="auth-visual" aria-label="HEZZI CLUB Brand Visual">
+      <img src="assets/signin_backdrop.jpg" alt="Mountain valley surrounded by evergreen pine trees under cloudy alpine skies" class="auth-visual-img">
+      <div class="auth-visual-scrim"></div>
 
-        <!-- Pill Badge -->
-        <div class="inline-flex items-center px-4 py-1.5 rounded-full bg-brand-card border border-brand-border text-brand-yellow text-xs font-bold uppercase tracking-widest mb-6">
-            NON-PROFIT | WELLNESS THROUGH SPORTS
+      <div class="auth-visual-top">
+        <div class="auth-brand-lockup">
+          <img src="HEZZI_LOGO_2023.png" alt="HEZZI Logo" class="brand-logo-img brand-logo-img--auth">
+          <span class="auth-brand-meta">Non-Profit · Wellness Through Sports</span>
         </div>
+      </div>
 
-        <!-- Headline in single line across screens -->
-        <h1 class="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight font-heading uppercase mb-4 whitespace-nowrap">
-            New Platform <span class="text-brand-yellow">Launching Soon</span>
-        </h1>
-        
-        <p class="text-brand-muted max-w-lg text-base sm:text-lg mb-8 leading-relaxed">
-            We are building a new digital home for the HEZZI community, featuring our full tournament archives, wellness tracking portal, and event registrations.
+      <div class="auth-visual-bottom">
+        <span class="eyebrow eyebrow--light">Member Dashboard</span>
+        <h2 class="auth-visual-title">Move Together.<br>Build Lifelong Wellness.</h2>
+        <p class="auth-visual-copy">
+          Explore our wellness story, sign up for upcoming events, track your personal wellness dashboard, and browse club archives.
         </p>
 
-        <!-- Waitlist Form -->
-        <form onsubmit="event.preventDefault(); alert('Thank you! We will notify you as soon as hezziclub.com is live.');" class="w-full max-w-md flex flex-col sm:flex-row gap-3">
-            <input type="email" required placeholder="Enter your email for launch updates" class="bg-brand-card border border-brand-border rounded-lg px-4 py-3 text-sm w-full focus:outline-none focus:border-brand-yellow text-white">
-            <button type="submit" class="bg-brand-yellow text-black font-bold px-6 py-3 rounded-lg text-xs uppercase tracking-wider whitespace-nowrap hover:bg-yellow-400 transition-all">Get Notified</button>
-        </form>
-    </div>
+        <div class="auth-visual-stats">
+          <div>
+            <div class="auth-stat-val">Acatenango</div>
+            <div class="auth-stat-label">Guatemala · 12.8 km</div>
+          </div>
+          <div>
+            <div class="auth-stat-val">Toronto TCS</div>
+            <div class="auth-stat-label">Waterfront · 42.2 km</div>
+          </div>
+          <div>
+            <div class="auth-stat-val">100%</div>
+            <div class="auth-stat-label">Community Reinvested</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Sign-In Form Panel -->
+    <main class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-mobile-logo">
+          <img src="HEZZI_LOGO_2023.png" alt="HEZZI Logo" class="brand-logo-img brand-logo-img--mobile">
+          <span class="auth-mobile-meta">Non-Profit · Wellness Through Sports</span>
+        </div>
+
+        <span class="eyebrow">Member Access</span>
+
+        <div id="authErrorBox" class="alert alert-error hidden" role="alert" style="margin-top: 12px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div>
+            <span id="authErrorText"></span>
+            <div style="margin-top: 8px;">
+              <button type="button" id="retryClerkBtn" class="btn btn-outline btn-sm">Retry Loading</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-widget-wrap">
+          <!-- Sign In / Sign Up Switcher -->
+          <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+            <button type="button" role="tab" id="tabSignIn" class="auth-tab is-active" aria-selected="true">Sign In</button>
+            <button type="button" role="tab" id="tabSignUp" class="auth-tab" aria-selected="false">Sign Up</button>
+          </div>
+
+          <div id="clerkLoadingState" class="clerk-loading">
+            <div class="clerk-spinner" aria-hidden="true"></div>
+            <span>Loading secure sign-in…</span>
+          </div>
+
+          <div id="clerkSignInMount" class="clerk-mount hidden"></div>
+          <div id="clerkSignUpMount" class="clerk-mount hidden"></div>
+        </div>
+
+        <div class="auth-footer-note">
+          <span>Questions? <a href="mailto:info@hezziclub.com">info@hezziclub.com</a></span>
+          <span style="display: inline-flex; gap: 12px; align-items: center;">
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="https://www.instagram.com/hezziclub/" target="_blank" rel="noopener noreferrer">@hezziclub</a>
+          </span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ======================================================================
+       AUTHENTICATED MEMBER DASHBOARD SHELL
+       ====================================================================== -->
+  <div id="appShell" class="app-shell hidden">
+
+    <!-- Sticky Top Navigation -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#home" class="brand-link" data-nav="home" aria-label="HEZZI CLUB Home">
+          <img src="HEZZI_LOGO_2023.png" alt="HEZZI Logo" class="brand-logo-img">
+          <span class="brand-sub">Club Portal</span>
+        </a>
+
+        <nav class="nav-tabs" aria-label="Primary Navigation">
+          <a href="#home" class="nav-tab is-active" data-nav="home">Home</a>
+          <a href="#wellness" class="nav-tab" data-nav="wellness">
+            Wellness
+            <span class="nav-tab-dot" title="In Development"></span>
+          </a>
+          <a href="#events" class="nav-tab" data-nav="events">Events</a>
+          <a href="#archives" class="nav-tab" data-nav="archives">Archives</a>
+          <a href="#about" class="nav-tab" data-nav="about">About</a>
+          <a href="#contact" class="nav-tab" data-nav="contact">Contact</a>
+        </nav>
+
+        <div class="topbar-right">
+          <div id="clerkUserButton" class="clerk-user-btn" title="Manage account"></div>
+          <button type="button" id="signOutBtn" class="signout-btn">Sign Out</button>
+        </div>
+
+        <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobileDrawer" class="mobile-drawer" aria-label="Mobile Navigation">
+        <div class="mobile-nav-list">
+          <button type="button" class="mobile-nav-tab is-active" data-nav="home">Home</button>
+          <button type="button" class="mobile-nav-tab" data-nav="wellness">Wellness <span class="tag tag-yellow">Dev</span></button>
+          <button type="button" class="mobile-nav-tab" data-nav="events">Events</button>
+          <button type="button" class="mobile-nav-tab" data-nav="archives">Archives</button>
+          <button type="button" class="mobile-nav-tab" data-nav="about">About</button>
+          <button type="button" class="mobile-nav-tab" data-nav="contact">Contact</button>
+        </div>
+        <div class="mobile-drawer-user">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div id="mobileClerkUserButton" class="clerk-user-btn"></div>
+            <span id="mobileUserEmail" class="user-email-text"></span>
+          </div>
+          <button type="button" id="mobileSignOutBtn" class="signout-btn">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Page Content -->
+    <main class="main-content">
+
+      <!-- ==================================================================
+           TAB 1: HOME — 2026 WELLNESS STORY FEATURE
+           ================================================================== -->
+      <section id="view-home" class="page-view">
+        <!-- Editorial Hero -->
+        <div class="hero-editorial">
+          <img src="assets/acatenango_hero.jpg" alt="Hikers overlooking Volcán de Fuego from Acatenango ridge at sunrise" class="hero-editorial-bg">
+          <div class="hero-editorial-scrim"></div>
+
+          <div class="container">
+            <div class="hero-editorial-inner">
+              <div>
+                <div class="hero-kicker">
+                  <span class="tag tag-yellow">2026 Feature</span>
+                  <span class="eyebrow eyebrow--light">Guatemala · Toronto</span>
+                </div>
+                <h1 class="hero-title">
+                  2026 Wellness<br><span class="accent-yellow">Story Feature</span>
+                </h1>
+                <p class="hero-lead">
+                  Two defining chapters of endurance and community:
+                </p>
+                <ul class="hero-lead-list">
+                  <li><strong>Acatenango &amp; Fuego:</strong> Climbing above the clouds in Guatemala to face an active volcano.</li>
+                  <li><strong>Toronto TCS Waterfront Marathon:</strong> Journey to the first 42.2km</li>
+                </ul>
+                <div class="hero-actions">
+                  <button type="button" class="btn btn-yellow btn-lg" data-open-story="acatenango-2026">
+                    Read Acatenango Story
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  </button>
+                  <button type="button" class="btn btn-outline-light btn-lg" data-open-story="toronto-tcs-2026">
+                    Toronto TCS Marathon
+                  </button>
+                </div>
+              </div>
+
+              <div class="hero-chapter-card">
+                <div class="hero-chapter-label">In This Feature</div>
+                <div class="hero-chapter-list">
+                  <button type="button" class="hero-chapter-item" data-open-story="acatenango-2026">
+                    <span class="hero-chapter-name">Acatenango Hike, Guatemala</span>
+                    <span class="hero-chapter-metric">12.8 km</span>
+                  </button>
+                  <button type="button" class="hero-chapter-item" data-open-story="toronto-tcs-2026">
+                    <span class="hero-chapter-name">Toronto TCS Marathon</span>
+                    <span class="hero-chapter-metric">42.2 km</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Member Welcome Strip -->
+        <div class="welcome-strip">
+          <div class="welcome-strip-inner">
+            <div class="welcome-text">
+              Welcome back, <strong id="homeWelcomeName">Member</strong>
+            </div>
+            <div class="quick-metrics">
+              <div class="quick-metric">
+                <span class="quick-metric-val">2</span>
+                <span class="quick-metric-lbl">Featured Stories</span>
+              </div>
+              <div class="quick-metric">
+                <span class="quick-metric-val" id="homeUpcomingCount">6</span>
+                <span class="quick-metric-lbl">Upcoming Events</span>
+              </div>
+              <div class="quick-metric">
+                <span class="quick-metric-val" id="homeRegisteredCount">0</span>
+                <span class="quick-metric-lbl">My Registrations</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Featured Stories -->
+        <div class="section">
+          <div class="container">
+            <div class="section-header">
+              <div class="section-header-text">
+                <span class="eyebrow">Featured Stories</span>
+                <h2 class="section-heading">Two Journeys, One Club Ethos</h2>
+              </div>
+              <button type="button" class="btn btn-outline" data-open-submit-story>Submit Your Story</button>
+            </div>
+
+            <div id="homeStoriesGrid" class="stories-grid"></div>
+          </div>
+        </div>
+
+        <!-- Guatemala Follow-Up Field Guides -->
+        <div class="section section--white section--tight">
+          <div class="container">
+            <div class="section-header" style="margin-bottom: 24px;">
+              <div class="section-header-text">
+                <span class="eyebrow">Guatemala Field Guides</span>
+                <h2 class="section-heading">Plan Your Own Acatenango Trip</h2>
+                <p class="section-lead">
+                  Follow-up reads from our hike: a 5-day itinerary, packing checklist, and how to train your legs before you fly.
+                </p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-open-story="acatenango-2026">Read Main Story →</button>
+            </div>
+
+            <div id="homeGuidesGrid" class="guides-grid"></div>
+          </div>
+        </div>
+
+        <!-- Editorial Quote Callout -->
+        <div class="section section--tight">
+          <div class="container">
+            <div class="editorial-quote-band">
+              <div>
+                <span class="eyebrow eyebrow--light">Wellness Through Sports</span>
+                <p class="quote-text">
+                  “Individual discipline hits deeper when a community climbs, trains, and crosses the finish line together.”
+                </p>
+                <div class="quote-attr">HEZZI CLUB · Non-Profit Community</div>
+              </div>
+              <div>
+                <button type="button" class="btn btn-yellow btn-lg" data-nav="events">View Upcoming Runs</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Quick Hub -->
+        <div class="section">
+          <div class="container">
+            <div class="section-header">
+              <div class="section-header-text">
+                <span class="eyebrow">Member Hub</span>
+                <h2 class="section-heading">Explore the Platform</h2>
+              </div>
+            </div>
+
+            <div class="hub-grid">
+              <button type="button" class="hub-tile" data-nav="wellness">
+                <div class="hub-tile-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </div>
+                <div class="hub-tile-title">Wellness Portal</div>
+                <div class="hub-tile-desc">Coming soon — a personalized dashboard for tracking your runs, hikes, and wellness goals.</div>
+                <span class="hub-tile-link">Learn More →</span>
+              </button>
+
+              <button type="button" class="hub-tile" data-nav="events">
+                <div class="hub-tile-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+                <div class="hub-tile-title">Upcoming Runs &amp; Drop-Ins</div>
+                <div class="hub-tile-desc">Check our Monday &amp; Wednesday Unionville/Markham gym schedules and request a $13 drop-in spot.</div>
+                <span class="hub-tile-link">View Schedule →</span>
+              </button>
+
+              <button type="button" class="hub-tile" data-nav="archives">
+                <div class="hub-tile-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                </div>
+                <div class="hub-tile-title">Tournament Archives</div>
+                <div class="hub-tile-desc">Revisit past seasons, Summer '23 &amp; Fall '24 champions, charity runs, and 2026 stories.</div>
+                <span class="hub-tile-link">Open Archives →</span>
+              </button>
+
+              <button type="button" class="hub-tile" data-nav="about">
+                <div class="hub-tile-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div class="hub-tile-title">About @hezziclub</div>
+                <div class="hub-tile-desc">Explore our vision, mission, who we are, and how 100% of proceeds support community sport.</div>
+                <span class="hub-tile-link">Our Mission →</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Newsletter Signup -->
+        <div id="newsletterSection" class="section section--tight" style="padding-top: 0;">
+          <div class="container">
+            <div class="newsletter-band">
+              <div class="newsletter-copy">
+                <span class="eyebrow eyebrow--light">HEZZI Newsletter</span>
+                <h2 class="newsletter-title">Get the Latest Featured Stories</h2>
+                <p class="newsletter-desc">
+                  Occasional updates with new climbs, marathon recaps, gym runs, and club highlights — sent straight to your inbox.
+                </p>
+              </div>
+
+              <div class="newsletter-action">
+                <form id="newsletterForm" class="newsletter-form">
+                  <label for="newsletterEmail" class="sr-only">Email address</label>
+                  <input type="email" id="newsletterEmail" class="newsletter-input" placeholder="you@example.com" required autocomplete="email">
+                  <button type="submit" id="newsletterSubmitBtn" class="btn btn-yellow btn-lg">Subscribe</button>
+                </form>
+
+                <div id="newsletterConfirmBox" class="newsletter-confirm hidden" role="status">
+                  <div class="newsletter-confirm-text">
+                    <strong>Subscribed locally with <span id="newsletterConfirmEmail"></span>.</strong>
+                    Click below to send your signup email to <code>info@hezziclub.com</code> so we can add you to the mailing list.
+                  </div>
+                  <div class="newsletter-confirm-actions">
+                    <a id="newsletterMailLink" href="mailto:info@hezziclub.com" class="btn btn-yellow btn-sm">Confirm via Email</a>
+                    <button type="button" id="newsletterChangeBtn" class="newsletter-link-btn">Update email</button>
+                    <button type="button" id="newsletterUnsubBtn" class="newsletter-link-btn">Unsubscribe</button>
+                  </div>
+                </div>
+
+                <p class="newsletter-note">No spam — unsubscribe anytime via info@hezziclub.com.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 2: WELLNESS (Coming Soon)
+           ================================================================== -->
+      <section id="view-wellness" class="page-view hidden">
+        <div class="page-banner">
+          <div class="container">
+            <div class="page-banner-inner">
+              <div>
+                <span class="tag tag-yellow">Coming Soon</span>
+                <h1 class="page-banner-title">Wellness</h1>
+                <p class="page-banner-desc">
+                  Your personalized wellness dashboard is on the way.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="container">
+            <div class="panel" style="max-width: 680px; margin: 0 auto; text-align: center; padding: 48px 32px;">
+              <span class="eyebrow" style="justify-content: center;">In Development</span>
+              <h2 class="section-heading" style="margin-top: 10px; font-size: clamp(1.5rem, 2.6vw, 2rem);">Personalized Wellness Dashboard</h2>
+              <p class="section-lead" style="margin: 14px auto 20px;">
+                We’re building a simple, private space where HEZZI members can track their runs, hikes, workouts, and wellness goals over time. Stay tuned — we’ll share updates here as it rolls out.
+              </p>
+              <div id="wellnessBirthdayWrap" class="wellness-bday-bar">
+                <span id="wellnessBirthdayText" class="wellness-bday-pill">Add your birthday month</span>
+                <button type="button" id="wellnessBirthdayEditBtn" class="wellness-bday-edit">Add Birthday</button>
+              </div>
+              <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <button type="button" class="btn btn-primary" data-nav="events">View Upcoming Runs</button>
+                <button type="button" class="btn btn-outline" data-nav="contact">Share Feedback</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 3: EVENT REGISTRATIONS
+           ================================================================== -->
+      <section id="view-events" class="page-view hidden">
+        <div class="page-banner">
+          <div class="container">
+            <div class="page-banner-inner">
+              <div>
+                <span class="eyebrow eyebrow--light">2027 Gym Schedule</span>
+                <h1 class="page-banner-title">Upcoming Basketball Runs</h1>
+                <p class="page-banner-desc">
+                  Weekly pickup basketball in Unionville &amp; Markham. Pick a date below to request a $13 drop-in spot.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="container">
+            <div class="filter-toolbar">
+              <div class="filter-pills" id="eventFilterPills">
+                <button type="button" class="filter-pill is-active" data-event-filter="All">All Runs</button>
+                <button type="button" class="filter-pill" data-event-filter="Mondays">Mondays</button>
+                <button type="button" class="filter-pill" data-event-filter="Wednesdays">Wednesdays</button>
+                <button type="button" class="filter-pill" data-event-filter="Registered">My Requests</button>
+              </div>
+
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="eventSearchInput" class="input" placeholder="Search gym or date...">
+              </div>
+            </div>
+
+            <div id="eventsList" class="events-list"></div>
+
+            <div class="events-coming-note">
+              <span><strong>More runs &amp; tournaments coming soon.</strong> Questions about full-season spots or private rentals?</span>
+              <a href="mailto:info@hezziclub.com?subject=HEZZI%20Basketball%20Runs%20Inquiry" class="btn btn-outline btn-sm">Email info@hezziclub.com</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 4: TOURNAMENT ARCHIVES
+           ================================================================== -->
+      <section id="view-archives" class="page-view hidden">
+        <div class="page-banner">
+          <div class="container">
+            <div class="page-banner-inner">
+              <div>
+                <span class="eyebrow eyebrow--light">Club History</span>
+                <h1 class="page-banner-title">Tournament Archives</h1>
+                <p class="page-banner-desc">
+                  Moments, seasons, and championships that shaped HEZZI CLUB — from early grassroots sessions to Summer '23, Fall '24, and our 2026 expeditions.
+                </p>
+              </div>
+              <span class="eyebrow eyebrow--light">2022 – 2026</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="container">
+            <div class="filter-toolbar">
+              <div class="filter-pills" id="archiveFilterPills">
+                <button type="button" class="filter-pill is-active" data-archive-filter="All">All Archives</button>
+                <button type="button" class="filter-pill" data-archive-filter="Champions & Seasons">Champions &amp; Seasons</button>
+                <button type="button" class="filter-pill" data-archive-filter="Charity Events">Charity Events</button>
+                <button type="button" class="filter-pill" data-archive-filter="2026 Stories">2026 Stories</button>
+              </div>
+            </div>
+
+            <div id="archivesGrid" class="archives-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 5: ABOUT US (Vision, Mission, Who We Are — @hezziclub)
+           ================================================================== -->
+      <section id="view-about" class="page-view hidden">
+        <div class="page-banner">
+          <div class="container">
+            <div class="page-banner-inner">
+              <div>
+                <span class="eyebrow eyebrow--light">Non-Profit · @hezziclub</span>
+                <h1 class="page-banner-title">About HEZZI CLUB</h1>
+                <p class="page-banner-desc">
+                  A community-driven non-profit uniting athletics, holistic wellness, and genuine connection — built in Toronto and carried everywhere we move.
+                </p>
+              </div>
+              <a href="https://www.instagram.com/hezziclub/" target="_blank" rel="noopener noreferrer" class="btn btn-yellow">
+                Follow @hezziclub
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Intro Split -->
+        <div class="section">
+          <div class="container">
+            <div class="about-hero-split">
+              <div>
+                <span class="eyebrow">Wellness Through Sports</span>
+                <h2 class="section-heading" style="margin-top: 10px; margin-bottom: 16px;">Built by Athletes, Open to Every Level</h2>
+                <p style="font-size: 15.5px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 14px;">
+                  HEZZI started as a community gathering point for people who believe sport should do more than keep score. Through inclusive tournaments, group runs, outdoor hikes, and wellness workshops, we create environments where members challenge themselves and lift each other up.
+                </p>
+                <p style="font-size: 15.5px; color: var(--text-secondary); line-height: 1.7;">
+                  As a registered non-profit organization, 100% of our net proceeds and fundraised capital go directly back into local events, youth athletic initiatives, and accessible health programming.
+                </p>
+              </div>
+              <div class="about-media">
+                <img src="assets/community_summit.jpg" alt="HEZZI community members stretching together outdoors in a Toronto park">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vision, Mission, Who We Are -->
+        <div class="section section--white">
+          <div class="container">
+            <div class="section-header">
+              <div class="section-header-text">
+                <span class="eyebrow">Our Foundation</span>
+                <h2 class="section-heading">Vision, Mission &amp; Who We Are</h2>
+              </div>
+            </div>
+
+            <div class="vmw-grid">
+              <article class="vmw-card">
+                <span class="vmw-num">01 / VISION</span>
+                <h3 class="vmw-title">Our Vision</h3>
+                <p class="vmw-copy">
+                  To build a lasting, inclusive athletic community where physical challenge, mental resilience, and lifelong wellness habits are accessible to everyone — on the court, on the road, and on the trail.
+                </p>
+              </article>
+
+              <article class="vmw-card">
+                <span class="vmw-num">02 / MISSION</span>
+                <h3 class="vmw-title">Our Mission</h3>
+                <p class="vmw-copy">
+                  To remove barriers in sport and wellness by delivering accessible community events, well-organized competitive opportunities, and thoughtful wellness tools for athletes at every stage of their journey.
+                </p>
+              </article>
+
+              <article class="vmw-card">
+                <span class="vmw-num">03 / WHO WE ARE</span>
+                <h3 class="vmw-title">Who We Are</h3>
+                <p class="vmw-copy">
+                  We are runners, hoopers, hikers, volunteers, and neighbours connected through <strong>@hezziclub</strong>. Whether showing up for a Sunday tournament, an autumn marathon, or a sunrise summit, we lead with grit, warmth, and community reinvestment.
+                </p>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- Core Pillars Dark Forest Band -->
+        <div class="section section--forest">
+          <div class="container">
+            <div class="section-header">
+              <div class="section-header-text">
+                <span class="eyebrow eyebrow--light">What Guides Us</span>
+                <h2 class="section-heading" style="color: var(--white);">Four Pillars of HEZZI</h2>
+              </div>
+            </div>
+
+            <div class="pillars-row">
+              <div class="pillar-box">
+                <div class="pillar-title">Accessibility</div>
+                <p class="pillar-copy">Welcoming newcomers, recreational players, and competitive athletes into well-run spaces without intimidation.</p>
+              </div>
+              <div class="pillar-box">
+                <div class="pillar-title">Community Reinvestment</div>
+                <p class="pillar-copy">Funds raised go directly back into hosting local leagues, supporting youth programs, and running health summits.</p>
+              </div>
+              <div class="pillar-box">
+                <div class="pillar-title">Holistic Wellness</div>
+                <p class="pillar-copy">Balancing competition with sustainable recovery, mobility work, endurance travel, and honest accountability.</p>
+              </div>
+              <div class="pillar-box">
+                <div class="pillar-title">Shared Energy</div>
+                <p class="pillar-copy">Showing up on the sidelines and at early morning start lines because no milestone feels the same alone.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Instagram @hezziclub Callout -->
+        <div class="section section--tight">
+          <div class="container">
+            <div class="ig-card">
+              <div class="ig-card-left">
+                <div class="ig-avatar">
+                  <img src="HEZZI_LOGO_2023.png" alt="HEZZI Instagram Avatar">
+                </div>
+                <div>
+                  <span class="eyebrow">Connect on Instagram</span>
+                  <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin-top: 2px;">@hezziclub</h3>
+                  <p style="font-size: 13.5px; color: var(--text-secondary); margin-top: 4px; line-height: 1.55;">
+                    Follow our latest recaps, run clubs, and stories on Instagram. <em>(Share your exact @hezziclub bio lines anytime to have them placed verbatim into the Vision, Mission, and Who We Are cards above.)</em>
+                  </p>
+                </div>
+              </div>
+              <a href="https://www.instagram.com/hezziclub/" target="_blank" rel="noopener noreferrer" class="btn btn-dark">
+                Open Instagram
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 6: CONTACT US
+           ================================================================== -->
+      <section id="view-contact" class="page-view hidden">
+        <div class="page-banner">
+          <div class="container">
+            <div class="page-banner-inner">
+              <div>
+                <span class="eyebrow eyebrow--light">Get In Touch</span>
+                <h1 class="page-banner-title">Contact HEZZI CLUB</h1>
+                <p class="page-banner-desc">
+                  Questions about event registrations, team entries, sponsorships, volunteering, or sharing photos for the 2026 story archive? Reach out directly.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="container">
+            <div class="contact-layout">
+              <!-- Contact Info Panel -->
+              <div class="panel">
+                <span class="eyebrow">Direct Channels</span>
+                <h2 class="panel-title" style="margin-top: 8px;">Reach the Team</h2>
+                <p class="panel-sub">We aim to respond to community and partner inquiries within 1–2 business days.</p>
+
+                <div class="contact-info-list">
+                  <div class="contact-info-item">
+                    <div class="contact-info-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    </div>
+                    <div>
+                      <div class="contact-info-label">Email</div>
+                      <div class="contact-info-value"><a href="mailto:info@hezziclub.com">info@hezziclub.com</a></div>
+                    </div>
+                  </div>
+
+                  <div class="contact-info-item">
+                    <div class="contact-info-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                    </div>
+                    <div>
+                      <div class="contact-info-label">Instagram</div>
+                      <div class="contact-info-value"><a href="https://www.instagram.com/hezziclub/" target="_blank" rel="noopener noreferrer">@hezziclub</a></div>
+                    </div>
+                  </div>
+
+                  <div class="contact-info-item">
+                    <div class="contact-info-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    </div>
+                    <div>
+                      <div class="contact-info-label">Home Base</div>
+                      <div class="contact-info-value">Markham and Greater Toronto Area</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Inquiry Form Panel -->
+              <div class="panel">
+                <h2 class="panel-title">Send a Message</h2>
+                <p class="panel-sub" style="margin-bottom: 22px;">Your verified Gmail is pre-filled so our team can reply directly.</p>
+
+                <form id="contactForm" class="auth-form">
+                  <div class="form-grid-2">
+                    <div class="field">
+                      <label for="contactName">Full Name</label>
+                      <input type="text" id="contactName" class="input" placeholder="Your name" required>
+                    </div>
+                    <div class="field">
+                      <label for="contactEmail">Account Email</label>
+                      <input type="email" id="contactEmail" class="input" readonly required>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="contactTopic">Inquiry Topic</label>
+                    <select id="contactTopic" class="select">
+                      <option value="General Inquiry">General Inquiry</option>
+                      <option value="Event Registration Help">Event Registration Help</option>
+                      <option value="Tournament Team Entry">Tournament Team Entry</option>
+                      <option value="Sponsorship / Partnership">Sponsorship / Partnership</option>
+                      <option value="Volunteer With HEZZI">Volunteer With HEZZI</option>
+                      <option value="Media / 2026 Story Photos">Media / 2026 Story Photos</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="contactMessage">Message</label>
+                    <textarea id="contactMessage" class="textarea" placeholder="Tell us how we can help, share feedback, or link photos for the archives..." required></textarea>
+                  </div>
+
+                  <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                      Prepare &amp; Send Message
+                    </button>
+                    <a id="contactMailtoFallback" href="mailto:info@hezziclub.com" class="btn btn-outline">
+                      Open Email App
+                    </a>
+                  </div>
+                </form>
+
+                <div id="contactSuccessBox" class="alert alert-forest hidden" style="margin-top: 18px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  <div>
+                    <strong>Message ready &amp; logged locally.</strong> To deliver immediately, click <a id="contactDirectMailLink" href="mailto:info@hezziclub.com" style="text-decoration: underline; font-weight: 700;">Send via email client</a> to open a pre-filled draft to <code>info@hezziclub.com</code>.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- FAQ Section -->
+            <div style="margin-top: 56px;">
+              <div class="section-header" style="margin-bottom: 24px;">
+                <div class="section-header-text">
+                  <span class="eyebrow">Common Questions</span>
+                  <h2 class="section-heading">FAQ</h2>
+                </div>
+              </div>
+              <div id="faqList" class="faq-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
 
     <!-- Footer -->
-    <footer class="text-center text-xs text-brand-muted py-6 border-t border-brand-border/50 max-w-4xl mx-auto w-full uppercase">
-        © 2026 HEZZI CLUB NON-PROFIT. ALL RIGHTS RESERVED. • <a href="mailto:info@hezziclub.com" class="hover:text-brand-yellow underline lowercase">info@hezziclub.com</a>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-inner">
+          <div class="footer-left">
+            <img src="HEZZI_LOGO_2023.png" alt="HEZZI Logo" class="brand-logo-img brand-logo-img--footer">
+            <span class="footer-copy">© 2026 HEZZI CLUB Non-Profit. All rights reserved.</span>
+          </div>
+          <div class="footer-links">
+            <button type="button" data-nav="home">Home</button>
+            <button type="button" data-nav="wellness">Wellness</button>
+            <button type="button" data-nav="events">Events</button>
+            <button type="button" data-nav="archives">Archives</button>
+            <button type="button" data-nav="about">About</button>
+            <button type="button" data-nav="contact">Contact</button>
+            <button type="button" data-scroll-newsletter>Newsletter</button>
+            <a href="privacy.html">Privacy</a>
+            <a href="https://www.instagram.com/hezziclub/" target="_blank" rel="noopener noreferrer">@hezziclub</a>
+            <a href="mailto:info@hezziclub.com">info@hezziclub.com</a>
+          </div>
+        </div>
+      </div>
     </footer>
+  </div>
 
-    <script>
-        lucide.createIcons();
-    </script>
+  <!-- ======================================================================
+       MODALS (Story Reader, Archive Lightbox, Event Registration)
+       ====================================================================== -->
+  <div id="storyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="storyModalTitle">
+    <div id="storyModalScroll" class="modal modal--magazine">
+      <div class="mag-progress-bar" aria-hidden="true">
+        <div id="magProgressFill" class="mag-progress-fill"></div>
+      </div>
+      <button type="button" class="modal-close" data-close-modal="storyModal" aria-label="Close modal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+
+      <div class="mag-hero-wrap">
+        <img id="storyModalImg" class="modal-hero" src="" alt="">
+        <div class="mag-hero-scrim"></div>
+        <div class="mag-hero-overlay">
+          <span id="storyModalTag" class="tag tag-yellow"></span>
+          <h2 id="storyModalTitle" class="mag-hero-title"></h2>
+          <p id="storyModalDeck" class="mag-hero-deck"></p>
+        </div>
+      </div>
+
+      <div class="mag-body">
+        <button type="button" id="storyModalBackBtn" class="mag-back-btn hidden">← Back to Acatenango Story</button>
+
+        <div class="mag-byline-bar">
+          <span id="storyModalByline"></span>
+          <span id="storyModalMeta"></span>
+        </div>
+
+        <div id="storyModalStats" class="modal-stats-row"></div>
+
+        <article id="storyModalBody" class="mag-article"></article>
+
+        <div class="mag-takeaways">
+          <div class="mag-takeaways-label">Key Takeaways</div>
+          <ul id="storyModalHighlights" class="modal-highlights"></ul>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
+          <a id="storyModalStravaLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline hidden">View on Strava</a>
+          <button type="button" class="btn btn-outline" data-close-modal="storyModal">Close</button>
+          <button type="button" class="btn btn-primary" data-modal-to-events>View Upcoming Events</button>
+        </div>
+
+        <div id="storyModalRelated" class="mag-related hidden">
+          <div class="mag-related-head">
+            <h3 id="storyModalRelatedTitle" class="mag-related-title">Keep Reading</h3>
+          </div>
+          <div id="storyModalRelatedGrid" class="guides-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="archiveModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="archiveModalTitle">
+    <div class="modal">
+      <button type="button" class="modal-close" data-close-modal="archiveModal" aria-label="Close modal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <img id="archiveModalImg" class="modal-hero" src="" alt="">
+      <div class="modal-content">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <span id="archiveModalCategory" class="tag tag-forest"></span>
+          <span id="archiveModalYear" class="tag tag-gray"></span>
+        </div>
+        <h2 id="archiveModalTitle" class="modal-title"></h2>
+        <div class="modal-prose">
+          <p id="archiveModalDetails"></p>
+        </div>
+        <ul id="archiveModalHighlights" class="modal-highlights"></ul>
+        <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
+          <button type="button" class="btn btn-outline" data-close-modal="archiveModal">Close</button>
+          <button type="button" id="archiveModalStoryBtn" class="btn btn-primary hidden" data-open-story="">Read Full Story →</button>
+          <button type="button" id="archiveModalSubmitBtn" class="btn btn-dark" data-open-submit-story="">Submit Your Story</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="registerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="registerModalTitle">
+    <div class="modal modal--narrow">
+      <button type="button" class="modal-close" data-close-modal="registerModal" aria-label="Close modal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="modal-content">
+        <span class="eyebrow">Drop-In Request</span>
+        <h2 id="registerModalTitle" class="modal-title"></h2>
+        <p id="registerModalMeta" style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px;"></p>
+
+        <div class="dropin-fee-banner">
+          <span>Drop-in spot request · emailed to <strong>info@hezziclub.com</strong></span>
+          <span class="dropin-fee-price">$13 / run</span>
+        </div>
+
+        <form id="eventRegisterForm" class="auth-form">
+          <input type="hidden" id="regEventId">
+          <div class="field">
+            <label for="regName">Full Name</label>
+            <input type="text" id="regName" class="input" placeholder="Your full name" required>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="regEmail">Email Address</label>
+              <input type="email" id="regEmail" class="input" placeholder="you@example.com" required>
+            </div>
+            <div class="field">
+              <label for="regPhone">Phone (Optional)</label>
+              <input type="tel" id="regPhone" class="input" placeholder="(416) 555-0199">
+            </div>
+          </div>
+          <div class="field">
+            <label for="regDivision">Select Upcoming Run Date</label>
+            <select id="regDivision" class="select" required></select>
+          </div>
+          <div class="field">
+            <label for="regNotes">Notes (Optional)</label>
+            <input type="text" id="regNotes" class="input" placeholder="Skill level, bringing a friend, or questions">
+          </div>
+          <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline" data-close-modal="registerModal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Prepare $13 Drop-In Email</button>
+          </div>
+        </form>
+
+        <div id="dropInSuccessBox" class="alert alert-forest hidden" style="margin-top: 18px; flex-direction: column; align-items: stretch;">
+          <div style="display: flex; align-items: flex-start; gap: 10px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div>
+              <strong>Drop-in request saved.</strong> Send the pre-filled email to <code>info@hezziclub.com</code> so we can confirm your $13 spot and share payment details.
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+            <a id="dropInMailLink" href="mailto:info@hezziclub.com" class="btn btn-primary btn-sm">Open Email Draft to Send</a>
+            <button type="button" id="dropInCopyBtn" class="btn btn-outline btn-sm">Copy Request Details</button>
+            <button type="button" id="dropInResetBtn" class="btn btn-ghost btn-sm">Request Another Date</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="submitStoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="submitStoryModalTitle">
+    <div class="modal modal--narrow">
+      <button type="button" class="modal-close" data-close-modal="submitStoryModal" aria-label="Close modal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="modal-content">
+        <span class="eyebrow">Member Spotlight</span>
+        <h2 id="submitStoryModalTitle" class="modal-title">Submit Your Story</h2>
+        <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 20px;">
+          Share your run, hike, game, or wellness milestone to be featured on HEZZI CLUB.
+        </p>
+
+        <form id="submitStoryForm" class="auth-form">
+          <div class="field">
+            <label for="storySubmitName">Your Name</label>
+            <input type="text" id="storySubmitName" class="input" required>
+          </div>
+          <div class="field">
+            <label for="storySubmitEmail">Account Email</label>
+            <input type="email" id="storySubmitEmail" class="input" readonly required>
+          </div>
+          <div class="field">
+            <label for="storySubmitTitle">Activity / Story Title</label>
+            <input type="text" id="storySubmitTitle" class="input" placeholder="e.g., First Half Marathon, Sunday Hike, Tuesday Run" required>
+          </div>
+          <div class="field">
+            <label for="storySubmitBody">Your Wellness Story</label>
+            <textarea id="storySubmitBody" class="textarea" rows="4" placeholder="Tell us what you tackled, how it felt, and what kept you going..." required></textarea>
+          </div>
+          <div class="field">
+            <label for="storySubmitPhoto">Attach Photo (Optional)</label>
+            <label for="storySubmitPhoto" class="story-file-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span id="storyPhotoLabelText">Choose a photo from your device</span>
+            </label>
+            <input type="file" id="storySubmitPhoto" class="story-file-input" accept="image/*">
+            <div id="storyPhotoPreviewWrap" class="story-photo-preview hidden">
+              <img id="storyPhotoPreviewImg" src="" alt="Selected story photo preview">
+              <span id="storyPhotoPreviewName" class="story-photo-meta"></span>
+              <button type="button" id="storyPhotoClearBtn" class="story-photo-clear">Remove</button>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline" data-close-modal="submitStoryModal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Submit Story</button>
+          </div>
+        </form>
+
+        <div id="storySubmitSuccessBox" class="alert alert-forest hidden" style="margin-top: 18px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <div>
+            <strong>Story saved &amp; ready to send.</strong> Click <a id="storySubmitMailLink" href="mailto:info@hezziclub.com" style="text-decoration: underline; font-weight: 700;">Open email draft</a> to send it to <code>info@hezziclub.com</code>.<span id="storySubmitPhotoNote" class="hidden"> Remember to attach your selected photo file inside the email app before sending.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: Birthday Onboarding (Adobe Express-style one-step prompt)
+       ======================================================================== -->
+  <div id="birthdayModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="birthdayModalTitle">
+    <div class="modal modal--narrow">
+      <button type="button" id="birthdayCloseBtn" class="modal-close" data-close-modal="birthdayModal" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="modal-content">
+        <span class="eyebrow">One Quick Step</span>
+        <h2 id="birthdayModalTitle" class="modal-title">When’s your birthday?</h2>
+        <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 18px; line-height: 1.55;">
+          Add your birthday so HEZZI CLUB can send birthday wishes and tag your birthday month on your future Wellness Dashboard.
+        </p>
+
+        <form id="birthdayForm" class="auth-form" novalidate>
+          <div class="birthday-grid">
+            <div class="field">
+              <label for="bdayMonth">Month</label>
+              <select id="bdayMonth" class="select" required>
+                <option value="">Month</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bdayDay">Day</label>
+              <select id="bdayDay" class="select" required>
+                <option value="">Day</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bdayYear">Year</label>
+              <select id="bdayYear" class="select" required>
+                <option value="">Year</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="birthdayErrorBox" class="alert alert-error hidden" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="birthdayErrorText">Please select a valid birthday.</span>
+          </div>
+
+          <div class="birthday-actions">
+            <button type="submit" id="birthdaySaveBtn" class="btn btn-primary btn-full">Save &amp; Continue</button>
+            <button type="button" id="birthdaySkipBtn" class="birthday-skip-btn">Skip for now</button>
+          </div>
+          <p class="birthday-note">
+            Saved privately to your HEZZI CLUB account profile. Only your birthday month will be shown on your Wellness Dashboard.
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

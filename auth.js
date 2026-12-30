@@ -1,0 +1,443 @@
+/**
+ * HEZZI CLUB — Clerk Authentication Module (Core 3 / ClerkJS v6)
+ * --------------------------------------------------------------------------
+ * Uses the PUBLIC Clerk Publishable Key (never place CLERK_SECRET_KEY in any
+ * frontend file). Production (`hezziclub.com` / `www.hezziclub.com`) loads
+ * `pk_live_...` from `clerk.hezziclub.com`; previews and local hosts stay on
+ * Development (`pk_test_...`).
+ */
+
+window.HEZZI_CLERK_CONFIG = window.HEZZI_CLERK_CONFIG || (() => {
+  const host = window.location.hostname.toLowerCase();
+  const isProd = host === 'hezziclub.com' || host === 'www.hezziclub.com';
+  return {
+    PUBLISHABLE_KEY: isProd
+      ? 'pk_live_Y2xlcmsuaGV6emljbHViLmNvbSQ'
+      : 'pk_test_cmVsYXhlZC1tb3RoLTE5MTIuY2xlcmsuYWNjb3VudHMuZGV2JA',
+    DOMAIN: isProd
+      ? 'clerk.hezziclub.com'
+      : 'relaxed-moth-1912.clerk.accounts.dev',
+    IS_PRODUCTION: isProd,
+  };
+})();
+
+const HezziAuth = (() => {
+  let clerkInstance = null;
+  let uiLoadedPromise = null;
+  let signInMounted = false;
+  let signUpMounted = false;
+  let activeAuthView = 'signin';
+  let userButtonsMounted = false;
+
+  const CLERK_APPEARANCE = {
+    variables: {
+      colorPrimary: '#1B4332',
+      colorPrimaryForeground: '#FFFFFF',
+      colorBackground: '#FFFFFF',
+      colorText: '#101412',
+      colorTextSecondary: '#48514C',
+      colorInputBackground: '#FFFFFF',
+      colorInputText: '#101412',
+      colorNeutral: '#101412',
+      borderRadius: '6px',
+      spacingUnit: '0.85rem',
+      fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+      fontFamilyButtons: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+    },
+    elements: {
+      rootBox: { width: '100%' },
+      cardBox: {
+        width: '100%',
+        maxWidth: '100%',
+        boxShadow: 'none',
+        border: '1px solid #D5DBD7',
+        borderRadius: '10px',
+      },
+      card: {
+        boxShadow: 'none',
+        padding: '16px 20px 14px',
+        gap: '12px',
+      },
+      header: {
+        gap: '0',
+      },
+      logoBox: {
+        marginBottom: '8px',
+        height: 'auto',
+        '@media (max-width: 960px)': {
+          display: 'none',
+        },
+      },
+      logoImage: {
+        maxHeight: '28px',
+        width: 'auto',
+      },
+      headerTitle: {
+        fontFamily: "'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif",
+        fontSize: '19px',
+        fontWeight: '700',
+        letterSpacing: '-0.025em',
+      },
+      headerSubtitle: {
+        display: 'none',
+      },
+      main: {
+        gap: '12px',
+      },
+      dividerRow: {
+        margin: '0',
+      },
+      form: {
+        gap: '10px',
+      },
+      formFieldRow: {
+        gap: '6px',
+      },
+      formFieldLabel: {
+        fontSize: '12.5px',
+        fontWeight: '600',
+      },
+      formFieldInput: {
+        fontSize: '16px', // prevents iOS Safari auto-zoom on focus
+        padding: '8px 12px',
+        minHeight: '40px',
+      },
+      formButtonPrimary: {
+        backgroundColor: '#1B4332',
+        color: '#FFFFFF',
+        fontWeight: '600',
+        fontSize: '14px',
+        minHeight: '40px',
+        '&:hover': {
+          backgroundColor: '#23533E',
+        },
+      },
+      socialButtonsBlockButton: {
+        border: '1px solid #B7C0BB',
+        fontWeight: '600',
+        fontSize: '13.5px',
+        minHeight: '40px',
+        '&:hover': {
+          backgroundColor: '#F4F5F3',
+        },
+      },
+      formFieldAction: {
+        color: '#1B4332',
+        fontWeight: '600',
+        fontSize: '12.5px',
+        textDecoration: 'underline',
+        textUnderlineOffset: '2px',
+      },
+      alternativeMethodsBlockButton: {
+        border: '1px solid #B7C0BB',
+        fontWeight: '600',
+        fontSize: '13.5px',
+        minHeight: '40px',
+      },
+      footer: {
+        background: '#F4F5F3',
+      },
+      footerAction: {
+        padding: '10px 16px',
+      },
+      footerActionLink: {
+        color: '#1B4332',
+        fontWeight: '700',
+      },
+      userButtonAvatarBox: {
+        width: '32px',
+        height: '32px',
+        border: '2px solid #FFD000',
+      },
+    },
+  };
+
+  function deriveClerkDomain(publishableKey) {
+    const parts = String(publishableKey || '').split('_');
+    if (parts.length < 3) {
+      throw new Error('Invalid Clerk publishable key format.');
+    }
+    const decoded = atob(parts.slice(2).join('_'));
+    return decoded.replace(/\$+$/, '');
+  }
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) {
+        if (existing.dataset.loaded === 'true') {
+          resolve();
+          return;
+        }
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)), { once: true });
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      script.onload = () => {
+        script.dataset.loaded = 'true';
+        resolve();
+      };
+      script.onerror = () => reject(new Error(`Failed to load ${src}`));
+      document.head.appendChild(script);
+    });
+  }
+
+  async function waitForWindowClerk(timeoutMs = 20000) {
+    const start = Date.now();
+    while (!window.Clerk) {
+      if (Date.now() - start > timeoutMs) {
+        throw new Error('Timed out loading Clerk authentication script.');
+      }
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    return window.Clerk;
+  }
+
+  async function ensureUiBundle(domain) {
+    if (window.__internal_ClerkUICtor) return window.__internal_ClerkUICtor;
+    if (!uiLoadedPromise) {
+      uiLoadedPromise = loadScript(`https://${domain}/npm/@clerk/ui@1/dist/ui.browser.js`);
+    }
+    await uiLoadedPromise;
+    return window.__internal_ClerkUICtor;
+  }
+
+  function toSession(user) {
+    if (!user) return null;
+    const primaryEmail =
+      user.primaryEmailAddress?.emailAddress ||
+      user.emailAddresses?.[0]?.emailAddress ||
+      '';
+    const fullName =
+      user.fullName ||
+      [user.firstName, user.lastName].filter(Boolean).join(' ') ||
+      (primaryEmail ? primaryEmail.split('@')[0] : 'HEZZI Member');
+    const hasGoogle = Array.isArray(user.externalAccounts)
+      ? user.externalAccounts.some((acc) => String(acc.provider || '').includes('google'))
+      : false;
+
+    const meta = user.unsafeMetadata && typeof user.unsafeMetadata === 'object' ? user.unsafeMetadata : {};
+
+    return {
+      id: user.id,
+      email: primaryEmail,
+      name: fullName,
+      picture: user.imageUrl || '',
+      provider: hasGoogle ? 'Google (Clerk)' : 'Clerk Account',
+      birthday: typeof meta.birthday === 'string' ? meta.birthday : '',
+      birthMonth: meta.birthMonth ? Number(meta.birthMonth) : null,
+      birthMonthName: typeof meta.birthMonthName === 'string' ? meta.birthMonthName : '',
+      birthDay: meta.birthDay ? Number(meta.birthDay) : null,
+      birthYear: meta.birthYear ? Number(meta.birthYear) : null,
+    };
+  }
+
+  async function init(onSessionChange) {
+    const key = window.HEZZI_CLERK_CONFIG.PUBLISHABLE_KEY;
+    if (!key) {
+      throw new Error('Missing Clerk publishable key.');
+    }
+    const domain = deriveClerkDomain(key);
+
+    // Load Core 3 UI constructor alongside ClerkJS browser bundle
+    const [, clerk] = await Promise.all([
+      ensureUiBundle(domain),
+      waitForWindowClerk(),
+    ]);
+
+    const loadOptions = {
+      appearance: CLERK_APPEARANCE,
+      localization: {
+        signIn: {
+          start: {
+            title: 'Welcome back to HEZZI CLUB',
+            subtitle: '',
+          },
+        },
+        signUp: {
+          start: {
+            title: 'Join HEZZI CLUB',
+            subtitle: '',
+          },
+        },
+      },
+    };
+    if (window.__internal_ClerkUICtor) {
+      loadOptions.ui = { ClerkUI: window.__internal_ClerkUICtor };
+    }
+
+    await clerk.load(loadOptions);
+    clerkInstance = clerk;
+
+    const initial = toSession(clerk.user);
+    let lastSessionKey = initial ? `${initial.id}:${initial.email}:${initial.name}:${initial.birthday}` : null;
+
+    clerk.addListener((resources) => {
+      const user = resources ? resources.user : undefined;
+      const session = resources ? resources.session : undefined;
+      // Ignore transient hydration emissions while Clerk refreshes tokens
+      if (user === undefined) return;
+      if (!user && session) return;
+      const next = toSession(user);
+      const nextKey = next ? `${next.id}:${next.email}:${next.name}:${next.birthday}` : null;
+      if (nextKey === lastSessionKey) return;
+      lastSessionKey = nextKey;
+      onSessionChange(next);
+    }, { skipInitialEmit: true });
+
+    return initial;
+  }
+
+  function mountAuthView(mode, signInEl, signUpEl) {
+    if (!clerkInstance) return;
+    activeAuthView = mode === 'signup' ? 'signup' : 'signin';
+
+    const redirectUrl = window.location.origin + window.location.pathname;
+
+    if (activeAuthView === 'signup') {
+      if (signInEl) signInEl.classList.add('hidden');
+      if (signUpEl) {
+        signUpEl.classList.remove('hidden');
+        if (!signUpMounted) {
+          clerkInstance.mountSignUp(signUpEl, {
+            routing: 'hash',
+            oauthFlow: 'popup',
+            fallbackRedirectUrl: redirectUrl,
+            signInFallbackRedirectUrl: redirectUrl,
+            appearance: CLERK_APPEARANCE,
+          });
+          signUpMounted = true;
+        }
+      }
+    } else {
+      if (signUpEl) signUpEl.classList.add('hidden');
+      if (signInEl) {
+        signInEl.classList.remove('hidden');
+        if (!signInMounted) {
+          clerkInstance.mountSignIn(signInEl, {
+            routing: 'hash',
+            oauthFlow: 'popup',
+            transferable: true,
+            fallbackRedirectUrl: redirectUrl,
+            signUpFallbackRedirectUrl: redirectUrl,
+            appearance: CLERK_APPEARANCE,
+          });
+          signInMounted = true;
+        }
+      }
+    }
+  }
+
+  function unmountAuthViews(signInEl, signUpEl) {
+    if (!clerkInstance) return;
+    if (signInMounted && signInEl) {
+      try {
+        clerkInstance.unmountSignIn(signInEl);
+      } catch {
+        // Safe cleanup
+      }
+      signInMounted = false;
+    }
+    if (signUpMounted && signUpEl) {
+      try {
+        clerkInstance.unmountSignUp(signUpEl);
+      } catch {
+        // Safe cleanup
+      }
+      signUpMounted = false;
+    }
+  }
+
+  function mountUserButtons(desktopEl, mobileEl) {
+    if (!clerkInstance || userButtonsMounted) return;
+    if (desktopEl) {
+      clerkInstance.mountUserButton(desktopEl, {
+        afterSignOutUrl: window.location.pathname,
+        appearance: CLERK_APPEARANCE,
+      });
+    }
+    if (mobileEl) {
+      clerkInstance.mountUserButton(mobileEl, {
+        afterSignOutUrl: window.location.pathname,
+        appearance: CLERK_APPEARANCE,
+      });
+    }
+    userButtonsMounted = true;
+  }
+
+  const MONTH_NAMES = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+
+  async function saveBirthday({ month, day, year }) {
+    if (!clerkInstance || !clerkInstance.user) {
+      throw new Error('You must be signed in to save your birthday.');
+    }
+
+    const m = Number(month);
+    const d = Number(day);
+    const y = Number(year);
+    const now = new Date();
+    const maxYear = now.getFullYear();
+
+    if (
+      !Number.isInteger(m) || m < 1 || m > 12 ||
+      !Number.isInteger(d) || d < 1 || d > 31 ||
+      !Number.isInteger(y) || y < 1900 || y > maxYear
+    ) {
+      throw new Error('Please choose a valid month, day, and year.');
+    }
+
+    const candidate = new Date(y, m - 1, d);
+    if (
+      candidate.getFullYear() !== y ||
+      candidate.getMonth() !== m - 1 ||
+      candidate.getDate() !== d ||
+      candidate > now
+    ) {
+      throw new Error('Please choose a valid past date for your birthday.');
+    }
+
+    const payload = {
+      birthday: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+      birthMonth: m,
+      birthMonthName: MONTH_NAMES[m - 1],
+      birthDay: d,
+      birthYear: y,
+    };
+
+    const user = clerkInstance.user;
+    if (typeof user.updateMetadata === 'function') {
+      await user.updateMetadata({ unsafeMetadata: payload });
+    } else {
+      const existing = user.unsafeMetadata && typeof user.unsafeMetadata === 'object' ? user.unsafeMetadata : {};
+      await user.update({ unsafeMetadata: { ...existing, ...payload } });
+    }
+
+    return toSession(clerkInstance.user);
+  }
+
+  async function signOut() {
+    if (!clerkInstance) return;
+    await clerkInstance.signOut();
+  }
+
+  function isLive() {
+    return Boolean(clerkInstance);
+  }
+
+  return {
+    init,
+    mountAuthView,
+    unmountAuthViews,
+    mountUserButtons,
+    saveBirthday,
+    signOut,
+    isLive,
+  };
+})();
