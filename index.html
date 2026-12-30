@@ -754,19 +754,26 @@
                   </div>
 
                   <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-                    <button type="submit" class="btn btn-primary btn-lg">
-                      Prepare &amp; Send Message
+                    <button type="submit" id="contactSubmitBtn" class="btn btn-primary btn-lg">
+                      Send Message
                     </button>
-                    <a id="contactMailtoFallback" href="mailto:info@hezziclub.com" class="btn btn-outline">
-                      Open Email App
-                    </a>
                   </div>
                 </form>
 
                 <div id="contactSuccessBox" class="alert alert-forest hidden" style="margin-top: 18px;">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  <div id="contactSuccessText">
+                    <strong>Message sent!</strong> Your message was delivered directly to <code>info@hezziclub.com</code>. We’ll reply soon.
+                  </div>
+                </div>
+
+                <div id="contactErrorBox" class="alert alert-error hidden" role="alert" style="margin-top: 18px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                   <div>
-                    <strong>Message ready &amp; logged locally.</strong> To deliver immediately, click <a id="contactDirectMailLink" href="mailto:info@hezziclub.com" style="text-decoration: underline; font-weight: 700;">Send via email client</a> to open a pre-filled draft to <code>info@hezziclub.com</code>.
+                    <span id="contactErrorText">Could not send your message right now.</span>
+                    <div style="margin-top: 6px; font-size: 13px;">
+                      <a id="contactMailtoFallback" href="mailto:info@hezziclub.com" style="text-decoration: underline; font-weight: 600;">Send via email app instead</a>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -903,7 +910,7 @@
         <p id="registerModalMeta" style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px;"></p>
 
         <div class="dropin-fee-banner">
-          <span>Drop-in spot request · emailed to <strong>info@hezziclub.com</strong></span>
+          <span>Drop-in spot request · sent directly to <strong>info@hezziclub.com</strong></span>
           <span class="dropin-fee-price">$13 / run</span>
         </div>
 
@@ -931,21 +938,29 @@
             <label for="regNotes">Notes (Optional)</label>
             <input type="text" id="regNotes" class="input" placeholder="Skill level, bringing a friend, or questions">
           </div>
+          <div id="dropInErrorBox" class="alert alert-error hidden" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div>
+              <span id="dropInErrorText">Could not send your drop-in request right now.</span>
+              <div style="margin-top: 6px; font-size: 13px;">
+                <a id="dropInMailFallback" href="mailto:info@hezziclub.com" style="text-decoration: underline; font-weight: 600;">Send via email app instead</a>
+              </div>
+            </div>
+          </div>
           <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; flex-wrap: wrap;">
             <button type="button" class="btn btn-outline" data-close-modal="registerModal">Cancel</button>
-            <button type="submit" class="btn btn-primary">Prepare $13 Drop-In Email</button>
+            <button type="submit" id="dropInSubmitBtn" class="btn btn-primary">Request $13 Drop-In Spot</button>
           </div>
         </form>
 
         <div id="dropInSuccessBox" class="alert alert-forest hidden" style="margin-top: 18px; flex-direction: column; align-items: stretch;">
           <div style="display: flex; align-items: flex-start; gap: 10px;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            <div>
-              <strong>Drop-in request saved.</strong> Send the pre-filled email to <code>info@hezziclub.com</code> so we can confirm your $13 spot and share payment details.
+            <div id="dropInSuccessText">
+              <strong>Drop-in request sent!</strong> Your request went straight to <code>info@hezziclub.com</code>. We’ll reply with confirmation and $13 payment details.
             </div>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
-            <a id="dropInMailLink" href="mailto:info@hezziclub.com" class="btn btn-primary btn-sm">Open Email Draft to Send</a>
             <button type="button" id="dropInCopyBtn" class="btn btn-outline btn-sm">Copy Request Details</button>
             <button type="button" id="dropInResetBtn" class="btn btn-ghost btn-sm">Request Another Date</button>
           </div>
@@ -963,7 +978,7 @@
         <span class="eyebrow">Member Spotlight</span>
         <h2 id="submitStoryModalTitle" class="modal-title">Submit Your Story</h2>
         <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 20px;">
-          Share your run, hike, game, or wellness milestone to be featured on HEZZI CLUB.
+          Share your run, hike, game, or wellness milestone — sent directly to <strong>info@hezziclub.com</strong>.
         </p>
 
         <form id="submitStoryForm" class="auth-form">
@@ -977,14 +992,14 @@
           </div>
           <div class="field">
             <label for="storySubmitTitle">Activity / Story Title</label>
-            <input type="text" id="storySubmitTitle" class="input" placeholder="e.g., First Half Marathon, Sunday Hike, Tuesday Run" required>
+            <input type="text" id="storySubmitTitle" class="input" placeholder="e.g., First Half Marathon, Sunday Hike, Monday Run" required>
           </div>
           <div class="field">
             <label for="storySubmitBody">Your Wellness Story</label>
             <textarea id="storySubmitBody" class="textarea" rows="4" placeholder="Tell us what you tackled, how it felt, and what kept you going..." required></textarea>
           </div>
           <div class="field">
-            <label for="storySubmitPhoto">Attach Photo (Optional)</label>
+            <label for="storySubmitPhoto">Attach Photo (Optional · max 10 MB)</label>
             <label for="storySubmitPhoto" class="story-file-label">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
               <span id="storyPhotoLabelText">Choose a photo from your device</span>
@@ -996,16 +1011,31 @@
               <button type="button" id="storyPhotoClearBtn" class="story-photo-clear">Remove</button>
             </div>
           </div>
+          <div id="storySubmitErrorBox" class="alert alert-error hidden" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div>
+              <span id="storySubmitErrorText">Could not send your story right now.</span>
+              <div style="margin-top: 6px; font-size: 13px;">
+                <a id="storySubmitMailFallback" href="mailto:info@hezziclub.com" style="text-decoration: underline; font-weight: 600;">Send via email app instead</a>
+              </div>
+            </div>
+          </div>
           <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; flex-wrap: wrap;">
             <button type="button" class="btn btn-outline" data-close-modal="submitStoryModal">Cancel</button>
-            <button type="submit" class="btn btn-primary">Submit Story</button>
+            <button type="submit" id="storySubmitBtn" class="btn btn-primary">Submit Story</button>
           </div>
         </form>
 
-        <div id="storySubmitSuccessBox" class="alert alert-forest hidden" style="margin-top: 18px;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          <div>
-            <strong>Story saved &amp; ready to send.</strong> Click <a id="storySubmitMailLink" href="mailto:info@hezziclub.com" style="text-decoration: underline; font-weight: 700;">Open email draft</a> to send it to <code>info@hezziclub.com</code>.<span id="storySubmitPhotoNote" class="hidden"> Remember to attach your selected photo file inside the email app before sending.</span>
+        <div id="storySubmitSuccessBox" class="alert alert-forest hidden" style="margin-top: 18px; flex-direction: column; align-items: stretch;">
+          <div style="display: flex; align-items: flex-start; gap: 10px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div id="storySubmitSuccessText">
+              <strong>Story sent!</strong> Thank you for sharing — your story was delivered directly to <code>info@hezziclub.com</code>.
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+            <button type="button" id="storySubmitResetBtn" class="btn btn-outline btn-sm">Submit Another Story</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-close-modal="submitStoryModal">Done</button>
           </div>
         </div>
       </div>
