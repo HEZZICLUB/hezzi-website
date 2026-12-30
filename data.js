@@ -439,7 +439,7 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'Fly into Guatemala City (GUA) and head straight to Antigua (~1–1.5 hours depending on traffic). Walk the cobblestone streets around Santa Catalina Arch, grab dinner early, pick up snacks and extra water, and pack your volcano daypack the night before.',
+            'Fly into Guatemala City (GUA) and head straight to Antigua (~1–1.5 hours depending on traffic). Uber is pretty easy to book from the airport, or you can book a private driver in advance — either way, expect city traffic to stretch the ride. Walk the cobblestone streets around Santa Catalina Arch, grab dinner early, pick up snacks and extra water, and pack your volcano daypack the night before.',
           ],
         },
         {
@@ -449,7 +449,7 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'Early shuttle to the trailhead with Lava Trails, steep climb through Legs 1 and 2 to basecamp, and a quick ~40-minute reset before deciding on the evening Fuego hike. Expect wind, dramatic fog, and cold temperatures once the sun drops. Booking their smaller group option made a huge difference—our guides were friendly, welcoming, and entertaining, kept safety first, and made it easy for our crew to stick together and wait for each other when needed.',
+            'Bring only a volcano pack up the mountain — you can leave your main luggage at your Antigua hotel or, like we did, store it in the luggage room at the Lava Trails meeting point and pick it up on your way out after the hike. Early shuttle to the trailhead with Lava Trails, steep climb through Legs 1 and 2 to basecamp, and a quick ~40-minute reset before deciding on the evening Fuego hike. Expect wind, dramatic fog, and cold temperatures once the sun drops. Booking their smaller group option made a huge difference—our guides were friendly, welcoming, and entertaining, kept safety first, and made it easy for our crew to stick together and wait for each other when needed.',
           ],
         },
         {
@@ -459,7 +459,7 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'Pre-dawn push to catch first light overlooking Fuego, then descend back to Antigua by early afternoon. Book nothing intense for the rest of the day — hot shower, real food, stretching, and early sleep.',
+            'Pre-dawn push to catch first light overlooking Fuego, then descend back to Antigua by early afternoon (grabbing your stored luggage from the Lava Trails meeting point on your way out if you left it there). Book nothing intense for the rest of the day — hot shower, real food, stretching, and early sleep.',
           ],
         },
         {
@@ -479,7 +479,7 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'Grab a relaxed rooftop breakfast with volcano views before heading back to GUA. Leave generous buffer time for city traffic on the drive to the airport.',
+            'Grab a relaxed rooftop breakfast with volcano views before heading back to GUA. Uber is easy to book for the return trip or you can arrange a private driver — either way, leave generous buffer time for city traffic on the drive to the airport.',
           ],
         },
         {
@@ -495,9 +495,9 @@ window.HEZZI_DATA = {
       highlights: [
         'Keep Day 1 light so you start Acatenango rested and hydrated',
         'Book with Lava Trails (smaller group option keeps your crew together)',
-        'Leave main luggage at your Antigua hotel — bring only a volcano pack',
+        'Leave main luggage at your Antigua hotel or in the Lava Trails meeting point storage room (retrieve on your way out) — bring only a volcano pack',
         'Don’t schedule anything heavy after descending on Day 3',
-        'Pad airport transfer time out of Antigua for traffic',
+        'Uber is easy to book or arrange a private driver — pad airport transfer time out of Antigua for traffic',
       ],
     },
     {
