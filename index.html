@@ -408,9 +408,13 @@
             <div class="panel" style="max-width: 680px; margin: 0 auto; text-align: center; padding: 48px 32px;">
               <span class="eyebrow" style="justify-content: center;">In Development</span>
               <h2 class="section-heading" style="margin-top: 10px; font-size: clamp(1.5rem, 2.6vw, 2rem);">Personalized Wellness Dashboard</h2>
-              <p class="section-lead" style="margin: 14px auto 26px;">
+              <p class="section-lead" style="margin: 14px auto 20px;">
                 We’re building a simple, private space where HEZZI members can track their runs, hikes, workouts, and wellness goals over time. Stay tuned — we’ll share updates here as it rolls out.
               </p>
+              <div id="wellnessBirthdayWrap" class="wellness-bday-bar">
+                <span id="wellnessBirthdayText" class="wellness-bday-pill">Add your birthday month</span>
+                <button type="button" id="wellnessBirthdayEditBtn" class="wellness-bday-edit">Add Birthday</button>
+              </div>
               <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
                 <button type="button" class="btn btn-primary" data-nav="events">View Upcoming Runs</button>
                 <button type="button" class="btn btn-outline" data-nav="contact">Share Feedback</button>
@@ -984,6 +988,60 @@
             <strong>Story saved &amp; ready to send.</strong> Click <a id="storySubmitMailLink" href="mailto:info@hezziclub.com" style="text-decoration: underline; font-weight: 700;">Open email draft</a> to send it to <code>info@hezziclub.com</code>.<span id="storySubmitPhotoNote" class="hidden"> Remember to attach your selected photo file inside the email app before sending.</span>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: Birthday Onboarding (Adobe Express-style one-step prompt)
+       ======================================================================== -->
+  <div id="birthdayModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="birthdayModalTitle">
+    <div class="modal modal--narrow">
+      <button type="button" id="birthdayCloseBtn" class="modal-close" data-close-modal="birthdayModal" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="modal-content">
+        <span class="eyebrow">One Quick Step</span>
+        <h2 id="birthdayModalTitle" class="modal-title">When’s your birthday?</h2>
+        <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 18px; line-height: 1.55;">
+          Add your birthday so HEZZI CLUB can send birthday wishes and tag your birthday month on your future Wellness Dashboard.
+        </p>
+
+        <form id="birthdayForm" class="auth-form" novalidate>
+          <div class="birthday-grid">
+            <div class="field">
+              <label for="bdayMonth">Month</label>
+              <select id="bdayMonth" class="select" required>
+                <option value="">Month</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bdayDay">Day</label>
+              <select id="bdayDay" class="select" required>
+                <option value="">Day</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bdayYear">Year</label>
+              <select id="bdayYear" class="select" required>
+                <option value="">Year</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="birthdayErrorBox" class="alert alert-error hidden" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="birthdayErrorText">Please select a valid birthday.</span>
+          </div>
+
+          <div class="birthday-actions">
+            <button type="submit" id="birthdaySaveBtn" class="btn btn-primary btn-full">Save &amp; Continue</button>
+            <button type="button" id="birthdaySkipBtn" class="birthday-skip-btn">Skip for now</button>
+          </div>
+          <p class="birthday-note">
+            Saved privately to your HEZZI CLUB account profile. Only your birthday month will be shown on your Wellness Dashboard.
+          </p>
+        </form>
       </div>
     </div>
   </div>

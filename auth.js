@@ -213,12 +213,19 @@ const HezziAuth = (() => {
       ? user.externalAccounts.some((acc) => String(acc.provider || '').includes('google'))
       : false;
 
+    const meta = user.unsafeMetadata && typeof user.unsafeMetadata === 'object' ? user.unsafeMetadata : {};
+
     return {
       id: user.id,
       email: primaryEmail,
       name: fullName,
       picture: user.imageUrl || '',
       provider: hasGoogle ? 'Google (Clerk)' : 'Clerk Account',
+      birthday: typeof meta.birthday === 'string' ? meta.birthday : '',
+      birthMonth: meta.birthMonth ? Number(meta.birthMonth) : null,
+      birthMonthName: typeof meta.birthMonthName === 'string' ? meta.birthMonthName : '',
+      birthDay: meta.birthDay ? Number(meta.birthDay) : null,
+      birthYear: meta.birthYear ? Number(meta.birthYear) : null,
     };
   }
 
@@ -260,7 +267,7 @@ const HezziAuth = (() => {
     clerkInstance = clerk;
 
     const initial = toSession(clerk.user);
-    let lastSessionKey = initial ? `${initial.id}:${initial.email}:${initial.name}` : null;
+    let lastSessionKey = initial ? `${initial.id}:${initial.email}:${initial.name}:${initial.birthday}` : null;
 
     clerk.addListener((resources) => {
       const user = resources ? resources.user : undefined;
@@ -269,7 +276,7 @@ const HezziAuth = (() => {
       if (user === undefined) return;
       if (!user && session) return;
       const next = toSession(user);
-      const nextKey = next ? `${next.id}:${next.email}:${next.name}` : null;
+      const nextKey = next ? `${next.id}:${next.email}:${next.name}:${next.birthday}` : null;
       if (nextKey === lastSessionKey) return;
       lastSessionKey = nextKey;
       onSessionChange(next);
@@ -355,6 +362,59 @@ const HezziAuth = (() => {
     userButtonsMounted = true;
   }
 
+  const MONTH_NAMES = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+
+  async function saveBirthday({ month, day, year }) {
+    if (!clerkInstance || !clerkInstance.user) {
+      throw new Error('You must be signed in to save your birthday.');
+    }
+
+    const m = Number(month);
+    const d = Number(day);
+    const y = Number(year);
+    const now = new Date();
+    const maxYear = now.getFullYear();
+
+    if (
+      !Number.isInteger(m) || m < 1 || m > 12 ||
+      !Number.isInteger(d) || d < 1 || d > 31 ||
+      !Number.isInteger(y) || y < 1900 || y > maxYear
+    ) {
+      throw new Error('Please choose a valid month, day, and year.');
+    }
+
+    const candidate = new Date(y, m - 1, d);
+    if (
+      candidate.getFullYear() !== y ||
+      candidate.getMonth() !== m - 1 ||
+      candidate.getDate() !== d ||
+      candidate > now
+    ) {
+      throw new Error('Please choose a valid past date for your birthday.');
+    }
+
+    const payload = {
+      birthday: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+      birthMonth: m,
+      birthMonthName: MONTH_NAMES[m - 1],
+      birthDay: d,
+      birthYear: y,
+    };
+
+    const user = clerkInstance.user;
+    if (typeof user.updateMetadata === 'function') {
+      await user.updateMetadata({ unsafeMetadata: payload });
+    } else {
+      const existing = user.unsafeMetadata && typeof user.unsafeMetadata === 'object' ? user.unsafeMetadata : {};
+      await user.update({ unsafeMetadata: { ...existing, ...payload } });
+    }
+
+    return toSession(clerkInstance.user);
+  }
+
   async function signOut() {
     if (!clerkInstance) return;
     await clerkInstance.signOut();
@@ -369,6 +429,7 @@ const HezziAuth = (() => {
     mountAuthView,
     unmountAuthViews,
     mountUserButtons,
+    saveBirthday,
     signOut,
     isLive,
   };

@@ -97,6 +97,7 @@
     if (contactEmail && !contactEmail.value) contactEmail.value = session.email;
     if (contactName && !contactName.value) contactName.value = session.name;
     if (newsletterEmail && !newsletterEmail.value && session.email) newsletterEmail.value = session.email;
+    renderWellnessBirthday(session);
   }
 
   function enterDashboard(session) {
@@ -121,6 +122,10 @@
 
     const hashView = window.location.hash.replace('#', '').toLowerCase();
     navigateTo(VALID_VIEWS.includes(hashView) ? hashView : 'home', false);
+
+    if (!session.birthday && !hasSkippedBirthday(session.id)) {
+      openBirthdayModal(true);
+    }
   }
 
   function showSignInGate() {
@@ -1261,8 +1266,218 @@
     }
   });
 
+  // ---- Birthday Onboarding & Wellness Month Tag ----
+  const MONTH_NAMES = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+  let birthdayIsOnboarding = false;
+
+  function getBirthdaySkipKey(userId) {
+    return `hezzi_bday_skip_${userId || 'guest'}`;
+  }
+
+  function hasSkippedBirthday(userId) {
+    try {
+      return sessionStorage.getItem(getBirthdaySkipKey(userId)) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function markBirthdaySkipped(userId) {
+    try {
+      sessionStorage.setItem(getBirthdaySkipKey(userId), '1');
+    } catch {
+      // Non-blocking fallback
+    }
+  }
+
+  function clearBirthdayError() {
+    document.getElementById('birthdayErrorBox')?.classList.add('hidden');
+  }
+
+  function showBirthdayError(message) {
+    const box = document.getElementById('birthdayErrorBox');
+    const text = document.getElementById('birthdayErrorText');
+    if (text) text.textContent = message;
+    if (box) box.classList.remove('hidden');
+  }
+
+  function updateBirthdayDayOptions() {
+    const monthEl = document.getElementById('bdayMonth');
+    const yearEl = document.getElementById('bdayYear');
+    const dayEl = document.getElementById('bdayDay');
+    if (!monthEl || !yearEl || !dayEl) return;
+
+    const prevDay = dayEl.value;
+    const month = Number(monthEl.value);
+    const year = Number(yearEl.value) || 2000; // Default to leap year until year chosen so Feb 29 stays selectable
+    const maxDays = month >= 1 && month <= 12 ? new Date(year, month, 0).getDate() : 31;
+
+    dayEl.innerHTML = '<option value="">Day</option>';
+    for (let d = 1; d <= maxDays; d += 1) {
+      const opt = document.createElement('option');
+      opt.value = String(d);
+      opt.textContent = String(d);
+      dayEl.appendChild(opt);
+    }
+    if (prevDay && Number(prevDay) <= maxDays) {
+      dayEl.value = prevDay;
+    }
+  }
+
+  function populateBirthdaySelects() {
+    const monthEl = document.getElementById('bdayMonth');
+    const yearEl = document.getElementById('bdayYear');
+    if (!monthEl || !yearEl) return;
+
+    monthEl.innerHTML = '<option value="">Month</option>';
+    MONTH_NAMES.forEach((name, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx + 1);
+      opt.textContent = name;
+      monthEl.appendChild(opt);
+    });
+
+    const currentYear = new Date().getFullYear();
+    yearEl.innerHTML = '<option value="">Year</option>';
+    for (let y = currentYear; y >= 1920; y -= 1) {
+      const opt = document.createElement('option');
+      opt.value = String(y);
+      opt.textContent = String(y);
+      yearEl.appendChild(opt);
+    }
+
+    updateBirthdayDayOptions();
+  }
+
+  function renderWellnessBirthday(session) {
+    const textEl = document.getElementById('wellnessBirthdayText');
+    const editBtn = document.getElementById('wellnessBirthdayEditBtn');
+    if (!textEl || !editBtn) return;
+
+    const monthName =
+      session?.birthMonthName ||
+      (session?.birthMonth >= 1 && session?.birthMonth <= 12 ? MONTH_NAMES[session.birthMonth - 1] : '');
+
+    if (monthName) {
+      textEl.textContent = `${monthName} Birthday`;
+      editBtn.textContent = 'Edit';
+    } else {
+      textEl.textContent = 'Add your birthday month';
+      editBtn.textContent = 'Add Birthday';
+    }
+  }
+
+  function openBirthdayModal(isOnboarding = false) {
+    birthdayIsOnboarding = Boolean(isOnboarding);
+    clearBirthdayError();
+
+    const monthEl = document.getElementById('bdayMonth');
+    const dayEl = document.getElementById('bdayDay');
+    const yearEl = document.getElementById('bdayYear');
+    const skipBtn = document.getElementById('birthdaySkipBtn');
+    const titleEl = document.getElementById('birthdayModalTitle');
+
+    if (titleEl) {
+      titleEl.textContent = isOnboarding ? 'When’s your birthday?' : 'Update your birthday';
+    }
+    if (skipBtn) {
+      skipBtn.textContent = isOnboarding ? 'Skip for now' : 'Cancel';
+    }
+
+    if (yearEl) yearEl.value = currentSession?.birthYear ? String(currentSession.birthYear) : '';
+    if (monthEl) monthEl.value = currentSession?.birthMonth ? String(currentSession.birthMonth) : '';
+    updateBirthdayDayOptions();
+    if (dayEl) dayEl.value = currentSession?.birthDay ? String(currentSession.birthDay) : '';
+
+    document.getElementById('birthdayModal')?.classList.remove('hidden');
+  }
+
+  document.getElementById('bdayMonth')?.addEventListener('change', () => {
+    clearBirthdayError();
+    updateBirthdayDayOptions();
+  });
+
+  document.getElementById('bdayYear')?.addEventListener('change', () => {
+    clearBirthdayError();
+    updateBirthdayDayOptions();
+  });
+
+  document.getElementById('bdayDay')?.addEventListener('change', clearBirthdayError);
+
+  document.getElementById('birthdaySkipBtn')?.addEventListener('click', () => {
+    if (birthdayIsOnboarding && currentSession?.id) {
+      markBirthdaySkipped(currentSession.id);
+    }
+    closeModal('birthdayModal');
+  });
+
+  document.getElementById('birthdayCloseBtn')?.addEventListener('click', () => {
+    if (birthdayIsOnboarding && currentSession?.id) {
+      markBirthdaySkipped(currentSession.id);
+    }
+  });
+
+  document.getElementById('wellnessBirthdayEditBtn')?.addEventListener('click', () => {
+    openBirthdayModal(false);
+  });
+
+  document.getElementById('birthdayForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearBirthdayError();
+
+    const month = Number(document.getElementById('bdayMonth')?.value);
+    const day = Number(document.getElementById('bdayDay')?.value);
+    const year = Number(document.getElementById('bdayYear')?.value);
+
+    if (!month || !day || !year) {
+      showBirthdayError('Please select your birth month, day, and year.');
+      return;
+    }
+
+    const candidate = new Date(year, month - 1, day);
+    if (
+      candidate.getFullYear() !== year ||
+      candidate.getMonth() !== month - 1 ||
+      candidate.getDate() !== day ||
+      candidate > new Date()
+    ) {
+      showBirthdayError('Please choose a valid past date for your birthday.');
+      return;
+    }
+
+    const saveBtn = document.getElementById('birthdaySaveBtn');
+    const origText = saveBtn ? saveBtn.textContent : 'Save & Continue';
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving…';
+    }
+
+    try {
+      const updatedSession = await HezziAuth.saveBirthday({ month, day, year });
+      if (updatedSession) {
+        currentSession = updatedSession;
+        renderWellnessBirthday(updatedSession);
+      }
+      const monthName = updatedSession?.birthMonthName || MONTH_NAMES[month - 1];
+      closeModal('birthdayModal');
+      showToast(`Birthday saved — ${monthName} tagged for your Wellness Dashboard!`);
+    } catch (err) {
+      console.error('Failed to save birthday:', err);
+      showBirthdayError(err?.message || 'Could not save your birthday right now. Please try again.');
+    } finally {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = origText;
+      }
+    }
+  });
+
   // ---- Bootstrap ----
   function init() {
+    populateBirthdaySelects();
     renderHomeStories();
     renderHomeGuides();
     renderEvents();
