@@ -47,7 +47,7 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'That trip didn’t happen in isolation. It started back on December 11, 2025, sitting at my house with Sanjevan (Sanje) and Edwin (Ed) talking through what we wanted to tackle in the new year. By January 1, Ed messaged the group chat to lock in our 2026 commitments—the three of us would train for our first full marathon in October, and Ed floated the idea of kicking off the year by hiking an active volcano. Three days later, on January 4, Sanje and I booked our flights to Guatemala.',
+            'That trip didn’t happen in isolation. It started back on December 11, 2025, sitting at my house with Sanjevan (Sanje) and Edwin (Ed) talking through what we wanted to tackle in the new year. By January 1, Ed messaged the group chat to lock in our 2026 commitments—he suggested we train for our first full marathon in October, and Sanje suggested kicking off the year by hiking an active volcano in Guatemala. Three days later, on January 4, Sanje and I booked our flights, and Sanje stepped up to help organize the Airbnb, our Lava Trails trek, and group coordination.',
             'Neither of us had climbed anything like Acatenango—and Ed met us back on the starting line for the full marathon in Toronto. That early trip was the whole point: if we were going to spend ten months chasing 42.2 kilometres, we wanted an early wake-up call that forced us to quiet the urge to quit when our bodies pushed back.',
           ],
         },
@@ -184,7 +184,7 @@ window.HEZZI_DATA = {
           type: 'prose',
           paragraphs: [
             'Crossing off Acatenango and Fuego together proved what happens when you put a bold target on the calendar and chase it with good people. Seven months later, that exact same Mental Axe carried us past the 33 km wall at the Toronto TCS Waterfront Marathon.',
-            'Massive thank you to the Lava Trails team for keeping the whole climb safe, welcoming, and genuinely fun from start to finish, the whole HEZZI crew who kept pushing into the wind, and everyone back home following along. Planning your own Guatemala trip? Dive into the follow-up guides below—from our 5-day itinerary to what to pack and how to prep your legs.',
+            'Massive thank you to Sanje for pitching the trip and helping organize the Airbnb, Lava Trails, and group coordination, to the Lava Trails team for keeping the whole climb safe, welcoming, and genuinely fun from start to finish, to the whole HEZZI crew who kept pushing into the wind, and to everyone back home following along. Planning your own Guatemala trip? Dive into the follow-up guides below—from our 5-day itinerary to what to pack and how to prep your legs.',
           ],
         },
         {
@@ -267,7 +267,7 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'The holidays flew by in a blur of family gatherings, and before we knew it, we had rung in 2026. On January 1, Ed messaged the group chat to lock in our New Year commitments. Within days, the plan was set: all three of us would train for our first full marathon in October—and after Ed suggested kicking off the year’s mental conditioning with an active volcano hike, Sanje and I booked a trip to Guatemala on January 4 (Ed saved his legs for the marathon with us in Toronto).',
+            'The holidays flew by in a blur of family gatherings, and before we knew it, we had rung in 2026. On January 1, Ed messaged the group chat to lock in our New Year commitments—suggesting the three of us train for our first full marathon in October. Sanje suggested kicking off the year’s mental conditioning by hiking an active volcano in Guatemala, and on January 4, Sanje and I booked our flights (Sanje also stepped up to help organize the Airbnb, our Lava Trails trek, and group coordination, while Ed saved his legs for the marathon with us in Toronto).',
           ],
         },
         {
@@ -490,7 +490,7 @@ window.HEZZI_DATA = {
         },
         {
           type: 'callout',
-          text: 'Who we hiked with: Lava Trails took great care of our group with friendly, entertaining guides, safety-first pacing, meals, and gear essentials (extra jackets, rental backpacks, poles, hats, and gloves). Still bring your own favourite trail snacks.',
+          text: 'Who we hiked with: Sanje pitched the trip and helped organize our Airbnb, Lava Trails booking, and group coordination. Lava Trails took great care of our group with friendly, entertaining guides, safety-first pacing, meals, and gear essentials (extra jackets, rental backpacks, poles, hats, and gloves). Still bring your own favourite trail snacks.',
           links: [
             { label: 'Check Out Lava Trails ↗', url: 'https://lava-trails.com/' },
             { label: 'What to Pack Guide →', storyId: 'what-to-pack-acatenango' },
