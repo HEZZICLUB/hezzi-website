@@ -260,19 +260,19 @@
 
     const registerTrigger = e.target.closest('[data-register-event]');
     if (registerTrigger) {
-      openRegisterModal(registerTrigger.dataset.registerEvent);
+      openRegisterModal(registerTrigger.dataset.registerEvent, registerTrigger.dataset.registerDate || '');
       return;
     }
 
     const unregisterTrigger = e.target.closest('[data-unregister-event]');
     if (unregisterTrigger) {
-      const eventId = unregisterTrigger.dataset.unregisterEvent;
+      const regKey = unregisterTrigger.dataset.unregisterEvent;
       const regs = getRegistrations();
-      delete regs[eventId];
+      delete regs[regKey];
       saveRegistrations(regs);
       updateMetrics();
       renderEvents();
-      showToast('Registration canceled.');
+      showToast('Drop-in request removed.');
       return;
     }
 
@@ -577,43 +577,165 @@
     document.getElementById('archiveModal').classList.remove('hidden');
   }
 
-  function openRegisterModal(eventId) {
+  let lastDropInCopyText = '';
+
+  function getTodayIso() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function parseIsoDate(iso) {
+    const [y, m, d] = String(iso || '').split('-').map(Number);
+    return new Date(y, (m || 1) - 1, d || 1);
+  }
+
+  function formatLongDate(iso) {
+    return parseIsoDate(iso).toLocaleDateString('en-CA', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  }
+
+  function formatShortDate(iso) {
+    return parseIsoDate(iso).toLocaleDateString('en-CA', {
+      month: 'short',
+      day: 'numeric',
+    });
+  }
+
+  function formatMonthLabel(ym) {
+    const [y, m] = ym.split('-').map(Number);
+    return new Date(y, (m || 1) - 1, 1).toLocaleDateString('en-CA', {
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+
+  function getUpcomingDates(ev) {
+    const today = getTodayIso();
+    return (ev.schedule || []).filter((d) => d >= today);
+  }
+
+  function getEventRequests(regs, eventId) {
+    return Object.entries(regs || {})
+      .filter(([key, val]) => val && (val.eventId === eventId || key.startsWith(`${eventId}__`)))
+      .map(([key, val]) => ({ key, ...val }))
+      .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  }
+
+  function openRegisterModal(eventId, preselectedDate = '') {
     const ev = window.HEZZI_DATA.events.find((e) => e.id === eventId);
     if (!ev || !currentSession) return;
 
+    const upcoming = getUpcomingDates(ev);
+    const selectableDates = upcoming.length ? upcoming : ev.schedule || [];
+
     document.getElementById('regEventId').value = ev.id;
     document.getElementById('registerModalTitle').textContent = ev.title;
-    document.getElementById('registerModalMeta').textContent = `${ev.month} ${ev.day}, ${ev.year} · ${ev.time} · ${ev.location}`;
-    document.getElementById('regName').value = currentSession.name;
-    document.getElementById('regEmail').value = currentSession.email;
+    document.getElementById('registerModalMeta').textContent = `${ev.time} · ${ev.address}`;
+    document.getElementById('regName').value = currentSession.name || '';
+    document.getElementById('regEmail').value = currentSession.email || '';
+    document.getElementById('regPhone').value = '';
     document.getElementById('regNotes').value = '';
-    document.getElementById('regDivision').innerHTML = ev.divisions
-      .map((div) => `<option value="${escapeHtml(div)}">${escapeHtml(div)}</option>`)
-      .join('');
 
+    const selectEl = document.getElementById('regDivision');
+    if (selectableDates.length) {
+      selectEl.innerHTML = selectableDates
+        .map((iso) => {
+          const selected = iso === preselectedDate ? ' selected' : '';
+          return `<option value="${escapeHtml(iso)}"${selected}>${escapeHtml(formatLongDate(iso))} · ${escapeHtml(ev.time.split('·')[1]?.trim() || '8:15 PM – 10:15 PM')}</option>`;
+        })
+        .join('');
+    } else {
+      selectEl.innerHTML = '<option value="">Next available date (confirm by email)</option>';
+    }
+
+    document.getElementById('eventRegisterForm').classList.remove('hidden');
+    document.getElementById('dropInSuccessBox').classList.add('hidden');
     document.getElementById('registerModal').classList.remove('hidden');
   }
 
   document.getElementById('eventRegisterForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const eventId = document.getElementById('regEventId').value;
-    const division = document.getElementById('regDivision').value;
+    const ev = window.HEZZI_DATA.events.find((item) => item.id === eventId);
+    if (!ev) return;
+
+    const selectedDate = document.getElementById('regDivision').value;
+    const dateLabel = selectedDate ? formatLongDate(selectedDate) : 'TBD (confirm by email)';
     const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
     const notes = document.getElementById('regNotes').value.trim();
 
+    const regKey = `${eventId}__${selectedDate || 'tbd'}`;
     const regs = getRegistrations();
-    regs[eventId] = {
+    regs[regKey] = {
+      eventId,
+      date: selectedDate,
+      dateLabel,
       name,
-      email: currentSession.email,
-      division,
+      email,
+      phone,
+      fee: `$${ev.fee || 13}`,
+      division: `${dateLabel} ($${ev.fee || 13} Drop-In)`,
       notes,
       registeredAt: new Date().toISOString(),
     };
     saveRegistrations(regs);
-    closeModal('registerModal');
+
+    const subjectText = `[HEZZI Drop-In] ${dateLabel} — ${ev.venue} ($${ev.fee || 13}) — ${name}`;
+    const bodyLines = [
+      'Hi HEZZI CLUB,',
+      '',
+      `I would like to request a $${ev.fee || 13} drop-in spot for the following basketball run:`,
+      '',
+      `Run: ${ev.title}`,
+      `Date: ${dateLabel}`,
+      `Time: ${ev.time} (${ev.duration || '2 hours'})`,
+      `Gym: ${ev.venue} — ${ev.gymSpace}`,
+      `Address: ${ev.address}`,
+      `Drop-In Fee: $${ev.fee || 13}`,
+      '',
+      `Name: ${name}`,
+      `Email: ${email}`,
+      phone ? `Phone: ${phone}` : null,
+      notes ? `Notes: ${notes}` : null,
+      '',
+      'Please confirm spot availability and e-transfer/payment details. Thanks!',
+    ].filter((line) => line !== null);
+    const bodyText = bodyLines.join('\n');
+
+    lastDropInCopyText = `To: info@hezziclub.com\nSubject: ${subjectText}\n\n${bodyText}`;
+    document.getElementById('dropInMailLink').href =
+      `mailto:info@hezziclub.com?subject=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText)}`;
+
+    document.getElementById('eventRegisterForm').classList.add('hidden');
+    document.getElementById('dropInSuccessBox').classList.remove('hidden');
+
     updateMetrics();
     renderEvents();
-    showToast(`Confirmed spot (${division}). Saved to your dashboard.`);
+    showToast(`Drop-in draft ready for ${dateLabel} ($${ev.fee || 13}).`);
+  });
+
+  document.getElementById('dropInCopyBtn')?.addEventListener('click', async () => {
+    if (!lastDropInCopyText) return;
+    try {
+      await navigator.clipboard.writeText(lastDropInCopyText);
+      showToast('Drop-in request copied. Email to info@hezziclub.com');
+    } catch {
+      showToast('Please use "Open Email Draft to Send" above.');
+    }
+  });
+
+  document.getElementById('dropInResetBtn')?.addEventListener('click', () => {
+    document.getElementById('dropInSuccessBox').classList.add('hidden');
+    document.getElementById('eventRegisterForm').classList.remove('hidden');
   });
 
   // ---- Submit Your Story Modal ----
@@ -704,10 +826,14 @@
   // ---- Renderers ----
   function updateMetrics() {
     const regs = getRegistrations();
-    const regCount = Object.keys(regs).length;
+    const validIds = new Set(window.HEZZI_DATA.events.map((e) => e.id));
+    const regCount = Object.entries(regs).filter(
+      ([key, val]) => val && (validIds.has(val.eventId) || validIds.has(key.split('__')[0]))
+    ).length;
     document.getElementById('homeUpcomingCount').textContent = String(window.HEZZI_DATA.events.length);
     document.getElementById('homeRegisteredCount').textContent = String(regCount);
-    document.getElementById('eventsRegisteredBadge').textContent = `${regCount} Registered`;
+    document.getElementById('eventsRegisteredBadge').textContent =
+      regCount === 1 ? '1 Request' : `${regCount} Requests`;
   }
 
   function renderHomeStories() {
@@ -816,13 +942,63 @@
     showToast('Wellness Portal waitlist preferences saved.');
   });
 
+  function buildScheduleHtml(ev, reqDates) {
+    const today = getTodayIso();
+    const blackoutMap = {};
+    const combined = [];
+
+    (ev.schedule || []).forEach((date) => {
+      combined.push({ date, isBlackout: false, reason: '' });
+    });
+    (ev.blackouts || []).forEach((b) => {
+      if (b.date >= '2027-01-01') {
+        blackoutMap[b.date] = b.reason || 'No run';
+        combined.push({ date: b.date, isBlackout: true, reason: b.reason || 'No run' });
+      }
+    });
+
+    combined.sort((a, b) => a.date.localeCompare(b.date));
+
+    const byMonth = {};
+    combined.forEach((item) => {
+      const ym = item.date.slice(0, 7);
+      if (!byMonth[ym]) byMonth[ym] = [];
+      byMonth[ym].push(item);
+    });
+
+    return Object.entries(byMonth)
+      .map(([ym, items]) => {
+        const chips = items
+          .map((item) => {
+            const label = formatShortDate(item.date);
+            if (item.isBlackout) {
+              return `<span class="event-date-chip is-blackout" title="${escapeHtml(item.reason)}">${escapeHtml(label)}</span>`;
+            }
+            const isPast = item.date < today;
+            const isReq = reqDates.has(item.date);
+            if (isPast) {
+              return `<span class="event-date-chip is-past" title="Past date">${escapeHtml(label)}</span>`;
+            }
+            return `<button type="button" class="event-date-chip${isReq ? ' is-requested' : ''}" data-register-event="${escapeHtml(ev.id)}" data-register-date="${escapeHtml(item.date)}" title="${isReq ? 'Already requested — click to update' : 'Click to request a $13 drop-in spot'}">${escapeHtml(label)}${isReq ? ' ✓' : ''}</button>`;
+          })
+          .join('');
+        return `
+          <div class="event-month-block">
+            <div class="event-month-label">${escapeHtml(formatMonthLabel(ym))}</div>
+            <div class="event-date-pills">${chips}</div>
+          </div>`;
+      })
+      .join('');
+  }
+
   function renderEvents() {
     const container = document.getElementById('eventsList');
     const regs = getRegistrations();
     const query = activeEventSearch.trim().toLowerCase();
 
     const filtered = window.HEZZI_DATA.events.filter((ev) => {
-      const isReg = Boolean(regs[ev.id]);
+      const runReqs = getEventRequests(regs, ev.id);
+      const isReg = runReqs.length > 0;
       const matchFilter =
         activeEventFilter === 'All' ||
         (activeEventFilter === 'Registered' ? isReg : ev.category === activeEventFilter);
@@ -830,19 +1006,21 @@
         !query ||
         ev.title.toLowerCase().includes(query) ||
         ev.location.toLowerCase().includes(query) ||
+        (ev.address || '').toLowerCase().includes(query) ||
         ev.category.toLowerCase().includes(query) ||
-        ev.description.toLowerCase().includes(query);
+        ev.description.toLowerCase().includes(query) ||
+        (ev.schedule || []).some((d) => d.includes(query) || formatShortDate(d).toLowerCase().includes(query));
       return matchFilter && matchSearch;
     });
 
     if (!filtered.length) {
       container.innerHTML = `
         <div class="empty-state">
-          <h3>No matching events</h3>
+          <h3>No matching runs</h3>
           <p>${
             activeEventFilter === 'Registered'
-              ? 'You have not registered for any events yet. Switch to All Events to reserve a spot.'
-              : 'Try clearing your search or selecting another event category.'
+              ? 'You have not requested any drop-in spots yet. Switch to All Runs to pick a date.'
+              : 'Try clearing your search or selecting another run.'
           }</p>
         </div>`;
       return;
@@ -850,32 +1028,66 @@
 
     container.innerHTML = filtered
       .map((ev) => {
-        const reg = regs[ev.id];
+        const runReqs = getEventRequests(regs, ev.id);
+        const reqDates = new Set(runReqs.map((r) => r.date));
+        const upcoming = getUpcomingDates(ev);
+        const nextIso = upcoming[0] || (ev.schedule || [])[0];
+        const nextDateObj = nextIso ? parseIsoDate(nextIso) : null;
+        const badgeMonth = nextDateObj
+          ? nextDateObj.toLocaleDateString('en-CA', { month: 'short' }).toUpperCase()
+          : ev.month;
+        const badgeDay = nextDateObj ? String(nextDateObj.getDate()).padStart(2, '0') : ev.day;
+        const blackoutCount2027 = (ev.blackouts || []).filter((b) => b.date >= '2027-01-01').length;
+
+        const reqListHtml = runReqs.length
+          ? `<div class="event-request-list">
+              ${runReqs
+                .map(
+                  (r) => `
+                <div class="event-request-item">
+                  <span><strong>Requested:</strong> ${escapeHtml(r.dateLabel || r.division)} (${escapeHtml(r.fee || '$13')})</span>
+                  <button type="button" class="event-request-cancel" data-unregister-event="${escapeHtml(r.key)}">Remove</button>
+                </div>`
+                )
+                .join('')}
+            </div>`
+          : '';
+
         return `
-      <article class="event-card ${reg ? 'is-registered' : ''}">
+      <article class="event-card ${runReqs.length ? 'is-registered' : ''}">
         <div class="event-card-top">
-          <div class="event-date-box">
-            <span class="event-date-month">${escapeHtml(ev.month)}</span>
-            <span class="event-date-day">${escapeHtml(ev.day)}</span>
+          <div class="event-date-box" title="Next scheduled run date">
+            <span class="event-date-month">${escapeHtml(badgeMonth)}</span>
+            <span class="event-date-day">${escapeHtml(badgeDay)}</span>
           </div>
           <div class="event-info">
             <div class="event-tags">
-              <span class="tag ${reg ? 'tag-forest' : 'tag-gray'}">${escapeHtml(ev.category)}</span>
-              ${reg ? '<span class="tag tag-yellow">Registered</span>' : ''}
+              <span class="tag tag-forest">${escapeHtml(ev.sportTag || 'Basketball')}</span>
+              <span class="tag tag-yellow">${escapeHtml(ev.feeLabel || '$13 Drop-In')}</span>
+              ${runReqs.length ? `<span class="tag tag-dark">${runReqs.length} Requested</span>` : ''}
             </div>
             <h3 class="event-title">${escapeHtml(ev.title)}</h3>
-            <div class="event-meta">${escapeHtml(ev.location)} · ${escapeHtml(ev.time)}</div>
+            <div class="event-meta">${escapeHtml(ev.time)} · ${escapeHtml(ev.duration || '2 hours')}</div>
+            <div class="event-address">${escapeHtml(ev.gymSpace)} · ${escapeHtml(ev.address)}</div>
           </div>
         </div>
         <p class="event-desc">${escapeHtml(ev.description)}</p>
+        ${reqListHtml}
+        <details class="event-schedule-details">
+          <summary class="event-schedule-summary">
+            <span>View Full 2027 Schedule (${(ev.schedule || []).length} open dates${blackoutCount2027 ? ` · ${blackoutCount2027} off` : ''})</span>
+          </summary>
+          <div class="event-schedule-body">
+            ${buildScheduleHtml(ev, reqDates)}
+            <p style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
+              Click any open date to request a $13 drop-in spot. Crossed-out dates are holidays or gym blackouts (no run).
+            </p>
+          </div>
+        </details>
         <div class="event-footer">
-          <span class="event-spots">${reg ? `Division: ${escapeHtml(reg.division)}` : escapeHtml(ev.spotsLabel)}</span>
-          <div style="display: flex; gap: 8px;">
-            ${
-              reg
-                ? `<button type="button" class="btn btn-outline btn-sm" data-unregister-event="${escapeHtml(ev.id)}">Cancel RSVP</button>`
-                : `<button type="button" class="btn btn-primary btn-sm" data-register-event="${escapeHtml(ev.id)}">Register Spot</button>`
-            }
+          <span class="event-spots">${upcoming.length} upcoming · $${ev.fee || 13} drop-in</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary btn-sm" data-register-event="${escapeHtml(ev.id)}" data-register-date="${escapeHtml(nextIso || '')}">Request Drop-In ($${ev.fee || 13})</button>
           </div>
         </div>
       </article>`;

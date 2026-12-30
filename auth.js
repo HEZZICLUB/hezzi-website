@@ -103,6 +103,19 @@ const HezziAuth = (() => {
           backgroundColor: '#F4F5F3',
         },
       },
+      formFieldAction: {
+        color: '#1B4332',
+        fontWeight: '600',
+        fontSize: '12.5px',
+        textDecoration: 'underline',
+        textUnderlineOffset: '2px',
+      },
+      alternativeMethodsBlockButton: {
+        border: '1px solid #B7C0BB',
+        fontWeight: '600',
+        fontSize: '13.5px',
+        minHeight: '40px',
+      },
       footer: {
         background: '#F4F5F3',
       },

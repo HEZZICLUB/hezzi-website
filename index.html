@@ -290,7 +290,7 @@
                 <div class="quote-attr">HEZZI CLUB · Non-Profit Community</div>
               </div>
               <div>
-                <button type="button" class="btn btn-yellow btn-lg" data-nav="events">Explore 2027 Events</button>
+                <button type="button" class="btn btn-yellow btn-lg" data-nav="events">View Upcoming Runs</button>
               </div>
             </div>
           </div>
@@ -320,9 +320,9 @@
                 <div class="hub-tile-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                 </div>
-                <div class="hub-tile-title">Event Registrations</div>
-                <div class="hub-tile-desc">RSVP for shakeout runs, basketball invitationals, mobility summits, and prep hikes.</div>
-                <span class="hub-tile-link">Browse Events →</span>
+                <div class="hub-tile-title">Upcoming Runs &amp; Drop-Ins</div>
+                <div class="hub-tile-desc">Check our Monday &amp; Wednesday Unionville/Markham gym schedules and request a $13 drop-in spot.</div>
+                <span class="hub-tile-link">View Schedule →</span>
               </button>
 
               <button type="button" class="hub-tile" data-nav="archives">
@@ -457,13 +457,13 @@
           <div class="container">
             <div class="page-banner-inner">
               <div>
-                <span class="eyebrow eyebrow--light">2027 Calendar</span>
-                <h1 class="page-banner-title">Event Registrations</h1>
+                <span class="eyebrow eyebrow--light">2027 Gym Schedule</span>
+                <h1 class="page-banner-title">Upcoming Basketball Runs</h1>
                 <p class="page-banner-desc">
-                  Reserve your spot for community shakeout runs, basketball tournaments, recovery summits, and elevation prep hikes.
+                  Two weekly pickup runs in Unionville &amp; Markham (Jan – Jun 2027). View confirmed gym dates and request a $13 drop-in spot by emailing info@hezziclub.com.
                 </p>
               </div>
-              <span class="tag tag-yellow" id="eventsRegisteredBadge">0 Registered</span>
+              <span class="tag tag-yellow" id="eventsRegisteredBadge">0 Requests</span>
             </div>
           </div>
         </div>
@@ -472,21 +472,24 @@
           <div class="container">
             <div class="filter-toolbar">
               <div class="filter-pills" id="eventFilterPills">
-                <button type="button" class="filter-pill is-active" data-event-filter="All">All Events</button>
-                <button type="button" class="filter-pill" data-event-filter="Runs">Runs</button>
-                <button type="button" class="filter-pill" data-event-filter="Tournaments">Tournaments</button>
-                <button type="button" class="filter-pill" data-event-filter="Wellness">Wellness</button>
-                <button type="button" class="filter-pill" data-event-filter="Hikes">Hikes</button>
-                <button type="button" class="filter-pill" data-event-filter="Registered">My Registrations</button>
+                <button type="button" class="filter-pill is-active" data-event-filter="All">All Runs</button>
+                <button type="button" class="filter-pill" data-event-filter="Mondays">Mondays</button>
+                <button type="button" class="filter-pill" data-event-filter="Wednesdays">Wednesdays</button>
+                <button type="button" class="filter-pill" data-event-filter="Registered">My Requests</button>
               </div>
 
               <div class="search-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input type="search" id="eventSearchInput" class="input" placeholder="Search events...">
+                <input type="search" id="eventSearchInput" class="input" placeholder="Search gym or date...">
               </div>
             </div>
 
             <div id="eventsList" class="events-list"></div>
+
+            <div class="events-coming-note">
+              <span><strong>More runs &amp; tournaments coming soon.</strong> Questions about full-season spots or private rentals?</span>
+              <a href="mailto:info@hezziclub.com?subject=HEZZI%20Basketball%20Runs%20Inquiry" class="btn btn-outline btn-sm">Email info@hezziclub.com</a>
+            </div>
           </div>
         </div>
       </section>
@@ -899,33 +902,58 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
       <div class="modal-content">
-        <span class="eyebrow">Event Registration</span>
+        <span class="eyebrow">Drop-In Request</span>
         <h2 id="registerModalTitle" class="modal-title"></h2>
-        <p id="registerModalMeta" style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 20px;"></p>
+        <p id="registerModalMeta" style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px;"></p>
+
+        <div class="dropin-fee-banner">
+          <span>Drop-in spot request · emailed to <strong>info@hezziclub.com</strong></span>
+          <span class="dropin-fee-price">$13 / run</span>
+        </div>
 
         <form id="eventRegisterForm" class="auth-form">
           <input type="hidden" id="regEventId">
           <div class="field">
-            <label for="regName">Participant Name</label>
-            <input type="text" id="regName" class="input" required>
+            <label for="regName">Full Name</label>
+            <input type="text" id="regName" class="input" placeholder="Your full name" required>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="regEmail">Email Address</label>
+              <input type="email" id="regEmail" class="input" placeholder="you@example.com" required>
+            </div>
+            <div class="field">
+              <label for="regPhone">Phone (Optional)</label>
+              <input type="tel" id="regPhone" class="input" placeholder="(416) 555-0199">
+            </div>
           </div>
           <div class="field">
-            <label for="regEmail">Account Email</label>
-            <input type="email" id="regEmail" class="input" readonly required>
-          </div>
-          <div class="field">
-            <label for="regDivision">Division / Pace Group</label>
+            <label for="regDivision">Select Upcoming Run Date</label>
             <select id="regDivision" class="select" required></select>
           </div>
           <div class="field">
             <label for="regNotes">Notes (Optional)</label>
-            <input type="text" id="regNotes" class="input" placeholder="Team name, dietary note, or questions">
+            <input type="text" id="regNotes" class="input" placeholder="Skill level, bringing a friend, or questions">
           </div>
           <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; flex-wrap: wrap;">
             <button type="button" class="btn btn-outline" data-close-modal="registerModal">Cancel</button>
-            <button type="submit" class="btn btn-primary">Confirm Registration</button>
+            <button type="submit" class="btn btn-primary">Prepare $13 Drop-In Email</button>
           </div>
         </form>
+
+        <div id="dropInSuccessBox" class="alert alert-forest hidden" style="margin-top: 18px; flex-direction: column; align-items: stretch;">
+          <div style="display: flex; align-items: flex-start; gap: 10px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div>
+              <strong>Drop-in request saved.</strong> Send the pre-filled email to <code>info@hezziclub.com</code> so we can confirm your $13 spot and share payment details.
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+            <a id="dropInMailLink" href="mailto:info@hezziclub.com" class="btn btn-primary btn-sm">Open Email Draft to Send</a>
+            <button type="button" id="dropInCopyBtn" class="btn btn-outline btn-sm">Copy Request Details</button>
+            <button type="button" id="dropInResetBtn" class="btn btn-ghost btn-sm">Request Another Date</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
