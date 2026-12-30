@@ -148,28 +148,24 @@ window.HEZZI_DATA = {
           items: [
             {
               category: 'Recovery MVP',
-              retailer: 'Pharmacy / Outdoor',
               name: 'Tiger Balm Extra Strength',
               description:
                 'Single-handedly kept my knees and quads moving through the steep first and second legs and the quick turnaround from basecamp to Fuego.',
             },
             {
               category: 'Layering System',
-              retailer: 'MEC / Uniqlo',
               name: 'Merino Base Layer + Packable Down & Wind Shell',
               description:
                 'Sweating uphill then stopping at 3,600+ m wind chill is brutal. Fast-wicking layers plus a packable insulated jacket made the night push and sunrise wait manageable.',
             },
             {
               category: 'Stability & Traction',
-              retailer: 'MEC / Salomon',
               name: 'Broken-In Trail Shoes + Trekking Poles',
               description:
                 'Volcanic scree punishes ankles and knees on the descent. Poles took real load off my legs on the steep switchbacks and loose gravel coming back down.',
             },
             {
               category: 'Night Visibility & Fuel',
-              retailer: 'MEC / Black Diamond',
               name: 'Headlamp + Electrolytes & High-Carb Snacks',
               description:
                 'Essential for the dark Fuego descent and predawn sunrise push. Steady salt and quick snacks prevented the late-altitude crash when cold sets in.',
@@ -353,21 +349,18 @@ window.HEZZI_DATA = {
           items: [
             {
               category: 'GPS & Pacing',
-              retailer: 'Garmin / MEC',
               name: 'Garmin Forerunner 965',
               description:
                 'Real-time pace alerts, heart-rate variability (HRV) recovery tracking, and training readiness metrics kept me from going out too fast in the first half of the race and helped me manage recovery during peak 30+ km weeks.',
             },
             {
               category: 'Daily & Race-Day Footwear',
-              retailer: 'MEC',
               name: 'Hoka Clifton 10 / New Balance Fresh Foam X 1080 / Nike Alphafly 3',
               description:
                 'Rotating cushioned daily trainers for high-mileage pavement runs along Rouge National Urban Park and Ninth Line saved my knees, while a dedicated race-day shoe kept my legs turning over past 35 km.',
             },
             {
               category: 'Fuel & Hydration',
-              retailer: 'MEC',
               name: 'GU Energy Gels & Nuun Electrolyte Tablets',
               description:
                 'Practicing mid-run fueling on every long run over 21 km prevented stomach issues and kept electrolytes balanced when late-race cramps threatened to derail the finish.',
