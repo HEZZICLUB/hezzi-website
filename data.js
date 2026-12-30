@@ -28,6 +28,7 @@ window.HEZZI_DATA = {
       sections: [
         {
           type: 'disclosure',
+          hidden: true,
           label: 'Disclosure',
           text: 'Some links in this post are affiliate links. If you pick up any of the gear we relied on for altitude or trail prep through these links, 100% of the commission goes directly back into HEZZI Club—an incorporated Ontario non-profit funding local gym permits, community runs, and social wellness initiatives—at no extra cost to you.',
         },
@@ -139,7 +140,7 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'Conditions on Acatenango swing fast from sweaty afternoon sun to freezing wind at basecamp. Lava Trails had all the essentials covered—extra jackets, rental backpacks, poles, hats, gloves, and meals (we definitely suggest bringing your own snacks). Here is the trail setup that saved my knees and kept me comfortable across both days (affiliate links coming soon — for the complete checklist, open our packing guide below):',
+            'Conditions on Acatenango swing fast from sweaty afternoon sun to freezing wind at basecamp. Lava Trails had all the essentials covered—extra jackets, rental backpacks, poles, hats, gloves, and meals (we definitely suggest bringing your own snacks). Here is the trail setup that saved my knees and kept me comfortable across both days (for the complete checklist, open our packing guide below):',
           ],
         },
         {
@@ -235,6 +236,7 @@ window.HEZZI_DATA = {
       sections: [
         {
           type: 'disclosure',
+          hidden: true,
           label: 'Disclosure',
           text: 'Some links in this post are affiliate links. If you pick up any of the gear I relied on for training or race day through these links, 100% of the commission goes directly back into HEZZI Club—an incorporated Ontario non-profit funding local gym permits, community runs, and social wellness initiatives—at no extra cost to you.',
         },
@@ -343,7 +345,7 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'Whether you are training for your first 10K or gearing up for a fall marathon, reliable gear makes all the difference when high-mileage weeks start piling up. Here is the exact road-running setup I trusted through 10 months of training and race day (affiliate links coming soon — for my mountain layering and trek gear list, check out the Guatemala post):',
+            'Whether you are training for your first 10K or gearing up for a fall marathon, reliable gear makes all the difference when high-mileage weeks start piling up. Here is the exact road-running setup I trusted through 10 months of training and race day (for my mountain layering and trek gear list, check out the Guatemala post):',
           ],
         },
         {

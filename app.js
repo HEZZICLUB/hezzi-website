@@ -372,6 +372,7 @@
     if (Array.isArray(article.sections) && article.sections.length) {
       return article.sections
         .map((sec) => {
+          if (sec.hidden) return '';
           if (sec.type === 'disclosure') {
             return `<div class="mag-disclosure"><strong>${escapeHtml(sec.label || 'Disclosure')}</strong>${escapeHtml(sec.text)}</div>`;
           }
