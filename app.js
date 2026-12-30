@@ -691,40 +691,49 @@
     document.getElementById('registerModal').classList.remove('hidden');
   }
 
-  // ---- Direct Email Delivery (FormSubmit AJAX -> info@hezziclub.com) ----
-  const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/info@hezziclub.com';
-  const MAX_STORY_PHOTO_BYTES = 10 * 1024 * 1024; // FormSubmit 10 MB limit
+  // ---- Direct Email Delivery (/api/send -> Resend -> info@hezziclub.com) ----
+  const EMAIL_API_ENDPOINT = '/api/send';
+  const MAX_STORY_PHOTO_BYTES = 3 * 1024 * 1024; // 3 MB raw (safe under Vercel 4.5 MB limit)
 
-  async function sendViaFormSubmit(fields, file = null) {
-    const baseFields = {
-      ...fields,
-      _captcha: 'false',
-      _template: 'table',
+  function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || '');
+        const commaIdx = result.indexOf(',');
+        resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+      };
+      reader.onerror = () => reject(new Error('Could not read the selected image file.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function sendViaEmailApi({ type, subject, replyTo, fields }, file = null) {
+    const payload = {
+      type,
+      subject,
+      replyTo,
+      fields,
       _honey: '',
     };
 
-    let res;
     if (file) {
-      const formData = new FormData();
-      Object.entries(baseFields).forEach(([k, v]) => {
-        if (v !== null && v !== undefined) formData.append(k, String(v));
-      });
-      formData.append('attachment', file, file.name);
-      res = await fetch(FORMSUBMIT_ENDPOINT, {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: formData,
-      });
-    } else {
-      res = await fetch(FORMSUBMIT_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(baseFields),
-      });
+      const contentBase64 = await readFileAsBase64(file);
+      payload.attachment = {
+        filename: file.name,
+        contentBase64,
+        contentType: file.type || 'application/octet-stream',
+      };
     }
+
+    const res = await fetch(EMAIL_API_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
 
     let data = null;
     try {
@@ -733,13 +742,9 @@
       data = null;
     }
 
-    const msg = String(data?.message || '');
-    const isSuccess = res.ok && (data?.success === true || data?.success === 'true');
-    if (!isSuccess) {
-      const err = new Error(msg || `Email relay returned status ${res.status}.`);
-      if (/activat|confirm/i.test(msg)) {
-        err.needsActivation = true;
-      }
+    if (!res.ok || !data?.ok) {
+      const err = new Error(data?.error || `Email service returned status ${res.status}.`);
+      err.code = data?.code || '';
       throw err;
     }
     return data;
@@ -793,20 +798,22 @@
     submitBtn.textContent = 'Sending…';
 
     try {
-      await sendViaFormSubmit({
-        _subject: subjectText,
-        _replyto: email,
-        Type: 'Basketball Drop-In Request',
-        Run: ev.title,
-        Date: dateLabel,
-        Time: `${ev.time} (${ev.duration || '2 hours'})`,
-        Gym: `${ev.venue} — ${ev.gymSpace}`,
-        Address: ev.address,
-        Fee: `$${ev.fee || 13}`,
-        Name: name,
-        Email: email,
-        Phone: phone || 'Not provided',
-        Notes: notes || 'None',
+      await sendViaEmailApi({
+        type: 'dropin',
+        subject: subjectText,
+        replyTo: email,
+        fields: {
+          Run: ev.title,
+          Date: dateLabel,
+          Time: `${ev.time} (${ev.duration || '2 hours'})`,
+          Gym: `${ev.venue} — ${ev.gymSpace}`,
+          Address: ev.address,
+          Fee: `$${ev.fee || 13}`,
+          Name: name,
+          Email: email,
+          Phone: phone || 'Not provided',
+          Notes: notes || 'None',
+        },
       });
 
       const regKey = `${eventId}__${selectedDate || 'tbd'}`;
@@ -835,9 +842,7 @@
       showToast(`Drop-in request sent for ${dateLabel}!`);
     } catch (err) {
       console.error('Drop-in email failed:', err);
-      errText.textContent = err?.needsActivation
-        ? 'One-time setup needed: FormSubmit sent an activation email to info@hezziclub.com. Click "Activate Form" once there, then submit again.'
-        : 'Could not send your drop-in request right now. Please try again or use the email app link below.';
+      errText.textContent = err?.message || 'Could not send your drop-in request right now. Please try again or use the email app link below.';
       errBox.classList.remove('hidden');
     } finally {
       submitBtn.disabled = false;
@@ -911,7 +916,7 @@
       clearStoryPhotoPreview();
       const errBox = document.getElementById('storySubmitErrorBox');
       const errText = document.getElementById('storySubmitErrorText');
-      if (errText) errText.textContent = 'Please choose a photo smaller than 10 MB.';
+      if (errText) errText.textContent = 'Please choose a photo smaller than 3 MB.';
       if (errBox) errBox.classList.remove('hidden');
       return;
     }
@@ -958,15 +963,17 @@
     submitBtn.textContent = 'Sending…';
 
     try {
-      await sendViaFormSubmit(
+      await sendViaEmailApi(
         {
-          _subject: subjectText,
-          _replyto: email,
-          Type: 'Member Story Submission',
-          Name: name,
-          Email: email,
-          Title: title,
-          Story: story,
+          type: 'story',
+          subject: subjectText,
+          replyTo: email,
+          fields: {
+            Name: name,
+            Email: email,
+            Title: title,
+            Story: story,
+          },
         },
         selectedStoryPhotoFile
       );
@@ -999,9 +1006,7 @@
       showToast('Story sent to info@hezziclub.com!');
     } catch (err) {
       console.error('Story submission failed:', err);
-      errText.textContent = err?.needsActivation
-        ? 'One-time setup needed: FormSubmit sent an activation email to info@hezziclub.com. Click "Activate Form" once there, then submit again.'
-        : 'Could not send your story right now. Please try again or use the email app link below.';
+      errText.textContent = err?.message || 'Could not send your story right now. Please try again or use the email app link below.';
       errBox.classList.remove('hidden');
     } finally {
       submitBtn.disabled = false;
@@ -1339,14 +1344,16 @@
     submitBtn.textContent = 'Sending…';
 
     try {
-      await sendViaFormSubmit({
-        _subject: subjectText,
-        _replyto: email,
-        Type: 'Contact Form Message',
-        Topic: topic,
-        Name: name,
-        Email: email,
-        Message: message,
+      await sendViaEmailApi({
+        type: 'contact',
+        subject: subjectText,
+        replyTo: email,
+        fields: {
+          Topic: topic,
+          Name: name,
+          Email: email,
+          Message: message,
+        },
       });
 
       document.getElementById('contactSuccessText').innerHTML =
@@ -1356,9 +1363,7 @@
       showToast('Message sent to info@hezziclub.com!');
     } catch (err) {
       console.error('Contact form failed:', err);
-      errorText.textContent = err?.needsActivation
-        ? 'One-time setup needed: FormSubmit sent an activation email to info@hezziclub.com. Click "Activate Form" once there, then submit again.'
-        : 'Could not send your message right now. Please try again or use the email app link below.';
+      errorText.textContent = err?.message || 'Could not send your message right now. Please try again or use the email app link below.';
       errorBox.classList.remove('hidden');
     } finally {
       submitBtn.disabled = false;
