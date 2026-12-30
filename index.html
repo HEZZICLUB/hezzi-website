@@ -14,14 +14,33 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Clerk Authentication SDK (Core 3 / public publishable key only) -->
-  <script
-    async
-    crossorigin="anonymous"
-    data-clerk-publishable-key="pk_test_cmVsYXhlZC1tb3RoLTE5MTIuY2xlcmsuYWNjb3VudHMuZGV2JA"
-    src="https://relaxed-moth-1912.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
-    type="text/javascript"
-  ></script>
+  <!-- Clerk Authentication SDK (Core 3 / public publishable keys only) -->
+  <script type="text/javascript">
+    (function () {
+      var host = window.location.hostname.toLowerCase();
+      var isProd = host === 'hezziclub.com' || host === 'www.hezziclub.com';
+      var key = isProd
+        ? 'pk_live_Y2xlcmsuaGV6emljbHViLmNvbSQ'
+        : 'pk_test_cmVsYXhlZC1tb3RoLTE5MTIuY2xlcmsuYWNjb3VudHMuZGV2JA';
+      var domain = isProd
+        ? 'clerk.hezziclub.com'
+        : 'relaxed-moth-1912.clerk.accounts.dev';
+
+      window.HEZZI_CLERK_CONFIG = {
+        PUBLISHABLE_KEY: key,
+        DOMAIN: domain,
+        IS_PRODUCTION: isProd,
+      };
+
+      var s = document.createElement('script');
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.type = 'text/javascript';
+      s.setAttribute('data-clerk-publishable-key', key);
+      s.src = 'https://' + domain + '/npm/@clerk/clerk-js@6/dist/clerk.browser.js';
+      document.head.appendChild(s);
+    })();
+  </script>
 
   <link rel="stylesheet" href="styles.css">
 </head>

@@ -1,18 +1,25 @@
 /**
  * HEZZI CLUB — Clerk Authentication Module (Core 3 / ClerkJS v6)
  * --------------------------------------------------------------------------
- * Uses the PUBLIC Clerk Publishable Key provisioned via Vercel Marketplace
- * (NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY). Never place CLERK_SECRET_KEY in any
- * frontend file.
- *
- * When switching from Clerk Development (`pk_test_...`) to Production
- * (`pk_live_...`) for hezziclub.com, replace PUBLISHABLE_KEY below and the
- * `src` / `data-clerk-publishable-key` attributes in index.html.
+ * Uses the PUBLIC Clerk Publishable Key (never place CLERK_SECRET_KEY in any
+ * frontend file). Production (`hezziclub.com` / `www.hezziclub.com`) loads
+ * `pk_live_...` from `clerk.hezziclub.com`; previews and local hosts stay on
+ * Development (`pk_test_...`).
  */
 
-window.HEZZI_CLERK_CONFIG = {
-  PUBLISHABLE_KEY: 'pk_test_cmVsYXhlZC1tb3RoLTE5MTIuY2xlcmsuYWNjb3VudHMuZGV2JA',
-};
+window.HEZZI_CLERK_CONFIG = window.HEZZI_CLERK_CONFIG || (() => {
+  const host = window.location.hostname.toLowerCase();
+  const isProd = host === 'hezziclub.com' || host === 'www.hezziclub.com';
+  return {
+    PUBLISHABLE_KEY: isProd
+      ? 'pk_live_Y2xlcmsuaGV6emljbHViLmNvbSQ'
+      : 'pk_test_cmVsYXhlZC1tb3RoLTE5MTIuY2xlcmsuYWNjb3VudHMuZGV2JA',
+    DOMAIN: isProd
+      ? 'clerk.hezziclub.com'
+      : 'relaxed-moth-1912.clerk.accounts.dev',
+    IS_PRODUCTION: isProd,
+  };
+})();
 
 const HezziAuth = (() => {
   let clerkInstance = null;
