@@ -54,6 +54,17 @@ const HezziAuth = (() => {
       header: {
         gap: '0',
       },
+      logoBox: {
+        marginBottom: '8px',
+        height: 'auto',
+        '@media (max-width: 960px)': {
+          display: 'none',
+        },
+      },
+      logoImage: {
+        maxHeight: '28px',
+        width: 'auto',
+      },
       headerTitle: {
         fontFamily: "'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif",
         fontSize: '19px',
