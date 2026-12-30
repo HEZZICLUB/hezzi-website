@@ -10,7 +10,7 @@ window.HEZZI_DATA = {
       date: 'March 2026',
       readTime: '~5 min read',
       tag: 'Featured Story',
-      title: 'Above the Clouds & Into the Fire: How Acatenango Forged the Mental Axe',
+      title: 'Above the Clouds & Into the Fire:\nHow Acatenango Forged the Mental Axe',
       deck: 'Steep volcanic switchbacks, burning knees, a 40-minute reset, and a night when Volcán de Fuego finally broke through the clouds.',
       byline: 'By Winston Huang, Founder of HEZZI Club',
       image: 'assets/acatenango_hero.jpg',
