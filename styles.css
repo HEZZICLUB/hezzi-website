@@ -2341,6 +2341,11 @@ a {
   align-items: center;
 }
 
+.about-hero-split--text-only {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 780px;
+}
+
 .about-media {
   border-radius: var(--radius-lg);
   overflow: hidden;
