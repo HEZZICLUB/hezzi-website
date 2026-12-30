@@ -1,33 +1,24 @@
 /**
- * HEZZI CLUB — Vercel Serverless Email Endpoint (/api/send)
+ * HEZZI CLUB — Vercel Serverless Endpoint (/api/send)
  * --------------------------------------------------------------------------
- * Sends Contact messages, $13 Basketball Drop-In requests, and Member Story
- * submissions (with optional photo attachment) directly to info@hezziclub.com
- * via the Resend REST API.
+ * Forwards Contact messages, $13 Basketball Drop-In requests, and Member Story
+ * submissions (with optional photo attachment) to a Google Apps Script Web App
+ * owned by info@hezziclub.com, which logs every submission into Google Sheets
+ * and sends a direct notification email with Reply-To set to the member.
  *
  * Required Vercel Environment Variable:
- *   RESEND_API_KEY   (Secret key from resend.com — NEVER put in frontend code)
+ *   GOOGLE_SCRIPT_URL  (Web App /exec URL from script.google.com)
  *
- * Optional Vercel Environment Variables:
- *   RESEND_FROM      (Default: "HEZZI CLUB <noreply@hezziclub.com>")
- *   RESEND_TO        (Default: "info@hezziclub.com")
+ * Optional Vercel Environment Variable:
+ *   GOOGLE_SCRIPT_SECRET (Shared token checked by doPost if you set one)
  */
 
 const ALLOWED_TYPES = new Set(['contact', 'dropin', 'story']);
 const MAX_ATTACHMENT_BYTES = 3 * 1024 * 1024; // 3 MB raw (~4 MB base64, safely under Vercel 4.5 MB limit)
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-
 function isAllowedOrigin(origin) {
-  if (!origin) return true; // Same-origin or curl/server request without Origin header
+  if (!origin) return true;
   try {
     const { hostname } = new URL(origin);
     if (hostname === 'hezziclub.com' || hostname === 'www.hezziclub.com') return true;
@@ -37,33 +28,6 @@ function isAllowedOrigin(origin) {
   } catch {
     return false;
   }
-}
-
-function buildEmailHtml(title, fields) {
-  const rows = fields
-    .map(
-      ([label, val]) => `
-        <tr>
-          <td style="padding:10px 12px;border-bottom:1px solid #e4e8e5;font-weight:600;color:#1b4332;width:160px;vertical-align:top;font-size:13px;">${escapeHtml(label)}</td>
-          <td style="padding:10px 12px;border-bottom:1px solid #e4e8e5;color:#101412;white-space:pre-wrap;font-size:14px;line-height:1.5;">${escapeHtml(val)}</td>
-        </tr>`
-    )
-    .join('');
-
-  return `
-    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;border:1px solid #dce1dd;border-radius:10px;overflow:hidden;background:#ffffff;">
-      <div style="background:#0b0d0c;border-bottom:3px solid #ffd000;padding:16px 20px;">
-        <span style="display:inline-block;background:#ffd000;color:#0b0d0c;font-weight:800;font-size:13px;letter-spacing:0.06em;padding:3px 8px;border-radius:4px;">HEZZI CLUB</span>
-        <h2 style="margin:10px 0 0;color:#ffffff;font-size:18px;font-weight:700;">${escapeHtml(title)}</h2>
-      </div>
-      <table style="width:100%;border-collapse:collapse;">
-        ${rows}
-      </table>
-      <div style="background:#f6f7f5;padding:12px 20px;font-size:12px;color:#68736c;">
-        Sent from <strong>hezziclub.com</strong> · Reply directly to respond to the member.
-      </div>
-    </div>
-  `;
 }
 
 module.exports = async function handler(req, res) {
@@ -81,11 +45,11 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
+  const scriptUrl = process.env.GOOGLE_SCRIPT_URL;
+  if (!scriptUrl) {
     return res.status(503).json({
-      code: 'MISSING_API_KEY',
-      error: 'Email service is not configured yet. Add RESEND_API_KEY in Vercel Environment Variables.',
+      code: 'MISSING_SCRIPT_URL',
+      error: 'Google Sheet email relay is not configured yet. Add GOOGLE_SCRIPT_URL in Vercel Environment Variables.',
     });
   }
 
@@ -122,68 +86,82 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Please provide a valid email address.' });
   }
 
-  const fields = Object.entries(rawFields)
+  const fields = {};
+  Object.entries(rawFields)
     .filter(([k, v]) => k && v !== undefined && v !== null && String(v).trim() !== '')
     .slice(0, 20)
-    .map(([k, v]) => [String(k).slice(0, 60), String(v).trim().slice(0, 8000)]);
+    .forEach(([k, v]) => {
+      fields[String(k).slice(0, 60)] = String(v).trim().slice(0, 8000);
+    });
 
-  if (!fields.length) {
+  if (!Object.keys(fields).length) {
     return res.status(400).json({ error: 'Submission fields cannot be empty.' });
   }
 
-  const titles = {
-    contact: 'New Contact Form Message',
-    dropin: 'New $13 Basketball Drop-In Request',
-    story: 'New Member Story Submission',
+  const payload = {
+    type,
+    subject,
+    replyTo,
+    fields,
   };
 
-  const emailPayload = {
-    from: process.env.RESEND_FROM || 'HEZZI CLUB <noreply@hezziclub.com>',
-    to: [process.env.RESEND_TO || 'info@hezziclub.com'],
-    reply_to: replyTo,
-    subject,
-    html: buildEmailHtml(titles[type], fields),
-    text: `${titles[type]}\n\n${fields.map(([k, v]) => `${k}: ${v}`).join('\n')}\n`,
-  };
+  if (process.env.GOOGLE_SCRIPT_SECRET) {
+    payload.secret = process.env.GOOGLE_SCRIPT_SECRET;
+  }
 
   if (body.attachment && typeof body.attachment === 'object') {
     const filename = String(body.attachment.filename || '').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
     const contentBase64 = String(body.attachment.contentBase64 || '').replace(/^data:[^;]+;base64,/, '');
+    const contentType = String(body.attachment.contentType || 'application/octet-stream').slice(0, 80);
     if (filename && contentBase64) {
       const approxBytes = Math.floor((contentBase64.length * 3) / 4);
       if (approxBytes > MAX_ATTACHMENT_BYTES) {
         return res.status(413).json({ error: 'Attachment must be smaller than 3 MB.' });
       }
-      emailPayload.attachments = [
-        {
-          filename,
-          content: contentBase64,
-        },
-      ];
+      payload.attachment = {
+        filename,
+        contentType,
+        contentBase64,
+      };
     }
   }
 
   try {
-    const resendRes = await fetch('https://api.resend.com/emails', {
+    const scriptRes = await fetch(scriptUrl, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
+        'Content-Type': 'text/plain;charset=utf-8',
       },
-      body: JSON.stringify(emailPayload),
+      redirect: 'follow',
+      body: JSON.stringify(payload),
     });
 
-    const data = await resendRes.json().catch(() => ({}));
-    if (!resendRes.ok) {
-      console.error('Resend API error:', resendRes.status, data);
+    const text = await scriptRes.text();
+    let data = null;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = null;
+    }
+
+    if (!scriptRes.ok || (data && data.ok === false)) {
+      console.error('Apps Script error:', scriptRes.status, text.slice(0, 300));
       return res.status(502).json({
-        error: data?.message || 'Resend rejected the email request.',
+        error: data?.error || 'Could not deliver submission via Google Sheets.',
       });
     }
 
-    return res.status(200).json({ ok: true, id: data?.id || null });
+    // Apps Script sometimes returns HTML on misconfigured permissions ("Who has access: Anyone")
+    if (!data || data.ok !== true) {
+      console.error('Unexpected Apps Script response:', scriptRes.status, text.slice(0, 300));
+      return res.status(502).json({
+        error: 'Google Apps Script did not confirm delivery. Make sure Web App access is set to "Anyone".',
+      });
+    }
+
+    return res.status(200).json({ ok: true });
   } catch (err) {
-    console.error('Failed to call Resend API:', err);
-    return res.status(502).json({ error: 'Could not reach email delivery service.' });
+    console.error('Failed to call Google Apps Script:', err);
+    return res.status(502).json({ error: 'Could not reach Google Sheets email service.' });
   }
 };
