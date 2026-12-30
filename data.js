@@ -130,7 +130,8 @@ window.HEZZI_DATA = {
           links: [
             { label: 'Visit Lava Trails ↗', url: 'https://lava-trails.com/' },
             { label: 'Read Toronto Marathon Recap →', storyId: 'toronto-tcs-2026' },
-            { label: 'View Activity on Strava ↗', url: 'https://www.strava.com/activities/17667880246' },
+            { label: 'Basecamp & Fuego on Strava ↗', url: 'https://www.strava.com/activities/17667880246' },
+            { label: 'Sunrise Hike on Strava ↗', url: 'https://strava.app.link/uYniCZxjh9b' },
           ],
         },
         {
@@ -207,7 +208,7 @@ window.HEZZI_DATA = {
       ],
       relatedGuides: ['guatemala-5-days', 'what-to-pack-acatenango', 'mental-axe-prep'],
       stravaUrl: 'https://www.strava.com/activities/17667880246',
-      stravaLabel: 'View on Strava',
+      stravaLabel: 'Basecamp & Fuego on Strava',
     },
     {
       id: 'toronto-tcs-2026',
@@ -486,6 +487,7 @@ window.HEZZI_DATA = {
           text: 'Who we hiked with: Sanje pitched the trip and helped organize our Airbnb, Lava Trails booking, and group coordination. Lava Trails took great care of our group with friendly, entertaining guides, safety-first pacing, meals, and gear essentials (extra jackets, rental backpacks, poles, hats, and gloves). Still bring your own favourite trail snacks.',
           links: [
             { label: 'Check Out Lava Trails ↗', url: 'https://lava-trails.com/' },
+            { label: 'Sunrise Hike on Strava ↗', url: 'https://strava.app.link/uYniCZxjh9b' },
             { label: 'What to Pack Guide →', storyId: 'what-to-pack-acatenango' },
           ],
         },
