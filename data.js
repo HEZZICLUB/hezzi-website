@@ -36,7 +36,7 @@ window.HEZZI_DATA = {
           dropCap: true,
           paragraphs: [
             'At HEZZI Club, our mission has always been about more than just pickup basketball and Tuesday volleyball runs—it is about social wellness, and finding the balance between mental and physical well-being through sport.',
-            'We flew to Guatemala for one reason: to stand face to face with an active volcano. On paper, Volcán Acatenango and Volcán de Fuego look like a postcard—two dark cones rising above a sea of clouds outside Antigua. On the trail, they introduce themselves much faster than that. Before logging hundreds of kilometres on pavement across Stouffville and Markham for our first marathon, this climb became our first real test of mental grit.',
+            'We flew to Guatemala in March 2026 for one reason: to stand face to face with an active volcano. On paper, Volcán Acatenango and Volcán de Fuego look like a postcard—two dark cones rising above a sea of clouds outside Antigua. On the trail, they introduce themselves much faster than that. Before logging hundreds of kilometres on pavement across Stouffville and Markham for our first marathon, this dry-season climb became our first real test of mental grit.',
           ],
         },
         {
@@ -411,7 +411,7 @@ window.HEZZI_DATA = {
     {
       id: 'guatemala-5-days',
       location: 'Antigua · Acatenango',
-      date: 'Travel Guide',
+      date: 'March 2026 · Travel Guide',
       readTime: '4 min read',
       tag: 'Itinerary',
       title: 'Guatemala in 5 Days: Built Around Acatenango',
@@ -421,11 +421,11 @@ window.HEZZI_DATA = {
       imagePosition: 'center 42%',
       heroPosition: 'center 52%',
       alt: 'HEZZI crew and local Guatemala guides smiling together above the valley after the Acatenango trek',
-      excerpt: 'A realistic 5-day blueprint that gives your legs time to adjust before the climb — and time to actually enjoy Antigua after.',
+      excerpt: 'Our March 2026 5-day blueprint that gives your legs time to adjust before the climb — and time to actually enjoy Antigua after.',
       stats: [
         { value: '5 Days', label: 'Trip Length' },
         { value: 'Antigua', label: 'Home Base' },
-        { value: '1 Night', label: 'On the Volcano' },
+        { value: 'Mar 2026', label: 'Climb Month' },
       ],
       parentStoryId: 'acatenango-2026',
       sections: [
@@ -433,7 +433,7 @@ window.HEZZI_DATA = {
           type: 'prose',
           dropCap: true,
           paragraphs: [
-            'Most people rush straight from the airport up a volcano. Give yourself one buffer day in Antigua to adjust to the elevation, dial in your gear, and actually soak in the city before your legs go to war.',
+            'Most people rush straight from the airport up a volcano. We built this 5-day plan around our March 2026 climb during Guatemala’s dry season—give yourself one buffer day in Antigua to adjust to the elevation, dial in your gear, and actually soak in the city before your legs go to war.',
           ],
         },
         {
@@ -506,21 +506,21 @@ window.HEZZI_DATA = {
     {
       id: 'what-to-pack-acatenango',
       location: 'Gear Checklist',
-      date: 'Packing Guide',
+      date: 'March 2026 · Packing Guide',
       readTime: '3 min read',
       tag: 'Gear List',
       title: 'What to Pack for Acatenango & Fuego',
-      deck: 'Sweaty climb on the way up, biting wind at night. Here is what actually earned its spot in our packs.',
+      deck: 'Sweaty climb on the way up, biting wind at night. Here is what actually earned its spot on our March 2026 hike—adjust depending on the season.',
       byline: 'HEZZI Club Field Journal',
       image: 'assets/guide_what_to_pack.jpg',
       imagePosition: 'center 50%',
       heroPosition: 'center 40%',
       alt: 'Flat-lay packing kit for Acatenango showing shell jacket, puffer vest, gloves, headlamp, HEZZI cap and beanie, hydration bladder, and trail snacks',
-      excerpt: 'The exact layers, headlamp, poles, and recovery essentials (yes, Tiger Balm Extra Strength) that saved our legs and warmth.',
+      excerpt: 'What worked on our March 2026 dry-season climb — layers, headlamp, poles, and recovery essentials (adjust depending on seasonality).',
       stats: [
+        { value: 'Mar 2026', label: 'Dry Season' },
         { value: '3 Layers', label: 'Temp Swings' },
         { value: 'Sub-0°C', label: 'Wind Chill' },
-        { value: '1 Pack', label: 'Carry Light' },
       ],
       parentStoryId: 'acatenango-2026',
       sections: [
@@ -529,6 +529,7 @@ window.HEZZI_DATA = {
           dropCap: true,
           paragraphs: [
             'You will sweat hard climbing in daylight and shiver fast the minute you stop moving at basecamp. Pack for two completely different climates — without carrying dead weight up a steep volcano.',
+            'Seasonality note: we hiked in March 2026 (Guatemala’s dry season), so you may not need every single item listed below depending on when you go. Wet-season climbs generally need heavier waterproof rain gear and dry bags, while drier months focus more on wind protection, warm night layers, and dust coverage.',
           ],
         },
         {
@@ -563,7 +564,7 @@ window.HEZZI_DATA = {
         },
         {
           type: 'callout',
-          text: 'Booking with Lava Trails keeps packing simple: extra jackets, rental backpacks, poles, hats, gloves, and meals are covered, with friendly safety-first guides leading the way. Pack your own go-to snacks, headlamp, and Tiger Balm Extra Strength.',
+          text: 'Booking with Lava Trails keeps packing simple: extra jackets, rental backpacks, poles, hats, gloves, and meals are covered, with friendly safety-first guides leading the way. Pack your own go-to snacks, headlamp, and Tiger Balm Extra Strength — and check the weather for your month since you may not need everything on a March dry-season list.',
           links: [
             { label: 'Visit Lava Trails ↗', url: 'https://lava-trails.com/' },
             { label: '5-Day Guatemala Itinerary →', storyId: 'guatemala-5-days' },
@@ -571,17 +572,17 @@ window.HEZZI_DATA = {
         },
       ],
       highlights: [
+        'Built from our March 2026 dry-season climb — adjust layers & rain gear for your season',
         'Lava Trails covers extra jackets, rental backpacks, poles, hats, gloves, and meals',
         'Bring your own favourite snacks for the climbs between meals',
         'Tiger Balm Extra Strength for burning knees & quads',
-        'Headlamp (fully charged + spare batteries) for Fuego & pre-dawn hike',
-        'Broken-in trail shoes with grippy tread, wind layers, and 3–4 L water',
+        'Headlamp (fully charged + spare batteries), grippy shoes, and 3–4 L water',
       ],
     },
     {
       id: 'mental-axe-prep',
       location: 'Training & Mindset',
-      date: 'Prep Notes',
+      date: 'March 2026 · Prep Notes',
       readTime: '3 min read',
       tag: 'Mindset',
       title: 'Training for the Grind: Legs & the Mental Axe',
@@ -591,10 +592,10 @@ window.HEZZI_DATA = {
       imagePosition: 'center 36%',
       heroPosition: 'center 58%',
       alt: 'Winston smiling with trekking poles raised at sunrise in front of Volcán de Fuego on Acatenango',
-      excerpt: 'Incline prep, pacing Leg 1 & 2, and why sticking with your crew beats feeling comfortable for 40 minutes at basecamp.',
+      excerpt: 'Incline prep from our March 2026 climb, pacing Leg 1 & 2, and why sticking with your crew beats staying comfortable at basecamp.',
       stats: [
+        { value: 'Mar 2026', label: 'Climb Month' },
         { value: '4–6 Wks', label: 'Lead-Up Prep' },
-        { value: 'Slow Start', label: 'Pacing Rule' },
         { value: 'Crew First', label: 'Accountability' },
       ],
       parentStoryId: 'acatenango-2026',
@@ -603,7 +604,7 @@ window.HEZZI_DATA = {
           type: 'prose',
           dropCap: true,
           paragraphs: [
-            'You don’t need to live in the mountains to get ready for Acatenango. What humbles most people isn’t speed — it’s sustained vertical incline, thin air, and the mental tug-of-war once the sun drops.',
+            'You don’t need to live in the mountains to get ready for Acatenango. What humbled us on our March 2026 climb wasn’t speed — it was sustained vertical incline, thin air, and the mental tug-of-war once the sun dropped.',
           ],
         },
         {
