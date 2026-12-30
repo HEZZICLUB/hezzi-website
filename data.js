@@ -125,8 +125,9 @@ window.HEZZI_DATA = {
         },
         {
           type: 'callout',
-          text: 'Curious how this climb carried straight into 42.2 km on Toronto pavement seven months later? Read the full marathon recap or inspect our Guatemala elevation profile on Strava.',
+          text: 'We climbed with Lava Trails — friendly, welcoming, and entertaining guides who kept us safe from trailhead to summit. They also let us book a smaller group so it was easy to stick together and wait when anyone needed a breather. Curious how this climb carried straight into 42.2 km in Toronto?',
           links: [
+            { label: 'Visit Lava Trails ↗', url: 'https://lava-trails.com/' },
             { label: 'Read Toronto Marathon Recap →', storyId: 'toronto-tcs-2026' },
             { label: 'View Activity on Strava ↗', url: 'https://www.strava.com/activities/17667880246' },
           ],
@@ -138,7 +139,7 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'Conditions on Acatenango swing fast from sweaty afternoon sun to freezing wind at basecamp. Here is the trail setup that saved my knees and kept me comfortable across both days (affiliate links coming soon — for the complete checklist, open our packing guide below):',
+            'Conditions on Acatenango swing fast from sweaty afternoon sun to freezing wind at basecamp. Lava Trails had all the essentials covered—extra jackets, rental backpacks, poles, hats, gloves, and meals (we definitely suggest bringing your own snacks). Here is the trail setup that saved my knees and kept me comfortable across both days (affiliate links coming soon — for the complete checklist, open our packing guide below):',
           ],
         },
         {
@@ -182,7 +183,7 @@ window.HEZZI_DATA = {
           type: 'prose',
           paragraphs: [
             'Crossing off Acatenango and Fuego together proved what happens when you put a bold target on the calendar and chase it with good people. Seven months later, that exact same Mental Axe carried us past the 33 km wall at the Toronto TCS Waterfront Marathon.',
-            'Massive thank you to our local guides, the whole HEZZI crew who kept pushing into the wind, and everyone back home following along. Planning your own Guatemala trip? Dive into the follow-up guides below—from our 5-day itinerary to what to pack and how to prep your legs.',
+            'Massive thank you to the Lava Trails team for keeping the whole climb safe, welcoming, and genuinely fun from start to finish, the whole HEZZI crew who kept pushing into the wind, and everyone back home following along. Planning your own Guatemala trip? Dive into the follow-up guides below—from our 5-day itinerary to what to pack and how to prep your legs.',
           ],
         },
         {
@@ -191,6 +192,7 @@ window.HEZZI_DATA = {
           copy: 'Whether you’re looking for competitive 5v5v5 pickup basketball in Markham/Unionville, Tuesday night volleyball, or a crew to keep you accountable for your next big challenge, come join a session.',
           links: [
             { label: 'Read Toronto Marathon Recap →', storyId: 'toronto-tcs-2026', primary: true },
+            { label: 'Lava Trails Guide Team ↗', url: 'https://lava-trails.com/' },
             { label: '5-Day Guatemala Itinerary →', storyId: 'guatemala-5-days' },
             { label: 'What to Pack →', storyId: 'what-to-pack-acatenango' },
             { label: 'Join an Upcoming Run →', nav: 'events' },
@@ -200,6 +202,7 @@ window.HEZZI_DATA = {
         },
       ],
       highlights: [
+        'Guided by Lava Trails — friendly, welcoming, entertaining, and safety-first with a smaller group option',
         'Steep first and second leg — Tiger Balm Extra Strength kept the knees moving',
         '40-minute reset at basecamp before pushing Fuego with the HEZZI crew',
         'High winds and clouds rolled in, then cleared on descent for eruptions',
@@ -272,15 +275,16 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'Before logging hundreds of kilometres on pavement across Stouffville and Markham, we put our endurance to the test at altitude on Volcán Acatenango and Volcán de Fuego in Guatemala.',
-            'That climb was our first real test of mental grit. Pushing through steep, relentless inclines on burning legs—with barely 40 minutes at basecamp before gearing up for the evening push toward Fuego—taught me how to quiet the urge to quit when physical fatigue sets in. Watching eruptions light up the ridge on our descent and catching sunrise above the clouds the next morning proved that our minds could carry us way past what our legs thought was possible.',
+            'Before logging hundreds of kilometres on pavement across Stouffville and Markham, we put our endurance to the test at altitude on Volcán Acatenango and Volcán de Fuego in Guatemala with Lava Trails.',
+            'Their friendly, welcoming, and entertaining guides kept safety first and offered a smaller group option so our crew could stick together and wait whenever someone needed a reset. Pushing through steep, relentless inclines on burning legs—with barely 40 minutes at basecamp before gearing up for the evening push toward Fuego—taught me how to quiet the urge to quit when physical fatigue sets in. Watching eruptions light up the ridge on our descent and catching sunrise above the clouds the next morning proved that our minds could carry us way past what our legs thought was possible.',
           ],
         },
         {
           type: 'callout',
-          text: 'Want the full breakdown of our Guatemala route, altitude prep, and day-by-day travel itinerary?',
+          text: 'Want the full breakdown of our Guatemala route, altitude prep, and day-by-day travel itinerary—or looking to book the same guided trek?',
           links: [
             { label: 'Read Guatemala & Acatenango Trek Recap →', storyId: 'acatenango-2026' },
+            { label: 'Lava Trails ↗', url: 'https://lava-trails.com/' },
             { label: 'Elevation Profile on Strava ↗', url: 'https://www.strava.com/activities/17667880246' },
           ],
         },
@@ -449,7 +453,7 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'Early shuttle to the trailhead, steep climb through Legs 1 and 2 to basecamp, and a quick ~40-minute reset before deciding on the evening Fuego hike. Expect wind, dramatic fog, and cold temperatures once the sun drops.',
+            'Early shuttle to the trailhead with Lava Trails, steep climb through Legs 1 and 2 to basecamp, and a quick ~40-minute reset before deciding on the evening Fuego hike. Expect wind, dramatic fog, and cold temperatures once the sun drops. Booking their smaller group option made a huge difference—our guides were friendly, welcoming, and entertaining, kept safety first, and made it easy for our crew to stick together and wait for each other when needed.',
           ],
         },
         {
@@ -482,9 +486,18 @@ window.HEZZI_DATA = {
             'Grab a relaxed rooftop breakfast with volcano views before heading back to GUA. Leave generous buffer time for city traffic on the drive to the airport.',
           ],
         },
+        {
+          type: 'callout',
+          text: 'Who we hiked with: Lava Trails took great care of our group with friendly, entertaining guides, safety-first pacing, meals, and gear essentials (extra jackets, rental backpacks, poles, hats, and gloves). Still bring your own favourite trail snacks.',
+          links: [
+            { label: 'Check Out Lava Trails ↗', url: 'https://lava-trails.com/' },
+            { label: 'What to Pack Guide →', storyId: 'what-to-pack-acatenango' },
+          ],
+        },
       ],
       highlights: [
         'Keep Day 1 light so you start Acatenango rested and hydrated',
+        'Book with Lava Trails (smaller group option keeps your crew together)',
         'Leave main luggage at your Antigua hotel — bring only a volcano pack',
         'Don’t schedule anything heavy after descending on Day 3',
         'Pad airport transfer time out of Antigua for traffic',
@@ -545,16 +558,24 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'Carry at least 3–4 litres of water, electrolytes, and salty quick snacks you actually like eating when tired (nuts, gummies, trail bars). Skip heavy jeans, extra shoes, and bulky jackets you can rent cheaply in Antigua.',
+            'Carry at least 3–4 litres of water, electrolytes, and salty quick snacks you actually like eating when tired (nuts, gummies, trail bars). Skip heavy jeans and extra shoes — and know that if you hike with Lava Trails, they already have the big essentials covered (extra jackets, rental backpacks, poles, hats, gloves, and meals). We still recommend bringing your own personal snacks for the steep climbs.',
+          ],
+        },
+        {
+          type: 'callout',
+          text: 'Booking with Lava Trails keeps packing simple: extra jackets, rental backpacks, poles, hats, gloves, and meals are covered, with friendly safety-first guides leading the way. Pack your own go-to snacks, headlamp, and Tiger Balm Extra Strength.',
+          links: [
+            { label: 'Visit Lava Trails ↗', url: 'https://lava-trails.com/' },
+            { label: '5-Day Guatemala Itinerary →', storyId: 'guatemala-5-days' },
           ],
         },
       ],
       highlights: [
+        'Lava Trails covers extra jackets, rental backpacks, poles, hats, gloves, and meals',
+        'Bring your own favourite snacks for the climbs between meals',
         'Tiger Balm Extra Strength for burning knees & quads',
         'Headlamp (fully charged + spare batteries) for Fuego & pre-dawn hike',
-        'Trekking poles + broken-in trail shoes with grippy tread',
-        'Windproof shell, puffer, beanie, buff, and warm gloves',
-        '3–4 L water, electrolyte packets, and easy-to-eat trail snacks',
+        'Broken-in trail shoes with grippy tread, wind layers, and 3–4 L water',
       ],
     },
     {
@@ -602,7 +623,7 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'Eat fast, hydrate immediately, swap out damp shirts so you don’t freeze, and apply recovery balm before your legs stiffen up. Make the decision to go with your group before comfort talks you out of it.',
+            'Eat fast, hydrate immediately, swap out damp shirts so you don’t freeze, and apply recovery balm before your legs stiffen up. Make the decision to go with your group before comfort talks you out of it. Having a smaller group option with Lava Trails made a real difference here—their friendly, entertaining guides kept safety first and never rushed anyone, making it easy for the crew to stick together and wait when needed.',
           ],
         },
         {
@@ -610,12 +631,20 @@ window.HEZZI_DATA = {
           text: 'When clouds hide the view and the wind picks up, you find out why you trained.',
           caption: 'HEZZI Club · Mental Axe Notes',
         },
+        {
+          type: 'callout',
+          text: 'Training gets you to the trailhead; the right crew gets you up it. Lava Trails offered a smaller group experience with welcoming, safety-focused guides and all key gear essentials covered.',
+          links: [
+            { label: 'Visit Lava Trails ↗', url: 'https://lava-trails.com/' },
+            { label: 'Read Main Acatenango Story →', storyId: 'acatenango-2026' },
+          ],
+        },
       ],
       highlights: [
         'Incline treadmill walks & stair sessions beat flat cardio alone',
         'Train eccentric quad control for the steep downhill scree',
         'Swap wet base layers within 10 minutes of reaching camp',
-        'Lean on the group — shared momentum beats solo willpower',
+        'Choose a smaller group (like Lava Trails) so your crew can stick together and stay safe',
       ],
     },
   ],
@@ -836,8 +865,9 @@ window.HEZZI_DATA = {
       alt: 'Sunrise view from Acatenango ridge overlooking Volcán de Fuego with hikers along the ridgeline',
       summary: 'Real photos and recap from the March 2026 Acatenango Basecamp & Fuego hike featured on Home.',
       details:
-        'Steep inclines, Tiger Balm Extra Strength, only 40 minutes at basecamp before pushing Fuego with the HEZZI crew, night eruptions once the clouds cleared, and a sunrise ridge hike the next morning.',
+        'Steep inclines guided by Lava Trails (smaller group option, welcoming and safety-focused guides, rental gear and meals covered), Tiger Balm Extra Strength, only 40 minutes at basecamp before pushing Fuego with the HEZZI crew, night eruptions once the clouds cleared, and a sunrise ridge hike the next morning.',
       highlights: [
+        'Guided by Lava Trails (lava-trails.com) with a smaller group option',
         'Featured in the 2026 Wellness Story on the Home tab',
         'Includes Fuego eruption, sunrise, and HEZZI crew photos',
         'Linked to the Strava activity recap',
