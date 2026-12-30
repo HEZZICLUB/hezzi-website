@@ -818,12 +818,14 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 7px 11px;
+  padding: 7px 12px;
   border-radius: var(--radius-sm);
   font-size: 12.5px;
   font-weight: 500;
   color: #C4CCC7;
   border: 1px solid rgba(255, 255, 255, 0.16);
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: color var(--t-fast), border-color var(--t-fast), background-color var(--t-fast);
 }
 
@@ -1845,6 +1847,19 @@ a {
   font-size: 12.5px;
   color: var(--text-muted);
   margin-top: 3px;
+  line-height: 1.45;
+}
+
+.event-map-link {
+  color: var(--forest-800);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--t-fast);
+}
+
+.event-map-link:hover {
+  color: var(--forest-600);
 }
 
 .event-schedule-details {

@@ -644,7 +644,12 @@
 
     document.getElementById('regEventId').value = ev.id;
     document.getElementById('registerModalTitle').textContent = ev.title;
-    document.getElementById('registerModalMeta').textContent = `${ev.time} · ${ev.address}`;
+    const modalMetaEl = document.getElementById('registerModalMeta');
+    if (ev.mapsUrl) {
+      modalMetaEl.innerHTML = `${escapeHtml(ev.time)} · <a class="event-map-link" href="${escapeHtml(ev.mapsUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ev.address)} ↗</a>`;
+    } else {
+      modalMetaEl.textContent = `${ev.time} · ${ev.address}`;
+    }
     document.getElementById('regName').value = currentSession.name || '';
     document.getElementById('regEmail').value = currentSession.email || '';
     document.getElementById('regPhone').value = '';
@@ -839,8 +844,6 @@
     ).length;
     document.getElementById('homeUpcomingCount').textContent = String(window.HEZZI_DATA.events.length);
     document.getElementById('homeRegisteredCount').textContent = String(regCount);
-    document.getElementById('eventsRegisteredBadge').textContent =
-      regCount === 1 ? '1 Request' : `${regCount} Requests`;
   }
 
   function renderHomeStories() {
@@ -1078,7 +1081,11 @@
             </div>
             <h3 class="event-title">${escapeHtml(ev.title)}</h3>
             <div class="event-meta">${escapeHtml(ev.time)} · ${escapeHtml(ev.duration || '2 hours')}</div>
-            <div class="event-address">${escapeHtml(ev.gymSpace)} · ${escapeHtml(ev.address)}</div>
+            <div class="event-address">${escapeHtml(ev.gymSpace)} · ${
+              ev.mapsUrl
+                ? `<a class="event-map-link" href="${escapeHtml(ev.mapsUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ev.address)} (Maps ↗)</a>`
+                : escapeHtml(ev.address)
+            }</div>
           </div>
         </div>
         <p class="event-desc">${escapeHtml(ev.description)}</p>
