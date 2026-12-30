@@ -36,7 +36,7 @@ window.HEZZI_DATA = {
           type: 'prose',
           dropCap: true,
           paragraphs: [
-            'At HEZZI, our mission has always been about more than just pickup basketball and Tuesday volleyball runs—it is about social wellness, and finding the balance between mental and physical well-being through sport.',
+            'At HEZZI, our mission has always been about more than just Monday and Wednesday pickup basketball runs in Unionville, Markham—it is about social wellness, and finding the balance between mental and physical well-being through sport.',
             'We flew to Guatemala in March 2026 for one reason: to stand face to face with an active volcano. On paper, Volcán Acatenango and Volcán de Fuego look like a postcard—two dark cones rising above a sea of clouds outside Antigua. On the trail, they introduce themselves much faster than that. Before logging hundreds of kilometres on pavement across Stouffville and Markham for our first marathon, this dry-season climb became our first real test of mental grit.',
           ],
         },
@@ -190,7 +190,7 @@ window.HEZZI_DATA = {
         {
           type: 'ctaLinks',
           heading: 'Want to train with us?',
-          copy: 'Whether you’re looking for competitive 5v5v5 pickup basketball in Markham/Unionville, Tuesday night volleyball, or a crew to keep you accountable for your next big challenge, come join a session.',
+          copy: 'Whether you’re looking for competitive Monday and Wednesday 5v5v5 pickup basketball in Unionville, Markham, or a crew to keep you accountable for your next big challenge, come join a session.',
           links: [
             { label: 'Read Toronto Marathon Recap →', storyId: 'toronto-tcs-2026', primary: true },
             { label: 'Lava Trails Guide Team ↗', url: 'https://lava-trails.com/' },
@@ -244,7 +244,7 @@ window.HEZZI_DATA = {
           type: 'prose',
           dropCap: true,
           paragraphs: [
-            'At HEZZI, our mission has always been about more than just pickup basketball and Tuesday volleyball runs—it is about social wellness, and finding the balance between mental and physical well-being through sport.',
+            'At HEZZI, our mission has always been about more than just Monday and Wednesday pickup basketball runs in Unionville, Markham—it is about social wellness, and finding the balance between mental and physical well-being through sport.',
             'Last year, I decided to put that philosophy to the ultimate test. What started as a late-night conversation with friends over the holidays turned into a 10-month endurance journey—kicking off with a volcanic ascent in Guatemala and culminating in 42.2 kilometres on the streets of Toronto.',
             'Here is how my marathon journey unfolded, from the living room conversation that sparked it all to crossing the finish line.',
           ],
@@ -381,14 +381,14 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'I can officially check a full marathon off the bucket list—and after celebrating with the biggest post-race Hakka meal imaginable, my body is still happily in recovery mode. Will I run another one? Never say never, though for now I’m back on the hardwood and volleyball court with the crew.',
+            'I can officially check a full marathon off the bucket list—and after celebrating with the biggest post-race Hakka meal imaginable, my body is still happily in recovery mode. Will I run another one? Never say never, though for now I’m back on the hardwood in Unionville, Markham with the crew.',
             'Massive thank you to the race volunteers, organizers, my fiancée Pat, my family, and the entire HEZZI community for the constant energy.',
           ],
         },
         {
           type: 'ctaLinks',
           heading: 'Want to train with us?',
-          copy: 'Whether you’re looking for competitive 5v5v5 pickup basketball in Markham/Unionville, Tuesday night volleyball, or a group to keep you accountable for your next fitness goal, come join a session.',
+          copy: 'Whether you’re looking for competitive Monday and Wednesday 5v5v5 pickup basketball in Unionville, Markham, or a group to keep you accountable for your next fitness goal, come join a session.',
           links: [
             { label: 'Read Guatemala & Acatenango Recap →', storyId: 'acatenango-2026', primary: true },
             { label: 'Join an Upcoming Run →', nav: 'events' },
