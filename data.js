@@ -47,8 +47,8 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'That trip didn’t happen in isolation. It started back on December 11, 2025, sitting at my house with Sanjevan (Sanje) and Edwin (Ed) talking through what we wanted to tackle in the new year. By January 1, Ed had messaged the group chat to lock in our 2026 commitments: train for our first full marathon in October—and just three days later, on January 4, book a flight to Guatemala to kick off the year by hiking an active volcano.',
-            'None of us had climbed anything like Acatenango. That was the whole point. If we were going to spend the next ten months chasing 42.2 kilometres, we wanted an early wake-up call that forced us to quiet the urge to quit when our bodies pushed back.',
+            'That trip didn’t happen in isolation. It started back on December 11, 2025, sitting at my house with Sanjevan (Sanje) and Edwin (Ed) talking through what we wanted to tackle in the new year. By January 1, Ed messaged the group chat to lock in our 2026 commitments—the three of us would train for our first full marathon in October, and Ed floated the idea of kicking off the year by hiking an active volcano. Three days later, on January 4, Sanje and I booked our flights to Guatemala.',
+            'Neither of us had climbed anything like Acatenango—and Ed met us back on the starting line for the full marathon in Toronto. That early trip was the whole point: if we were going to spend ten months chasing 42.2 kilometres, we wanted an early wake-up call that forced us to quiet the urge to quit when our bodies pushed back.',
           ],
         },
         {
@@ -267,7 +267,7 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'The holidays flew by in a blur of family gatherings, and before we knew it, we had rung in 2026. On January 1, Ed messaged the group chat to lock in our New Year commitments. Within days, the plan was set: we would train for our first full marathon in October—and kick off the year’s mental conditioning by booking a trip to Guatemala on January 4 to hike an active volcano.',
+            'The holidays flew by in a blur of family gatherings, and before we knew it, we had rung in 2026. On January 1, Ed messaged the group chat to lock in our New Year commitments. Within days, the plan was set: all three of us would train for our first full marathon in October—and after Ed suggested kicking off the year’s mental conditioning with an active volcano hike, Sanje and I booked a trip to Guatemala on January 4 (Ed saved his legs for the marathon with us in Toronto).',
           ],
         },
         {
@@ -277,7 +277,7 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'Before logging hundreds of kilometres on pavement across Stouffville and Markham, we put our endurance to the test at altitude on Volcán Acatenango and Volcán de Fuego in Guatemala with Lava Trails.',
+            'Before logging hundreds of kilometres on pavement across Stouffville and Markham, Sanje and I put our endurance to the test at altitude on Volcán Acatenango and Volcán de Fuego in Guatemala with Lava Trails.',
             'Their friendly, welcoming, and entertaining guides kept safety first and offered a smaller group option so our crew could stick together and wait whenever someone needed a reset. Pushing through steep, relentless inclines on burning legs—with barely 40 minutes at basecamp before gearing up for the evening push toward Fuego—taught me how to quiet the urge to quit when physical fatigue sets in. Watching eruptions light up the ridge on our descent and catching sunrise above the clouds the next morning proved that our minds could carry us way past what our legs thought was possible.',
           ],
         },
@@ -886,7 +886,7 @@ window.HEZZI_DATA = {
       alt: 'Winston flexing on the Garmin beat yesterday podium in front of the giant yellow finisher medal at the Toronto TCS Waterfront Marathon',
       summary: '10 months of grit from a December conversation to 42.2 km in 4:16 — Edwin, Sanjevan, and Winston crossing together.',
       details:
-        'Following the March climb in Guatemala, Edwin (7941), Sanjevan (8341), and Winston (3624) trained through 10 months of long runs to complete their first full 42.2 km marathon on October 18, 2026.',
+        'Following Sanjevan and Winston’s March climb in Guatemala, Edwin (7941), Sanjevan (8341), and Winston (3624) all trained through 10 months of long runs to complete their first full 42.2 km marathon together on October 18, 2026.',
       highlights: [
         'Featured in the 2026 Wellness Story on the Home tab',
         'Official 4:16 finish with crew photos and full gear breakdown',
