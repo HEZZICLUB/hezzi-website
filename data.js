@@ -526,7 +526,7 @@ window.HEZZI_DATA = {
           dropCap: true,
           paragraphs: [
             'You will sweat hard climbing in daylight and shiver fast the minute you stop moving at basecamp. Pack for two completely different climates — without carrying dead weight up a steep volcano.',
-            'Seasonality note: we hiked in March 2026 (Guatemala’s dry season), so you may not need every single item listed below depending on when you go. Wet-season climbs generally need heavier waterproof rain gear and dry bags, while drier months focus more on wind protection, warm night layers, and dust coverage.',
+            'Seasonality note: we hiked in March 2026 during Guatemala’s dry season (November to April), so you may not need every single item listed below depending on when you go. Wet-season climbs (May to October) generally call for heavier waterproof rain gear and dry bags, while drier months focus more on wind protection, warm night layers, and dust coverage.',
           ],
         },
         {
@@ -556,12 +556,12 @@ window.HEZZI_DATA = {
         {
           type: 'prose',
           paragraphs: [
-            'Carry at least 3–4 litres of water, electrolytes, and salty quick snacks you actually like eating when tired (nuts, gummies, trail bars). Skip heavy jeans and extra shoes — and know that if you hike with Lava Trails, they already have the big essentials covered (extra jackets, rental backpacks, poles, hats, gloves, and meals). We still recommend bringing your own personal snacks for the steep climbs.',
+            'Plan for 4 litres of water total — Lava Trails provided our 4L (3L for personal drinking and 1L for cooking needs at basecamp) — and pack your own electrolytes and salty quick snacks you actually like eating when tired (nuts, gummies, trail bars). Skip heavy jeans and extra shoes — and know that if you hike with Lava Trails, they already have the big essentials covered (extra jackets, rental backpacks, poles, hats, gloves, meals, and water). We still recommend bringing your own personal snacks for the steep climbs.',
           ],
         },
         {
           type: 'callout',
-          text: 'Booking with Lava Trails keeps packing simple: extra jackets, rental backpacks, poles, hats, gloves, and meals are covered, with friendly safety-first guides leading the way. Pack your own go-to snacks, headlamp, and Tiger Balm Extra Strength — and check the weather for your month since you may not need everything on a March dry-season list.',
+          text: 'Booking with Lava Trails keeps packing simple: extra jackets, rental backpacks, poles, hats, gloves, meals, and 4L of water (3L personal, 1L for cooking) are covered, with friendly safety-first guides leading the way. Pack your own go-to snacks, headlamp, and Tiger Balm Extra Strength — and check the weather for your month since you may not need everything on a dry-season (Nov–Apr) list.',
           links: [
             { label: 'Visit Lava Trails ↗', url: 'https://lava-trails.com/' },
             { label: '5-Day Guatemala Itinerary →', storyId: 'guatemala-5-days' },
@@ -569,11 +569,11 @@ window.HEZZI_DATA = {
         },
       ],
       highlights: [
-        'Built from our March 2026 dry-season climb — adjust layers & rain gear for your season',
-        'Lava Trails covers extra jackets, rental backpacks, poles, hats, gloves, and meals',
-        'Bring your own favourite snacks for the climbs between meals',
+        'Built from our March 2026 dry-season climb (Nov–Apr dry, May–Oct wet) — adjust layers & rain gear for your month',
+        'Lava Trails covers extra jackets, rental backpacks, poles, hats, gloves, meals, and 4L water (3L personal, 1L cooking)',
+        'Bring your own favourite snacks and electrolytes for the climbs between meals',
         'Tiger Balm Extra Strength for burning knees & quads',
-        'Headlamp (fully charged + spare batteries), grippy shoes, and 3–4 L water',
+        'Headlamp (fully charged + spare batteries) and grippy trail shoes',
       ],
     },
     {
