@@ -247,8 +247,9 @@
       return;
     }
 
-    if (e.target.closest('[data-open-submit-story]')) {
-      openSubmitStoryModal();
+    const submitStoryTrigger = e.target.closest('[data-open-submit-story]');
+    if (submitStoryTrigger) {
+      openSubmitStoryModal(submitStoryTrigger.dataset.openSubmitStory || '');
       return;
     }
 
@@ -559,6 +560,7 @@
       relatedWrap.classList.add('hidden');
     }
 
+    closeModal('archiveModal');
     document.getElementById('storyModal').classList.remove('hidden');
     const scroller = document.getElementById('storyModalScroll');
     if (scroller) scroller.scrollTop = 0;
@@ -570,16 +572,39 @@
     if (!item) return;
 
     const archiveImg = document.getElementById('archiveModalImg');
-    archiveImg.src = item.image;
-    archiveImg.alt = item.alt;
-    archiveImg.style.objectPosition = item.imagePosition || 'center center';
+    if (item.image) {
+      archiveImg.src = item.image;
+      archiveImg.alt = item.alt || item.title;
+      archiveImg.style.objectPosition = item.imagePosition || 'center center';
+      archiveImg.classList.remove('hidden');
+    } else {
+      archiveImg.src = '';
+      archiveImg.alt = '';
+      archiveImg.classList.add('hidden');
+    }
     document.getElementById('archiveModalCategory').textContent = item.category;
     document.getElementById('archiveModalYear').textContent = item.year;
     document.getElementById('archiveModalTitle').textContent = item.title;
     document.getElementById('archiveModalDetails').textContent = item.details;
-    document.getElementById('archiveModalHighlights').innerHTML = item.highlights
+    document.getElementById('archiveModalHighlights').innerHTML = (item.highlights || [])
       .map((h) => `<li>${escapeHtml(h)}</li>`)
       .join('');
+
+    const storyBtn = document.getElementById('archiveModalStoryBtn');
+    if (storyBtn) {
+      if (item.storyId) {
+        storyBtn.dataset.openStory = item.storyId;
+        storyBtn.classList.remove('hidden');
+      } else {
+        storyBtn.dataset.openStory = '';
+        storyBtn.classList.add('hidden');
+      }
+    }
+
+    const submitBtn = document.getElementById('archiveModalSubmitBtn');
+    if (submitBtn) {
+      submitBtn.dataset.openSubmitStory = item.title;
+    }
 
     document.getElementById('archiveModal').classList.remove('hidden');
   }
@@ -770,12 +795,17 @@
     if (labelText) labelText.textContent = 'Choose a photo from your device';
   }
 
-  function openSubmitStoryModal() {
+  function openSubmitStoryModal(prefillTitle = '') {
+    closeModal('archiveModal');
     const nameInput = document.getElementById('storySubmitName');
     const emailInput = document.getElementById('storySubmitEmail');
+    const titleInput = document.getElementById('storySubmitTitle');
     if (currentSession) {
       nameInput.value = currentSession.name || '';
       emailInput.value = currentSession.email || '';
+    }
+    if (titleInput && prefillTitle) {
+      titleInput.value = prefillTitle;
     }
     document.getElementById('storySubmitSuccessBox').classList.add('hidden');
     document.getElementById('submitStoryModal').classList.remove('hidden');
@@ -1132,25 +1162,47 @@
     );
 
     grid.innerHTML = filtered
-      .map(
-        (item) => `
-      <button type="button" class="archive-card" data-open-archive="${escapeHtml(item.id)}">
-        <div class="archive-media">
+      .map((item) => {
+        if (!item.image) {
+          return `
+      <button type="button" class="archive-card archive-card--title-only" data-open-submit-story="${escapeHtml(item.title)}">
+        <div class="archive-body">
+          <div class="archive-text-meta">
+            <span>${escapeHtml(item.category)}</span>
+            <span>${escapeHtml(item.year)}</span>
+          </div>
+          <h3 class="archive-title">${escapeHtml(item.title)}</h3>
+          <div class="archive-foot">
+            <span>Submit Your Story</span>
+            <span>→</span>
+          </div>
+        </div>
+      </button>`;
+        }
+
+        const primaryAction = item.storyId
+          ? `data-open-story="${escapeHtml(item.storyId)}"`
+          : `data-open-archive="${escapeHtml(item.id)}"`;
+        const primaryLabel = item.storyId ? 'Read Full Story' : 'View Recap';
+
+        return `
+      <article class="archive-card">
+        <button type="button" class="archive-media" ${primaryAction} aria-label="${escapeHtml(primaryLabel)}: ${escapeHtml(item.title)}" style="display:block; width:100%; padding:0; border:0; text-align:left;">
           <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt)}" style="object-position: ${escapeHtml(item.imagePosition || 'center center')};">
           <div class="archive-media-scrim"></div>
           <span class="tag tag-yellow archive-media-badge">${escapeHtml(item.category)}</span>
           <span class="archive-media-year">${escapeHtml(item.year)}</span>
-        </div>
+        </button>
         <div class="archive-body">
           <h3 class="archive-title">${escapeHtml(item.title)}</h3>
-          <p class="archive-desc">${escapeHtml(item.summary)}</p>
+          <p class="archive-desc">${escapeHtml(item.summary || '')}</p>
           <div class="archive-foot">
-            <span>View Recap</span>
-            <span>→</span>
+            <button type="button" ${primaryAction} style="font:inherit; font-weight:700; color:var(--forest-800); padding:0;">${escapeHtml(primaryLabel)} →</button>
+            <button type="button" data-open-submit-story="${escapeHtml(item.title)}" style="font:inherit; font-weight:600; color:var(--text-muted); padding:0; text-decoration:underline; text-underline-offset:2px;">Submit Your Story</button>
           </div>
         </div>
-      </button>`
-      )
+      </article>`;
+      })
       .join('');
   }
 
