@@ -45,11 +45,27 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 
-  const scriptUrl = process.env.GOOGLE_SCRIPT_URL;
+  const scriptUrl = String(process.env.GOOGLE_SCRIPT_URL || '').trim();
   if (!scriptUrl) {
     return res.status(503).json({
       code: 'MISSING_SCRIPT_URL',
       error: 'Google Sheet email relay is not configured yet. Add GOOGLE_SCRIPT_URL in Vercel Environment Variables.',
+    });
+  }
+
+  let parsedScriptUrl;
+  try {
+    parsedScriptUrl = new URL(scriptUrl);
+  } catch {
+    return res.status(500).json({
+      code: 'INVALID_SCRIPT_URL',
+      error: 'GOOGLE_SCRIPT_URL is not a valid URL. Use the Web App URL starting with https://script.google.com/macros/s/ and ending with /exec.',
+    });
+  }
+  if (parsedScriptUrl.protocol !== 'https:' || parsedScriptUrl.hostname !== 'script.google.com' || !parsedScriptUrl.pathname.endsWith('/exec')) {
+    return res.status(500).json({
+      code: 'INVALID_SCRIPT_URL',
+      error: 'GOOGLE_SCRIPT_URL must be your Apps Script Web App URL (https://script.google.com/macros/s/.../exec), not the Google Sheet link.',
     });
   }
 
@@ -127,14 +143,24 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const scriptRes = await fetch(scriptUrl, {
+    let scriptRes = await fetch(scriptUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'text/plain;charset=utf-8',
       },
-      redirect: 'follow',
+      redirect: 'manual',
       body: JSON.stringify(payload),
     });
+
+    // Follow Google Apps Script 302/303 redirect to script.googleusercontent.com explicitly with GET
+    let hops = 0;
+    while ([301, 302, 303, 307, 308].includes(scriptRes.status) && hops < 4) {
+      const loc = scriptRes.headers?.get?.('location');
+      if (!loc) break;
+      const nextUrl = new URL(loc, scriptUrl).toString();
+      scriptRes = await fetch(nextUrl, { method: 'GET', redirect: 'manual' });
+      hops += 1;
+    }
 
     const text = await scriptRes.text();
     let data = null;
@@ -147,7 +173,7 @@ module.exports = async function handler(req, res) {
     if (!scriptRes.ok || (data && data.ok === false)) {
       console.error('Apps Script error:', scriptRes.status, text.slice(0, 300));
       return res.status(502).json({
-        error: data?.error || 'Could not deliver submission via Google Sheets.',
+        error: data?.error || `Could not deliver submission via Google Sheets (HTTP ${scriptRes.status}).`,
       });
     }
 
@@ -161,7 +187,10 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({ ok: true });
   } catch (err) {
-    console.error('Failed to call Google Apps Script:', err);
-    return res.status(502).json({ error: 'Could not reach Google Sheets email service.' });
+    const detail = err?.cause?.code || err?.code || err?.name || 'NETWORK_ERROR';
+    console.error('Failed to call Google Apps Script:', detail, err?.message);
+    return res.status(502).json({
+      error: `Could not reach Google Sheets email service (${detail}). Check that GOOGLE_SCRIPT_URL is your /exec Web App URL.`,
+    });
   }
 };
