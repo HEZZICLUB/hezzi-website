@@ -343,7 +343,10 @@
           <span class="tag tag-yellow guide-media-tag">${escapeHtml(guide.tag)}</span>
         </div>
         <div class="guide-body">
-          <div class="guide-meta">${escapeHtml(guide.date)} · ${escapeHtml(guide.readTime || '3 min read')}</div>
+          <div class="guide-meta">
+            <span class="guide-meta-primary">${escapeHtml(guide.date)}</span>
+            <span class="read-time-line">${escapeHtml(guide.readTime || '3 min read')}</span>
+          </div>
           <h3 class="guide-title">${escapeHtml(guide.title)}</h3>
           <p class="guide-excerpt">${escapeHtml(guide.excerpt)}</p>
           <span class="guide-cta">${escapeHtml(ctaText)}</span>
@@ -490,9 +493,13 @@
     document.getElementById('storyModalTitle').textContent = article.title;
     document.getElementById('storyModalDeck').textContent = article.deck || article.excerpt || '';
     document.getElementById('storyModalByline').textContent = article.byline || 'HEZZI Field Journal';
-    document.getElementById('storyModalMeta').textContent = [article.location, article.date, article.readTime]
-      .filter(Boolean)
-      .join(' · ');
+    const metaParts = [article.location, article.date].filter(Boolean).join(' · ');
+    const readTimeHtml = article.readTime
+      ? `<span class="read-time-line">${escapeHtml(article.readTime)}</span>`
+      : '';
+    document.getElementById('storyModalMeta').innerHTML = `${
+      metaParts ? `<span class="mag-meta-primary">${escapeHtml(metaParts)}</span>` : ''
+    }${readTimeHtml}`;
 
     const backBtn = document.getElementById('storyModalBackBtn');
     if (article.parentStoryId) {
@@ -848,8 +855,11 @@
         </div>
         <div class="story-body">
           <div class="story-meta-row">
-            <span>${escapeHtml(story.location)}</span>
-            <span>${escapeHtml([story.date, story.readTime].filter(Boolean).join(' · '))}</span>
+            <div class="story-meta-primary">
+              <span>${escapeHtml(story.location)}</span>
+              <span>${escapeHtml(story.date)}</span>
+            </div>
+            ${story.readTime ? `<span class="read-time-line">${escapeHtml(story.readTime)}</span>` : ''}
           </div>
           <h3 class="story-title">${escapeHtml(story.title)}</h3>
           <p class="story-excerpt">${escapeHtml(story.excerpt)}</p>
