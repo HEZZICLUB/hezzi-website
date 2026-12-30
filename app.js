@@ -93,8 +93,10 @@
 
     const contactEmail = document.getElementById('contactEmail');
     const contactName = document.getElementById('contactName');
+    const newsletterEmail = document.getElementById('newsletterEmail');
     if (contactEmail && !contactEmail.value) contactEmail.value = session.email;
     if (contactName && !contactName.value) contactName.value = session.name;
+    if (newsletterEmail && !newsletterEmail.value && session.email) newsletterEmail.value = session.email;
   }
 
   function enterDashboard(session) {
@@ -1180,6 +1182,85 @@
     grid.innerHTML = (window.HEZZI_DATA.guides || []).map(renderGuideCard).join('');
   }
 
+  // ---- Newsletter Signup ----
+  const NEWSLETTER_KEY = 'hezzi_newsletter_v1';
+
+  function buildNewsletterMailto(email) {
+    const name = currentSession?.name || '';
+    const subject = encodeURIComponent(`[HEZZI Newsletter] Subscribe — ${email}`);
+    const body = encodeURIComponent(
+      `Hi HEZZI CLUB,\n\nPlease add my email to the HEZZI Newsletter for the latest featured stories, climbs, races, and club updates.\n\nEmail: ${email}${name ? `\nName: ${name}` : ''}\n\nThanks!`
+    );
+    return `mailto:info@hezziclub.com?subject=${subject}&body=${body}`;
+  }
+
+  function hydrateNewsletterState() {
+    const form = document.getElementById('newsletterForm');
+    const confirmBox = document.getElementById('newsletterConfirmBox');
+    const confirmEmail = document.getElementById('newsletterConfirmEmail');
+    const mailLink = document.getElementById('newsletterMailLink');
+    const emailInput = document.getElementById('newsletterEmail');
+    if (!form || !confirmBox) return;
+
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(NEWSLETTER_KEY) || 'null');
+    } catch {
+      saved = null;
+    }
+
+    if (saved && saved.email) {
+      form.classList.add('hidden');
+      confirmEmail.textContent = saved.email;
+      mailLink.href = buildNewsletterMailto(saved.email);
+      emailInput.value = saved.email;
+      confirmBox.classList.remove('hidden');
+    } else {
+      form.classList.remove('hidden');
+      confirmBox.classList.add('hidden');
+    }
+  }
+
+  document.getElementById('newsletterForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const emailInput = document.getElementById('newsletterEmail');
+    const email = (emailInput?.value || '').trim();
+    if (!email) return;
+
+    try {
+      localStorage.setItem(NEWSLETTER_KEY, JSON.stringify({ email, subscribedAt: new Date().toISOString() }));
+    } catch {
+      // Non-blocking storage fallback
+    }
+    hydrateNewsletterState();
+    showToast('Newsletter signup saved. Confirm via email to join the list.');
+  });
+
+  document.getElementById('newsletterChangeBtn')?.addEventListener('click', () => {
+    document.getElementById('newsletterConfirmBox')?.classList.add('hidden');
+    document.getElementById('newsletterForm')?.classList.remove('hidden');
+    document.getElementById('newsletterEmail')?.focus();
+  });
+
+  document.getElementById('newsletterUnsubBtn')?.addEventListener('click', () => {
+    try {
+      localStorage.removeItem(NEWSLETTER_KEY);
+    } catch {
+      // Safe cleanup
+    }
+    hydrateNewsletterState();
+    showToast('Removed from local newsletter signup.');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-scroll-newsletter]')) {
+      navigateTo('home');
+      setTimeout(() => {
+        document.getElementById('newsletterSection')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    }
+  });
+
   // ---- Bootstrap ----
   function init() {
     renderHomeStories();
@@ -1187,6 +1268,7 @@
     renderEvents();
     renderArchives();
     renderFaqs();
+    hydrateNewsletterState();
     bootstrapClerk();
   }
 

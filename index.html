@@ -331,7 +331,7 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
                 </div>
                 <div class="hub-tile-title">Tournament Archives</div>
-                <div class="hub-tile-desc">Revisit past seasons, Summer '23 &amp; Fall '24 champions, charity runs, and wellness summits.</div>
+                <div class="hub-tile-desc">Revisit past seasons, Summer '23 &amp; Fall '24 champions, charity runs, and 2026 stories.</div>
                 <span class="hub-tile-link">Open Archives →</span>
               </button>
 
@@ -343,6 +343,43 @@
                 <div class="hub-tile-desc">Explore our vision, mission, who we are, and how 100% of proceeds support community sport.</div>
                 <span class="hub-tile-link">Our Mission →</span>
               </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Newsletter Signup -->
+        <div id="newsletterSection" class="section section--tight" style="padding-top: 0;">
+          <div class="container">
+            <div class="newsletter-band">
+              <div class="newsletter-copy">
+                <span class="eyebrow eyebrow--light">HEZZI Newsletter</span>
+                <h2 class="newsletter-title">Get the Latest Featured Stories</h2>
+                <p class="newsletter-desc">
+                  Occasional updates with new climbs, marathon recaps, gym runs, and club highlights — sent straight to your inbox.
+                </p>
+              </div>
+
+              <div class="newsletter-action">
+                <form id="newsletterForm" class="newsletter-form">
+                  <label for="newsletterEmail" class="sr-only">Email address</label>
+                  <input type="email" id="newsletterEmail" class="newsletter-input" placeholder="you@example.com" required autocomplete="email">
+                  <button type="submit" id="newsletterSubmitBtn" class="btn btn-yellow btn-lg">Subscribe</button>
+                </form>
+
+                <div id="newsletterConfirmBox" class="newsletter-confirm hidden" role="status">
+                  <div class="newsletter-confirm-text">
+                    <strong>Subscribed locally with <span id="newsletterConfirmEmail"></span>.</strong>
+                    Click below to send your signup email to <code>info@hezziclub.com</code> so we can add you to the mailing list.
+                  </div>
+                  <div class="newsletter-confirm-actions">
+                    <a id="newsletterMailLink" href="mailto:info@hezziclub.com" class="btn btn-yellow btn-sm">Confirm via Email</a>
+                    <button type="button" id="newsletterChangeBtn" class="newsletter-link-btn">Update email</button>
+                    <button type="button" id="newsletterUnsubBtn" class="newsletter-link-btn">Unsubscribe</button>
+                  </div>
+                </div>
+
+                <p class="newsletter-note">No spam — unsubscribe anytime via info@hezziclub.com.</p>
+              </div>
             </div>
           </div>
         </div>
@@ -742,6 +779,7 @@
             <button type="button" data-nav="archives">Archives</button>
             <button type="button" data-nav="about">About</button>
             <button type="button" data-nav="contact">Contact</button>
+            <button type="button" data-scroll-newsletter>Newsletter</button>
             <a href="https://www.instagram.com/hezziclub/" target="_blank" rel="noopener noreferrer">@hezziclub</a>
             <a href="mailto:info@hezziclub.com">info@hezziclub.com</a>
           </div>
