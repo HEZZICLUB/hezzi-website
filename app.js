@@ -687,10 +687,65 @@
 
     document.getElementById('eventRegisterForm').classList.remove('hidden');
     document.getElementById('dropInSuccessBox').classList.add('hidden');
+    document.getElementById('dropInErrorBox')?.classList.add('hidden');
     document.getElementById('registerModal').classList.remove('hidden');
   }
 
-  document.getElementById('eventRegisterForm').addEventListener('submit', (e) => {
+  // ---- Direct Email Delivery (FormSubmit AJAX -> info@hezziclub.com) ----
+  const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/info@hezziclub.com';
+  const MAX_STORY_PHOTO_BYTES = 10 * 1024 * 1024; // FormSubmit 10 MB limit
+
+  async function sendViaFormSubmit(fields, file = null) {
+    const baseFields = {
+      ...fields,
+      _captcha: 'false',
+      _template: 'table',
+      _honey: '',
+    };
+
+    let res;
+    if (file) {
+      const formData = new FormData();
+      Object.entries(baseFields).forEach(([k, v]) => {
+        if (v !== null && v !== undefined) formData.append(k, String(v));
+      });
+      formData.append('attachment', file, file.name);
+      res = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: formData,
+      });
+    } else {
+      res = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(baseFields),
+      });
+    }
+
+    let data = null;
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+
+    const msg = String(data?.message || '');
+    const isSuccess = res.ok && (data?.success === true || data?.success === 'true');
+    if (!isSuccess) {
+      const err = new Error(msg || `Email relay returned status ${res.status}.`);
+      if (/activat|confirm/i.test(msg)) {
+        err.needsActivation = true;
+      }
+      throw err;
+    }
+    return data;
+  }
+
+  document.getElementById('eventRegisterForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const eventId = document.getElementById('regEventId').value;
     const ev = window.HEZZI_DATA.events.find((item) => item.id === eventId);
@@ -702,22 +757,6 @@
     const email = document.getElementById('regEmail').value.trim();
     const phone = document.getElementById('regPhone').value.trim();
     const notes = document.getElementById('regNotes').value.trim();
-
-    const regKey = `${eventId}__${selectedDate || 'tbd'}`;
-    const regs = getRegistrations();
-    regs[regKey] = {
-      eventId,
-      date: selectedDate,
-      dateLabel,
-      name,
-      email,
-      phone,
-      fee: `$${ev.fee || 13}`,
-      division: `${dateLabel} ($${ev.fee || 13} Drop-In)`,
-      notes,
-      registeredAt: new Date().toISOString(),
-    };
-    saveRegistrations(regs);
 
     const subjectText = `[HEZZI Drop-In] ${dateLabel} — ${ev.venue} ($${ev.fee || 13}) — ${name}`;
     const bodyLines = [
@@ -742,29 +781,83 @@
     const bodyText = bodyLines.join('\n');
 
     lastDropInCopyText = `To: info@hezziclub.com\nSubject: ${subjectText}\n\n${bodyText}`;
-    document.getElementById('dropInMailLink').href =
-      `mailto:info@hezziclub.com?subject=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText)}`;
+    const mailtoFallback = `mailto:info@hezziclub.com?subject=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText)}`;
+    document.getElementById('dropInMailFallback').href = mailtoFallback;
 
-    document.getElementById('eventRegisterForm').classList.add('hidden');
-    document.getElementById('dropInSuccessBox').classList.remove('hidden');
+    const errBox = document.getElementById('dropInErrorBox');
+    const errText = document.getElementById('dropInErrorText');
+    const submitBtn = document.getElementById('dropInSubmitBtn');
+    errBox.classList.add('hidden');
+    const origText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
 
-    updateMetrics();
-    renderEvents();
-    showToast(`Drop-in draft ready for ${dateLabel} ($${ev.fee || 13}).`);
+    try {
+      await sendViaFormSubmit({
+        _subject: subjectText,
+        _replyto: email,
+        Type: 'Basketball Drop-In Request',
+        Run: ev.title,
+        Date: dateLabel,
+        Time: `${ev.time} (${ev.duration || '2 hours'})`,
+        Gym: `${ev.venue} — ${ev.gymSpace}`,
+        Address: ev.address,
+        Fee: `$${ev.fee || 13}`,
+        Name: name,
+        Email: email,
+        Phone: phone || 'Not provided',
+        Notes: notes || 'None',
+      });
+
+      const regKey = `${eventId}__${selectedDate || 'tbd'}`;
+      const regs = getRegistrations();
+      regs[regKey] = {
+        eventId,
+        date: selectedDate,
+        dateLabel,
+        name,
+        email,
+        phone,
+        fee: `$${ev.fee || 13}`,
+        division: `${dateLabel} ($${ev.fee || 13} Drop-In)`,
+        notes,
+        registeredAt: new Date().toISOString(),
+      };
+      saveRegistrations(regs);
+
+      document.getElementById('dropInSuccessText').innerHTML =
+        `<strong>Drop-in request sent!</strong> Your request for <strong>${escapeHtml(dateLabel)}</strong> went straight to <code>info@hezziclub.com</code>. We’ll reply to <strong>${escapeHtml(email)}</strong> with confirmation and $${escapeHtml(ev.fee || 13)} payment details.`;
+      document.getElementById('eventRegisterForm').classList.add('hidden');
+      document.getElementById('dropInSuccessBox').classList.remove('hidden');
+
+      updateMetrics();
+      renderEvents();
+      showToast(`Drop-in request sent for ${dateLabel}!`);
+    } catch (err) {
+      console.error('Drop-in email failed:', err);
+      errText.textContent = err?.needsActivation
+        ? 'One-time setup needed: FormSubmit sent an activation email to info@hezziclub.com. Click "Activate Form" once there, then submit again.'
+        : 'Could not send your drop-in request right now. Please try again or use the email app link below.';
+      errBox.classList.remove('hidden');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = origText;
+    }
   });
 
   document.getElementById('dropInCopyBtn')?.addEventListener('click', async () => {
     if (!lastDropInCopyText) return;
     try {
       await navigator.clipboard.writeText(lastDropInCopyText);
-      showToast('Drop-in request copied. Email to info@hezziclub.com');
+      showToast('Drop-in request details copied.');
     } catch {
-      showToast('Please use "Open Email Draft to Send" above.');
+      showToast('Could not copy automatically.');
     }
   });
 
   document.getElementById('dropInResetBtn')?.addEventListener('click', () => {
     document.getElementById('dropInSuccessBox').classList.add('hidden');
+    document.getElementById('dropInErrorBox')?.classList.add('hidden');
     document.getElementById('eventRegisterForm').classList.remove('hidden');
   });
 
@@ -772,6 +865,7 @@
   const STORY_SUBMISSIONS_KEY = 'hezzi_story_submissions_v1';
   let storyPhotoPreviewUrl = null;
   let selectedStoryPhotoName = '';
+  let selectedStoryPhotoFile = null;
 
   function clearStoryPhotoPreview() {
     if (storyPhotoPreviewUrl) {
@@ -779,6 +873,7 @@
       storyPhotoPreviewUrl = null;
     }
     selectedStoryPhotoName = '';
+    selectedStoryPhotoFile = null;
     const input = document.getElementById('storySubmitPhoto');
     if (input) input.value = '';
     document.getElementById('storyPhotoPreviewWrap')?.classList.add('hidden');
@@ -800,7 +895,9 @@
     if (titleInput && prefillTitle) {
       titleInput.value = prefillTitle;
     }
+    document.getElementById('submitStoryForm')?.classList.remove('hidden');
     document.getElementById('storySubmitSuccessBox').classList.add('hidden');
+    document.getElementById('storySubmitErrorBox')?.classList.add('hidden');
     document.getElementById('submitStoryModal').classList.remove('hidden');
   }
 
@@ -810,11 +907,21 @@
       clearStoryPhotoPreview();
       return;
     }
+    if (file.size > MAX_STORY_PHOTO_BYTES) {
+      clearStoryPhotoPreview();
+      const errBox = document.getElementById('storySubmitErrorBox');
+      const errText = document.getElementById('storySubmitErrorText');
+      if (errText) errText.textContent = 'Please choose a photo smaller than 10 MB.';
+      if (errBox) errBox.classList.remove('hidden');
+      return;
+    }
+    document.getElementById('storySubmitErrorBox')?.classList.add('hidden');
     if (storyPhotoPreviewUrl) {
       URL.revokeObjectURL(storyPhotoPreviewUrl);
     }
     storyPhotoPreviewUrl = URL.createObjectURL(file);
     selectedStoryPhotoName = file.name;
+    selectedStoryPhotoFile = file;
     document.getElementById('storyPhotoPreviewImg').src = storyPhotoPreviewUrl;
     document.getElementById('storyPhotoPreviewName').textContent = file.name;
     document.getElementById('storyPhotoPreviewWrap').classList.remove('hidden');
@@ -823,7 +930,13 @@
 
   document.getElementById('storyPhotoClearBtn')?.addEventListener('click', clearStoryPhotoPreview);
 
-  document.getElementById('submitStoryForm')?.addEventListener('submit', (e) => {
+  document.getElementById('storySubmitResetBtn')?.addEventListener('click', () => {
+    document.getElementById('storySubmitSuccessBox')?.classList.add('hidden');
+    document.getElementById('storySubmitErrorBox')?.classList.add('hidden');
+    document.getElementById('submitStoryForm')?.classList.remove('hidden');
+  });
+
+  document.getElementById('submitStoryForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('storySubmitName').value.trim();
     const email = document.getElementById('storySubmitEmail').value.trim();
@@ -831,31 +944,69 @@
     const story = document.getElementById('storySubmitBody').value.trim();
     const photoNote = selectedStoryPhotoName ? `\nPhoto to attach: ${selectedStoryPhotoName}` : '';
 
-    try {
-      const existing = JSON.parse(localStorage.getItem(STORY_SUBMISSIONS_KEY) || '[]');
-      existing.unshift({
-        name,
-        email,
-        title,
-        story,
-        photoName: selectedStoryPhotoName || null,
-        submittedAt: new Date().toISOString(),
-      });
-      localStorage.setItem(STORY_SUBMISSIONS_KEY, JSON.stringify(existing.slice(0, 20)));
-    } catch {
-      // Non-blocking local backup
-    }
+    const subjectText = `[HEZZI Story] ${title} — ${name}`;
+    const bodyText = `Name: ${name}\nEmail: ${email}\nTitle / Activity: ${title}${photoNote}\n\n${story}`;
+    document.getElementById('storySubmitMailFallback').href =
+      `mailto:info@hezziclub.com?subject=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText)}`;
 
-    const subject = encodeURIComponent(`[HEZZI Story] ${title} — ${name}`);
-    const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\nTitle / Activity: ${title}${photoNote}\n\n${story}`
-    );
-    document.getElementById('storySubmitMailLink').href = `mailto:info@hezziclub.com?subject=${subject}&body=${body}`;
-    document.getElementById('storySubmitPhotoNote').classList.toggle('hidden', !selectedStoryPhotoName);
-    const successBox = document.getElementById('storySubmitSuccessBox');
-    successBox.classList.remove('hidden');
-    successBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    showToast('Story draft prepared for info@hezziclub.com');
+    const errBox = document.getElementById('storySubmitErrorBox');
+    const errText = document.getElementById('storySubmitErrorText');
+    const submitBtn = document.getElementById('storySubmitBtn');
+    errBox.classList.add('hidden');
+    const origText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
+
+    try {
+      await sendViaFormSubmit(
+        {
+          _subject: subjectText,
+          _replyto: email,
+          Type: 'Member Story Submission',
+          Name: name,
+          Email: email,
+          Title: title,
+          Story: story,
+        },
+        selectedStoryPhotoFile
+      );
+
+      try {
+        const existing = JSON.parse(localStorage.getItem(STORY_SUBMISSIONS_KEY) || '[]');
+        existing.unshift({
+          name,
+          email,
+          title,
+          story,
+          photoName: selectedStoryPhotoName || null,
+          submittedAt: new Date().toISOString(),
+        });
+        localStorage.setItem(STORY_SUBMISSIONS_KEY, JSON.stringify(existing.slice(0, 20)));
+      } catch {
+        // Non-blocking local backup
+      }
+
+      const attachedMsg = selectedStoryPhotoName
+        ? ` (including <strong>${escapeHtml(selectedStoryPhotoName)}</strong>)`
+        : '';
+      document.getElementById('storySubmitSuccessText').innerHTML =
+        `<strong>Story sent!</strong> Thank you for sharing — your story${attachedMsg} was delivered directly to <code>info@hezziclub.com</code>.`;
+      document.getElementById('storySubmitTitle').value = '';
+      document.getElementById('storySubmitBody').value = '';
+      clearStoryPhotoPreview();
+      document.getElementById('submitStoryForm').classList.add('hidden');
+      document.getElementById('storySubmitSuccessBox').classList.remove('hidden');
+      showToast('Story sent to info@hezziclub.com!');
+    } catch (err) {
+      console.error('Story submission failed:', err);
+      errText.textContent = err?.needsActivation
+        ? 'One-time setup needed: FormSubmit sent an activation email to info@hezziclub.com. Click "Activate Form" once there, then submit again.'
+        : 'Could not send your story right now. Please try again or use the email app link below.';
+      errBox.classList.remove('hidden');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = origText;
+    }
   });
 
   // ---- Renderers ----
@@ -1164,21 +1315,55 @@
   }
 
   // Contact Form Handler
-  document.getElementById('contactForm').addEventListener('submit', (e) => {
+  document.getElementById('contactForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('contactName').value.trim();
     const email = document.getElementById('contactEmail').value.trim();
     const topic = document.getElementById('contactTopic').value;
     const message = document.getElementById('contactMessage').value.trim();
 
-    const subject = encodeURIComponent(`[HEZZI Portal] ${topic} — ${name}`);
-    const body = encodeURIComponent(`From: ${name} (${email})\nTopic: ${topic}\n\n${message}`);
-    const mailtoUrl = `mailto:info@hezziclub.com?subject=${subject}&body=${body}`;
-
-    document.getElementById('contactDirectMailLink').href = mailtoUrl;
+    const subjectText = `[HEZZI Portal] ${topic} — ${name}`;
+    const bodyText = `From: ${name} (${email})\nTopic: ${topic}\n\n${message}`;
+    const mailtoUrl = `mailto:info@hezziclub.com?subject=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText)}`;
     document.getElementById('contactMailtoFallback').href = mailtoUrl;
-    document.getElementById('contactSuccessBox').classList.remove('hidden');
-    showToast('Inquiry prepared for info@hezziclub.com');
+
+    const successBox = document.getElementById('contactSuccessBox');
+    const errorBox = document.getElementById('contactErrorBox');
+    const errorText = document.getElementById('contactErrorText');
+    const submitBtn = document.getElementById('contactSubmitBtn');
+
+    successBox.classList.add('hidden');
+    errorBox.classList.add('hidden');
+    const origText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
+
+    try {
+      await sendViaFormSubmit({
+        _subject: subjectText,
+        _replyto: email,
+        Type: 'Contact Form Message',
+        Topic: topic,
+        Name: name,
+        Email: email,
+        Message: message,
+      });
+
+      document.getElementById('contactSuccessText').innerHTML =
+        `<strong>Message sent!</strong> Your inquiry was delivered directly to <code>info@hezziclub.com</code>. We’ll reply to <strong>${escapeHtml(email)}</strong> soon.`;
+      document.getElementById('contactMessage').value = '';
+      successBox.classList.remove('hidden');
+      showToast('Message sent to info@hezziclub.com!');
+    } catch (err) {
+      console.error('Contact form failed:', err);
+      errorText.textContent = err?.needsActivation
+        ? 'One-time setup needed: FormSubmit sent an activation email to info@hezziclub.com. Click "Activate Form" once there, then submit again.'
+        : 'Could not send your message right now. Please try again or use the email app link below.';
+      errorBox.classList.remove('hidden');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = origText;
+    }
   });
 
   function renderHomeGuides() {
