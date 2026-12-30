@@ -1,5 +1,5 @@
 /**
- * HEZZI Club — Structured Editorial & Dashboard Data
+ * HEZZI CLUB — Structured Editorial & Dashboard Data
  */
 
 window.HEZZI_DATA = {
@@ -12,7 +12,7 @@ window.HEZZI_DATA = {
       tag: 'Featured Story',
       title: 'Above the Clouds & Into the Fire:\nHow Acatenango Forged the Mental Axe',
       deck: 'Steep volcanic switchbacks, burning knees, a 40-minute reset, and a night when Volcán de Fuego finally broke through the clouds.',
-      byline: 'By Winston Huang, Founder of HEZZI Club',
+      byline: 'By Winston Huang, Founder of HEZZI CLUB',
       image: 'assets/acatenango_hero.jpg',
       imagePosition: 'center 72%',
       alt: 'Sunrise view from Acatenango ridge overlooking Volcán de Fuego with hikers along the ridgeline in Guatemala',
@@ -30,13 +30,13 @@ window.HEZZI_DATA = {
           type: 'disclosure',
           hidden: true,
           label: 'Disclosure',
-          text: 'Some links in this post are affiliate links. If you pick up any of the gear we relied on for altitude or trail prep through these links, 100% of the commission goes directly back into HEZZI Club—an incorporated Ontario non-profit funding local gym permits, community runs, and social wellness initiatives—at no extra cost to you.',
+          text: 'Some links in this post are affiliate links. If you pick up any of the gear we relied on for altitude or trail prep through these links, 100% of the commission goes directly back into HEZZI CLUB—an incorporated Ontario non-profit funding local gym permits, community runs, and social wellness initiatives—at no extra cost to you.',
         },
         {
           type: 'prose',
           dropCap: true,
           paragraphs: [
-            'At HEZZI Club, our mission has always been about more than just pickup basketball and Tuesday volleyball runs—it is about social wellness, and finding the balance between mental and physical well-being through sport.',
+            'At HEZZI, our mission has always been about more than just pickup basketball and Tuesday volleyball runs—it is about social wellness, and finding the balance between mental and physical well-being through sport.',
             'We flew to Guatemala in March 2026 for one reason: to stand face to face with an active volcano. On paper, Volcán Acatenango and Volcán de Fuego look like a postcard—two dark cones rising above a sea of clouds outside Antigua. On the trail, they introduce themselves much faster than that. Before logging hundreds of kilometres on pavement across Stouffville and Markham for our first marathon, this dry-season climb became our first real test of mental grit.',
           ],
         },
@@ -178,7 +178,7 @@ window.HEZZI_DATA = {
         },
         {
           type: 'heading',
-          text: 'What’s Next for HEZZI Club?',
+          text: 'What’s Next for HEZZI?',
         },
         {
           type: 'prose',
@@ -198,7 +198,7 @@ window.HEZZI_DATA = {
             { label: 'What to Pack →', storyId: 'what-to-pack-acatenango' },
             { label: 'Join an Upcoming Run →', nav: 'events' },
             { label: 'Watch Recent Game Highlights →', nav: 'archives' },
-            { label: 'HEZZI Club Merch Coming Soon', soon: true },
+            { label: 'HEZZI Merch Coming Soon', soon: true },
           ],
         },
       ],
@@ -221,7 +221,7 @@ window.HEZZI_DATA = {
       tag: 'Road Marathon',
       title: 'From Volcanic Summits to 42.2 KM: How 10 Months of Grit Defined My First Marathon',
       deck: 'From a December living room conversation with Sanje and Ed to testing the Mental Axe in Guatemala and crossing the Toronto finish line in 4:16.',
-      byline: 'By Winston Huang, Founder of HEZZI Club',
+      byline: 'By Winston Huang, Founder of HEZZI CLUB',
       image: 'assets/marathon_brothers.jpg',
       imagePosition: 'center 40%',
       alt: 'Edwin, Sanjevan, and Winston biting their 2026 TCS Toronto Waterfront Marathon finisher medals',
@@ -238,13 +238,13 @@ window.HEZZI_DATA = {
           type: 'disclosure',
           hidden: true,
           label: 'Disclosure',
-          text: 'Some links in this post are affiliate links. If you pick up any of the gear I relied on for training or race day through these links, 100% of the commission goes directly back into HEZZI Club—an incorporated Ontario non-profit funding local gym permits, community runs, and social wellness initiatives—at no extra cost to you.',
+          text: 'Some links in this post are affiliate links. If you pick up any of the gear I relied on for training or race day through these links, 100% of the commission goes directly back into HEZZI CLUB—an incorporated Ontario non-profit funding local gym permits, community runs, and social wellness initiatives—at no extra cost to you.',
         },
         {
           type: 'prose',
           dropCap: true,
           paragraphs: [
-            'At HEZZI Club, our mission has always been about more than just pickup basketball and Tuesday volleyball runs—it is about social wellness, and finding the balance between mental and physical well-being through sport.',
+            'At HEZZI, our mission has always been about more than just pickup basketball and Tuesday volleyball runs—it is about social wellness, and finding the balance between mental and physical well-being through sport.',
             'Last year, I decided to put that philosophy to the ultimate test. What started as a late-night conversation with friends over the holidays turned into a 10-month endurance journey—kicking off with a volcanic ascent in Guatemala and culminating in 42.2 kilometres on the streets of Toronto.',
             'Here is how my marathon journey unfolded, from the living room conversation that sparked it all to crossing the finish line.',
           ],
@@ -376,13 +376,13 @@ window.HEZZI_DATA = {
         },
         {
           type: 'heading',
-          text: 'What’s Next for HEZZI Club?',
+          text: 'What’s Next for HEZZI?',
         },
         {
           type: 'prose',
           paragraphs: [
             'I can officially check a full marathon off the bucket list—and after celebrating with the biggest post-race Hakka meal imaginable, my body is still happily in recovery mode. Will I run another one? Never say never, though for now I’m back on the hardwood and volleyball court with the crew.',
-            'Massive thank you to the race volunteers, organizers, my fiancée Pat, my family, and the entire HEZZI Club community for the constant energy.',
+            'Massive thank you to the race volunteers, organizers, my fiancée Pat, my family, and the entire HEZZI community for the constant energy.',
           ],
         },
         {
@@ -393,7 +393,7 @@ window.HEZZI_DATA = {
             { label: 'Read Guatemala & Acatenango Recap →', storyId: 'acatenango-2026', primary: true },
             { label: 'Join an Upcoming Run →', nav: 'events' },
             { label: 'Watch Recent Game Highlights →', nav: 'archives' },
-            { label: 'Support the Non-Profit: HEZZI Club Merch Coming Soon', soon: true },
+            { label: 'Support the Non-Profit: HEZZI Merch Coming Soon', soon: true },
           ],
         },
       ],
@@ -418,7 +418,7 @@ window.HEZZI_DATA = {
       tag: 'Itinerary',
       title: 'Guatemala in 5 Days: Built Around Acatenango',
       deck: 'How to pace flights, Antigua acclimatization, the overnight volcano trek, and a real recovery day without burning out.',
-      byline: 'HEZZI Club Field Journal',
+      byline: 'HEZZI Field Journal',
       image: 'assets/guide_guatemala_5days.jpg',
       imagePosition: 'center 42%',
       heroPosition: 'center 52%',
@@ -513,7 +513,7 @@ window.HEZZI_DATA = {
       tag: 'Gear List',
       title: 'What to Pack for Acatenango & Fuego',
       deck: 'Sweaty climb on the way up, biting wind at night. Here is what actually earned its spot on our March 2026 hike—adjust depending on the season.',
-      byline: 'HEZZI Club Field Journal',
+      byline: 'HEZZI Field Journal',
       image: 'assets/guide_what_to_pack.jpg',
       imagePosition: 'center 50%',
       heroPosition: 'center 40%',
@@ -589,7 +589,7 @@ window.HEZZI_DATA = {
       tag: 'Mindset',
       title: 'Training for the Grind: Legs & the Mental Axe',
       deck: 'How to prep your knees for steep switchbacks and keep showing up when your brain tells you to stay at basecamp.',
-      byline: 'HEZZI Club Field Journal',
+      byline: 'HEZZI Field Journal',
       image: 'assets/guide_mental_axe.jpg',
       imagePosition: 'center 36%',
       heroPosition: 'center 58%',
@@ -632,7 +632,7 @@ window.HEZZI_DATA = {
         {
           type: 'quote',
           text: 'When clouds hide the view and the wind picks up, you find out why you trained.',
-          caption: 'HEZZI Club · Mental Axe Notes',
+          caption: 'HEZZI · Mental Axe Notes',
         },
         {
           type: 'callout',
@@ -819,7 +819,7 @@ window.HEZZI_DATA = {
       alt: 'Athletic community moving together representing early HEZZI seasons',
       summary: 'The inaugural seasons that grew HEZZI from casual run & hoops sessions into an organized non-profit movement.',
       details:
-        'Preserving the roots of HEZZI Club — Season 1 launch nights, Season 2 momentum, and Season 3 expansion events that set the blueprint for every tournament and wellness event today.',
+        'Preserving the roots of HEZZI CLUB — Season 1 launch nights, Season 2 momentum, and Season 3 expansion events that set the blueprint for every tournament and wellness event today.',
       highlights: [
         'Season 1, Season 2, and Season 3 photo folders',
         'Original roster stories and milestone community moments',
@@ -897,7 +897,7 @@ window.HEZZI_DATA = {
 
   faqs: [
     {
-      q: 'How can I sign in or create a HEZZI Club account?',
+      q: 'How can I sign in or create a HEZZI CLUB account?',
       a: 'You can either use "Sign in with Google" or create an account with your email and password on the Sign Up tab. Both methods give you access to event registrations, tournament archives, and the upcoming Wellness Tracking Portal.',
     },
     {
@@ -909,7 +909,7 @@ window.HEZZI_DATA = {
       a: 'Send a message through the Contact form below with the category set to "Media / Story Submission" and include a link to your photo folder, or reach out to us at info@hezziclub.com.',
     },
     {
-      q: 'Is HEZZI Club a non-profit organization?',
+      q: 'Is HEZZI CLUB a non-profit organization?',
       a: 'Yes. HEZZI is a non-profit community movement centered on wellness through sports. Funds raised through events and initiatives go back into local tournaments, wellness workshops, and accessible youth programming.',
     },
   ],

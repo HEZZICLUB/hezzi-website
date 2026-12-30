@@ -1,5 +1,5 @@
 /**
- * HEZZI Club Member Dashboard — Application Controller
+ * HEZZI CLUB Member Dashboard — Application Controller
  */
 
 (() => {
@@ -179,7 +179,7 @@
   document.getElementById('signOutBtn').addEventListener('click', async () => {
     try {
       await HezziAuth.signOut();
-      showToast('Signed out of HEZZI Club.');
+      showToast('Signed out of HEZZI CLUB.');
     } catch {
       showToast('Could not sign out. Please refresh and try again.');
     }
@@ -189,7 +189,7 @@
     closeMobileDrawer();
     try {
       await HezziAuth.signOut();
-      showToast('Signed out of HEZZI Club.');
+      showToast('Signed out of HEZZI CLUB.');
     } catch {
       showToast('Could not sign out. Please refresh and try again.');
     }
@@ -489,7 +489,7 @@
     document.getElementById('storyModalTag').textContent = article.tag || 'Field Story';
     document.getElementById('storyModalTitle').textContent = article.title;
     document.getElementById('storyModalDeck').textContent = article.deck || article.excerpt || '';
-    document.getElementById('storyModalByline').textContent = article.byline || 'HEZZI Club Field Journal';
+    document.getElementById('storyModalByline').textContent = article.byline || 'HEZZI Field Journal';
     document.getElementById('storyModalMeta').textContent = [article.location, article.date, article.readTime]
       .filter(Boolean)
       .join(' · ');

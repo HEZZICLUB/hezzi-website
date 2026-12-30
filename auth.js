@@ -1,5 +1,5 @@
 /**
- * HEZZI Club — Clerk Authentication Module (Core 3 / ClerkJS v6)
+ * HEZZI CLUB — Clerk Authentication Module (Core 3 / ClerkJS v6)
  * --------------------------------------------------------------------------
  * Uses the PUBLIC Clerk Publishable Key provisioned via Vercel Marketplace
  * (NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY). Never place CLERK_SECRET_KEY in any

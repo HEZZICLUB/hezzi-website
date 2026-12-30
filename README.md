@@ -1,4 +1,4 @@
-# HEZZI Club Website & Member Dashboard
+# HEZZI CLUB Website & Member Dashboard
 
 Static HTML/CSS/JS web platform for **hezziclub.com**, deployed on Vercel with **Clerk Core 3** authentication.
 
