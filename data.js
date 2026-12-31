@@ -669,6 +669,13 @@ window.HEZZI_DATA = {
       spotsLabel: '$13 Drop-In · 19 Dates (Jan – Jun 2027)',
       description:
         'Weekly Monday evening pickup basketball at Bill Crothers S.S. in Unionville (Double Gymnasium B, main floor). Request a $13 drop-in spot for any open date below — confirmation and payment details are handled via info@hezziclub.com.',
+      highlights: {
+        videoId: '9l4dUy_NlBA',
+        label: 'Latest Monday Highlights · What to Expect',
+        title: "Fall '26 Bill Crothers Week 13 Highlights — Dec 14",
+        watchUrl: 'https://www.youtube.com/watch?v=9l4dUy_NlBA',
+        channelUrl: 'https://www.youtube.com/@hezziclub',
+      },
       schedule: [
         '2027-01-04',
         '2027-01-11',
@@ -720,6 +727,13 @@ window.HEZZI_DATA = {
       spotsLabel: '$13 Drop-In · 22 Dates (Jan – Jun 2027)',
       description:
         'Weekly Wednesday evening pickup basketball at Milliken Mills H.S. in Markham (Double Gymnasium). Request a $13 drop-in spot for any open date below — confirmation and payment details are handled via info@hezziclub.com.',
+      highlights: {
+        videoId: 'lDZI_OYc_bY',
+        label: 'Latest Wednesday Highlights · What to Expect',
+        title: "Fall '26 MMHS Week 13 Highlights — Dec 16",
+        watchUrl: 'https://www.youtube.com/watch?v=lDZI_OYc_bY',
+        channelUrl: 'https://www.youtube.com/@hezziclub',
+      },
       schedule: [
         '2027-01-06',
         '2027-01-13',

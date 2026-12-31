@@ -202,8 +202,24 @@
     mobileMenuBtn.setAttribute('aria-expanded', String(open));
   });
 
+  function pauseEventHighlightVideos() {
+    document.querySelectorAll('#view-events .event-highlights-embed iframe').forEach((frame) => {
+      try {
+        frame.contentWindow?.postMessage(
+          JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }),
+          'https://www.youtube.com'
+        );
+      } catch {
+        // Ignore cross-origin postMessage errors before iframe finishes loading
+      }
+    });
+  }
+
   function navigateTo(view, updateHash = true) {
     const target = VALID_VIEWS.includes(view) ? view : 'home';
+    if (target !== 'events') {
+      pauseEventHighlightVideos();
+    }
     document.querySelectorAll('.page-view').forEach((el) => el.classList.add('hidden'));
     const viewEl = document.getElementById(`view-${target}`);
     if (viewEl) viewEl.classList.remove('hidden');
@@ -1115,6 +1131,38 @@
       .join('');
   }
 
+  function buildHighlightsHtml(ev) {
+    const h = ev.highlights;
+    if (!h || !h.videoId) return '';
+    const watchUrl = h.watchUrl || `https://www.youtube.com/watch?v=${encodeURIComponent(h.videoId)}`;
+    const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(h.videoId)}?rel=0&enablejsapi=1`;
+    return `
+      <div class="event-highlights">
+        <div class="event-highlights-header">
+          <div class="event-highlights-heading">
+            <span class="event-highlights-kicker">
+              <span class="event-highlights-play-dot" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </span>
+              ${escapeHtml(h.label || 'Latest Run Highlights')}
+            </span>
+            <div class="event-highlights-title">${escapeHtml(h.title || `${ev.dayOfWeek || ''} Run Highlights`)}</div>
+          </div>
+          <a class="event-highlights-link" href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+        </div>
+        <div class="event-highlights-embed">
+          <iframe
+            src="${escapeHtml(embedSrc)}"
+            title="${escapeHtml(h.title || `${ev.title} Highlights`)}"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </div>`;
+  }
+
   function renderEvents() {
     const container = document.getElementById('eventsList');
     const regs = getRegistrations();
@@ -1133,6 +1181,7 @@
         (ev.address || '').toLowerCase().includes(query) ||
         ev.category.toLowerCase().includes(query) ||
         ev.description.toLowerCase().includes(query) ||
+        (ev.highlights?.title || '').toLowerCase().includes(query) ||
         (ev.schedule || []).some((d) => d.includes(query) || formatShortDate(d).toLowerCase().includes(query));
       return matchFilter && matchSearch;
     });
@@ -1200,6 +1249,7 @@
           </div>
         </div>
         <p class="event-desc">${escapeHtml(ev.description)}</p>
+        ${buildHighlightsHtml(ev)}
         ${reqListHtml}
         <details class="event-schedule-details">
           <summary class="event-schedule-summary">
