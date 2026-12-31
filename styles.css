@@ -3724,3 +3724,248 @@ a {
     grid-column: 1 / -1;
   }
 }
+
+/* ============================================================================
+   WELLNESS POST COMMUNITY — PRIVATE DAP, FLAG & WORDS OF ENCOURAGEMENT
+   ============================================================================ */
+.mag-community {
+  margin: 24px 0 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.mag-respect-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.mag-respect-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dap-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--forest-900);
+  background: var(--forest-50);
+  border: 1px solid rgba(27, 67, 50, 0.25);
+  transition: transform var(--t-fast), background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.dap-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.dap-btn:hover:not(:disabled) {
+  background: var(--forest-800);
+  border-color: var(--forest-800);
+  color: var(--white);
+  transform: translateY(-1px);
+}
+
+.dap-btn.is-dapped {
+  background: var(--forest-800);
+  border-color: var(--forest-800);
+  color: var(--yellow);
+  cursor: default;
+}
+
+.dap-btn.is-dapped:hover {
+  transform: none;
+}
+
+.mag-dap-note {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.flag-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  transition: color var(--t-fast), border-color var(--t-fast), background-color var(--t-fast);
+}
+
+.flag-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.flag-btn:hover {
+  color: var(--danger);
+  border-color: rgba(180, 35, 24, 0.24);
+  background: rgba(180, 35, 24, 0.05);
+}
+
+.mag-encouragement {
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+}
+
+.mag-enc-head {
+  margin-bottom: 14px;
+}
+
+.mag-enc-title {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.mag-enc-sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 3px 0 0;
+}
+
+.enc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.enc-textarea {
+  min-height: 92px;
+  resize: vertical;
+  background: var(--white);
+}
+
+.enc-form-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.enc-char-count {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.enc-status {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-strong);
+  background: var(--white);
+  text-align: center;
+}
+
+.enc-list {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.enc-item {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.enc-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.enc-item-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.enc-item-author {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.enc-item-date {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.enc-item-body {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+}
+
+.enc-item-flag {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+}
+
+.enc-item-flag:hover {
+  color: var(--danger);
+  background: rgba(180, 35, 24, 0.06);
+}
+
+#flagModal {
+  z-index: 120;
+}
+
+@media (max-width: 600px) {
+  .mag-respect-bar {
+    padding: 12px 14px;
+    align-items: flex-start;
+  }
+  .mag-respect-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .mag-encouragement {
+    padding: 16px;
+  }
+  .mag-dap-note {
+    font-size: 12px;
+  }
+}
+

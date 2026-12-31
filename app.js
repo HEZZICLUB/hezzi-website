@@ -289,7 +289,7 @@
     }
 
     if (e.target.classList.contains('modal-backdrop') && backdropMouseDownTarget === e.target) {
-      closeAllModals();
+      closeModal(e.target.id);
     }
     backdropMouseDownTarget = null;
   });
@@ -304,6 +304,11 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      const flagModal = document.getElementById('flagModal');
+      if (flagModal && !flagModal.classList.contains('hidden')) {
+        closeModal('flagModal');
+        return;
+      }
       closeAllModals();
       closeMobileDrawer();
     }
@@ -558,6 +563,7 @@
     const scroller = document.getElementById('storyModalScroll');
     if (scroller) scroller.scrollTop = 0;
     updateReadingProgress();
+    loadStoryCommunity(article.id, article.title);
   }
 
   function openArchiveModal(archiveId) {
@@ -1662,6 +1668,331 @@
         saveBtn.disabled = false;
         saveBtn.textContent = origText;
       }
+    }
+  });
+
+  // ---- Community: Private Dap, Shared Words of Encouragement & Flagging ----
+  const LOCAL_DAPS_KEY = 'hezzi_daps_v1';
+  let activeStoryId = '';
+  let activeStoryTitle = '';
+  let activeComments = [];
+  let communityLoadSeq = 0;
+  let flagTarget = null;
+
+  function getLocalDaps() {
+    try {
+      return JSON.parse(localStorage.getItem(LOCAL_DAPS_KEY) || '{}');
+    } catch {
+      return {};
+    }
+  }
+
+  function setLocalDap(userId, postId) {
+    if (!userId || !postId) return;
+    try {
+      const map = getLocalDaps();
+      map[`${userId}__${postId}`] = true;
+      localStorage.setItem(LOCAL_DAPS_KEY, JSON.stringify(map));
+    } catch {
+      // Non-blocking storage hint
+    }
+  }
+
+  function hasLocalDap(userId, postId) {
+    if (!userId || !postId) return false;
+    return Boolean(getLocalDaps()[`${userId}__${postId}`]);
+  }
+
+  function formatCommentDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('en-CA', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  }
+
+  function renderDapState(hasDapped) {
+    const btn = document.getElementById('storyDapBtn');
+    const label = document.getElementById('storyDapLabel');
+    const note = document.getElementById('storyDapNote');
+    if (!btn || !label || !note) return;
+
+    btn.classList.toggle('is-dapped', Boolean(hasDapped));
+    btn.setAttribute('aria-pressed', String(Boolean(hasDapped)));
+    btn.disabled = Boolean(hasDapped);
+    label.textContent = hasDapped ? 'Dap Sent ✓' : 'Give Dap';
+    note.textContent = hasDapped
+      ? 'Your respect was sent privately to the author'
+      : 'Private respect sent to the author';
+  }
+
+  function renderEncouragementList(comments, statusMessage = '') {
+    const statusEl = document.getElementById('encouragementStatus');
+    const listEl = document.getElementById('encouragementList');
+    if (!statusEl || !listEl) return;
+
+    if (statusMessage) {
+      statusEl.textContent = statusMessage;
+      statusEl.classList.remove('hidden');
+    } else {
+      statusEl.textContent = '';
+      statusEl.classList.add('hidden');
+    }
+
+    if (!comments || !comments.length) {
+      listEl.innerHTML = '';
+      return;
+    }
+
+    listEl.innerHTML = comments
+      .map(
+        (c) => `
+        <article class="enc-item">
+          <div class="enc-item-head">
+            <div class="enc-item-meta">
+              <span class="enc-item-author">${escapeHtml(c.name || 'HEZZI Member')}</span>
+              ${c.createdAt ? `<span class="enc-item-date">${escapeHtml(formatCommentDate(c.createdAt))}</span>` : ''}
+            </div>
+            <button type="button" class="enc-item-flag" data-flag-comment="${escapeHtml(c.id || '')}" data-flag-author="${escapeHtml(c.name || 'HEZZI Member')}" data-flag-excerpt="${escapeHtml(String(c.message || '').slice(0, 120))}">Flag</button>
+          </div>
+          <p class="enc-item-body">${escapeHtml(c.message)}</p>
+        </article>`
+      )
+      .join('');
+  }
+
+  async function loadStoryCommunity(postId, postTitle) {
+    activeStoryId = postId;
+    activeStoryTitle = postTitle || postId;
+    activeComments = [];
+    const seq = ++communityLoadSeq;
+
+    const encInput = document.getElementById('encouragementInput');
+    const encCount = document.getElementById('encouragementCharCount');
+    const encErr = document.getElementById('encouragementErrorBox');
+    if (encInput) encInput.value = '';
+    if (encCount) encCount.textContent = '0 / 600';
+    if (encErr) encErr.classList.add('hidden');
+
+    const userId = currentSession?.id || '';
+    renderDapState(hasLocalDap(userId, postId));
+    renderEncouragementList([], 'Loading words of encouragement…');
+
+    try {
+      const qs = new URLSearchParams({ postId, userId });
+      const res = await fetch(`/api/community?${qs.toString()}`, {
+        headers: { Accept: 'application/json' },
+      });
+      const data = await res.json().catch(() => null);
+      if (seq !== communityLoadSeq) return; // User switched stories
+
+      if (!res.ok || !data?.ok) {
+        renderEncouragementList([], 'Be the first to leave some words of encouragement.');
+        return;
+      }
+
+      if (data.hasDapped) {
+        setLocalDap(userId, postId);
+        renderDapState(true);
+      }
+
+      activeComments = Array.isArray(data.comments) ? data.comments : [];
+      if (!activeComments.length) {
+        renderEncouragementList([], 'Be the first to leave some words of encouragement.');
+      } else {
+        renderEncouragementList(activeComments, '');
+      }
+    } catch {
+      if (seq !== communityLoadSeq) return;
+      renderEncouragementList([], 'Be the first to leave some words of encouragement.');
+    }
+  }
+
+  document.getElementById('encouragementInput')?.addEventListener('input', (e) => {
+    const countEl = document.getElementById('encouragementCharCount');
+    if (countEl) countEl.textContent = `${e.target.value.length} / 600`;
+  });
+
+  document.getElementById('storyDapBtn')?.addEventListener('click', async () => {
+    if (!currentSession || !activeStoryId) return;
+    const btn = document.getElementById('storyDapBtn');
+    const label = document.getElementById('storyDapLabel');
+    if (btn.disabled) return;
+
+    btn.disabled = true;
+    label.textContent = 'Sending…';
+
+    try {
+      const res = await fetch('/api/community', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          action: 'dap',
+          postId: activeStoryId,
+          postTitle: activeStoryTitle,
+          userId: currentSession.id,
+          authorName: currentSession.name,
+          authorEmail: currentSession.email,
+          _honey: '',
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) {
+        throw new Error(data?.error || 'Could not send Dap right now.');
+      }
+      setLocalDap(currentSession.id, activeStoryId);
+      renderDapState(true);
+      showToast('Dap sent privately to the author.');
+    } catch (err) {
+      btn.disabled = false;
+      label.textContent = 'Give Dap';
+      showToast(err?.message || 'Could not send Dap right now.');
+    }
+  });
+
+  document.getElementById('encouragementForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentSession || !activeStoryId) return;
+
+    const input = document.getElementById('encouragementInput');
+    const message = (input?.value || '').trim();
+    const errBox = document.getElementById('encouragementErrorBox');
+    const errText = document.getElementById('encouragementErrorText');
+    const submitBtn = document.getElementById('encouragementSubmitBtn');
+    if (!message) return;
+
+    errBox.classList.add('hidden');
+    const origText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Posting…';
+
+    try {
+      const res = await fetch('/api/community', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          action: 'comment',
+          postId: activeStoryId,
+          postTitle: activeStoryTitle,
+          userId: currentSession.id,
+          authorName: currentSession.name,
+          authorEmail: currentSession.email,
+          message,
+          _honey: '',
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) {
+        throw new Error(data?.error || 'Could not post words of encouragement right now.');
+      }
+
+      const newComment = data.comment || {
+        id: `enc_${Date.now()}`,
+        name: currentSession.name,
+        message,
+        createdAt: new Date().toISOString(),
+      };
+      activeComments = [newComment, ...activeComments];
+      renderEncouragementList(activeComments, '');
+      input.value = '';
+      const countEl = document.getElementById('encouragementCharCount');
+      if (countEl) countEl.textContent = '0 / 600';
+      showToast('Words of encouragement posted!');
+    } catch (err) {
+      errText.textContent = err?.message || 'Could not post right now. Please try again.';
+      errBox.classList.remove('hidden');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = origText;
+    }
+  });
+
+  function openFlagModal(target) {
+    flagTarget = target;
+    const labelEl = document.getElementById('flagTargetLabel');
+    if (labelEl) {
+      labelEl.textContent = target.kind === 'comment'
+        ? `Flagging comment by ${target.author} on “${target.postTitle}”`
+        : `Flagging wellness post: “${target.postTitle}”`;
+    }
+    document.getElementById('flagReason').value = 'Inappropriate or disrespectful';
+    document.getElementById('flagDetails').value = '';
+    document.getElementById('flagErrorBox')?.classList.add('hidden');
+    document.getElementById('flagSuccessBox')?.classList.add('hidden');
+    document.getElementById('flagForm')?.classList.remove('hidden');
+    document.getElementById('flagModal')?.classList.remove('hidden');
+  }
+
+  document.getElementById('storyFlagBtn')?.addEventListener('click', () => {
+    if (!activeStoryId) return;
+    openFlagModal({
+      kind: 'post',
+      postId: activeStoryId,
+      postTitle: activeStoryTitle,
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    const commentFlagBtn = e.target.closest('[data-flag-comment]');
+    if (!commentFlagBtn) return;
+    openFlagModal({
+      kind: 'comment',
+      postId: activeStoryId,
+      postTitle: activeStoryTitle,
+      commentId: commentFlagBtn.dataset.flagComment || '',
+      author: commentFlagBtn.dataset.flagAuthor || 'HEZZI Member',
+      excerpt: commentFlagBtn.dataset.flagExcerpt || '',
+    });
+  });
+
+  document.getElementById('flagForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentSession || !flagTarget) return;
+
+    const reason = document.getElementById('flagReason').value;
+    const details = document.getElementById('flagDetails').value.trim();
+    const errBox = document.getElementById('flagErrorBox');
+    const errText = document.getElementById('flagErrorText');
+    const submitBtn = document.getElementById('flagSubmitBtn');
+
+    errBox.classList.add('hidden');
+    const origText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
+
+    try {
+      const targetSummary = flagTarget.kind === 'comment'
+        ? `Comment (${flagTarget.commentId || 'n/a'}) by ${flagTarget.author}`
+        : `Post (${flagTarget.postId})`;
+      await sendViaEmailApi({
+        type: 'flag',
+        subject: `[HEZZI Flag] ${flagTarget.kind === 'comment' ? 'Comment' : 'Post'} — ${flagTarget.postTitle}`,
+        replyTo: currentSession.email,
+        fields: {
+          ItemType: flagTarget.kind === 'comment' ? 'Encouragement Comment' : 'Wellness Post',
+          PostId: flagTarget.postId,
+          PostTitle: flagTarget.postTitle,
+          Target: targetSummary,
+          Excerpt: flagTarget.excerpt || 'N/A',
+          Reason: reason,
+          Details: details || 'None provided',
+          FlaggedBy: currentSession.name,
+          FlaggedByEmail: currentSession.email,
+        },
+      });
+
+      document.getElementById('flagForm').classList.add('hidden');
+      document.getElementById('flagSuccessBox').classList.remove('hidden');
+      showToast('Flag sent privately to info@hezziclub.com.');
+    } catch (err) {
+      errText.textContent = err?.message || 'Could not submit flag right now. Please try again.';
+      errBox.classList.remove('hidden');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = origText;
     }
   });
 

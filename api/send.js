@@ -13,7 +13,7 @@
  *   GOOGLE_SCRIPT_SECRET (Shared token checked by doPost if you set one)
  */
 
-const ALLOWED_TYPES = new Set(['contact', 'dropin', 'story']);
+const ALLOWED_TYPES = new Set(['contact', 'dropin', 'story', 'flag']);
 const MAX_ATTACHMENT_BYTES = 3 * 1024 * 1024; // 3 MB raw (~4 MB base64, safely under Vercel 4.5 MB limit)
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
