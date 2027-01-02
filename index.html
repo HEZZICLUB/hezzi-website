@@ -159,6 +159,10 @@
         </nav>
 
         <div class="topbar-right">
+          <button type="button" id="openMemberSearchBtn" class="topbar-search-btn" aria-label="Search members" title="Find members">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Members</span>
+          </button>
           <div id="clerkUserButton" class="clerk-user-btn" title="Manage account"></div>
           <button type="button" id="signOutBtn" class="signout-btn">Sign Out</button>
         </div>
@@ -177,6 +181,10 @@
           <button type="button" class="mobile-nav-tab" data-nav="archives">Archives</button>
           <button type="button" class="mobile-nav-tab" data-nav="about">About</button>
           <button type="button" class="mobile-nav-tab" data-nav="contact">Contact</button>
+          <button type="button" id="mobileOpenMemberSearchBtn" class="mobile-nav-tab mobile-nav-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Find Members</span>
+          </button>
         </div>
         <div class="mobile-drawer-user">
           <div style="display: flex; align-items: center; gap: 10px;">
@@ -415,11 +423,17 @@
           <div class="container">
             <div class="page-banner-inner">
               <div>
-                <span class="tag tag-yellow">Personal Hub</span>
-                <h1 class="page-banner-title">Wellness</h1>
-                <p class="page-banner-desc">
-                  Connect Google Health to sync your key wellness metrics, and view Daps received on your stories.
+                <span id="wellnessBannerTag" class="tag tag-yellow">Personal Hub</span>
+                <h1 id="wellnessBannerTitle" class="page-banner-title">Wellness</h1>
+                <p id="wellnessBannerDesc" class="page-banner-desc">
+                  Connect Google Health to sync your key wellness metrics, view Daps received on your stories, and explore other members’ dashboards.
                 </p>
+              </div>
+              <div class="wellness-banner-actions">
+                <button type="button" id="wellnessFindMembersBtn" class="btn btn-outline-light btn-sm">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  Find Members
+                </button>
               </div>
             </div>
           </div>
@@ -428,7 +442,28 @@
         <div class="section">
           <div class="container">
             <div class="wellness-grid">
-              <!-- Personal Health & Training Snapshot (Unified with Google Health) -->
+              <!-- Public Member Profile Header (shown only when viewing another member's Wellness dashboard) -->
+              <section id="wellnessMemberHeader" class="panel member-profile-panel hidden" aria-label="Member profile">
+                <div class="member-profile-nav">
+                  <button type="button" id="memberBackToSelfBtn" class="btn btn-outline btn-sm">← Back to My Wellness</button>
+                </div>
+                <div class="member-profile-main">
+                  <div id="memberProfileAvatar" class="member-profile-avatar" aria-hidden="true"></div>
+                  <div class="member-profile-info">
+                    <div class="member-profile-name-row">
+                      <h2 id="memberProfileName" class="member-profile-name">Member Name</h2>
+                      <span id="memberProfileBadge" class="tag tag-green">Member</span>
+                    </div>
+                    <p id="memberProfileCounts" class="member-profile-counts"></p>
+                    <div class="member-privacy-pill">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      <span id="memberPrivacyNote">Private Snapshot hidden — only visible to this member.</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Personal Health & Training Snapshot (Unified with Google Health — ALWAYS private to current user) -->
               <section id="wellnessSnapshotSection" class="panel wellness-snapshot-panel" aria-labelledby="wellnessSnapshotHeading">
                 <div class="wellness-section-head">
                   <div>
@@ -571,7 +606,19 @@
                 <div id="wellnessDapsList" class="wellness-daps-list"></div>
               </section>
 
-              <div class="panel wellness-intro-panel">
+              <!-- Public Stories & Field Guides (shown for both own dashboard and when viewing another member) -->
+              <section id="wellnessMemberStoriesSection" class="panel member-stories-panel" aria-labelledby="memberStoriesHeading">
+                <div class="wellness-section-head">
+                  <div>
+                    <span id="memberStoriesEyebrow" class="eyebrow">Published Work</span>
+                    <h2 id="memberStoriesHeading" class="wellness-daps-heading">Stories &amp; Field Guides</h2>
+                    <p id="memberStoriesSub" class="wellness-daps-sub">Public stories shared with the HEZZI community.</p>
+                  </div>
+                </div>
+                <div id="wellnessMemberStoriesGrid" class="member-stories-grid"></div>
+              </section>
+
+              <div id="wellnessIntroPanel" class="panel wellness-intro-panel">
                 <span class="eyebrow" style="justify-content: center;">In Development</span>
                 <h2 class="section-heading" style="margin-top: 10px; font-size: clamp(1.35rem, 2.2vw, 1.7rem);">More Dashboard Tools Coming Soon</h2>
                 <p class="section-lead" style="margin: 12px auto 18px; font-size: 0.96rem;">
@@ -1429,6 +1476,35 @@
             Stored privately inside your HEZZI account profile — never shared publicly or sent to Google Sheets.
           </p>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: Find Members & Public Wellness Profiles
+       ======================================================================== -->
+  <div id="memberSearchModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="memberSearchTitle">
+    <div class="modal modal--narrow">
+      <button type="button" class="modal-close" data-close-modal="memberSearchModal" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="modal-content">
+        <span class="eyebrow">HEZZI CLUB Community</span>
+        <h2 id="memberSearchTitle" class="modal-title">Find Members</h2>
+        <p class="modal-sub">Search members by name to visit their Wellness dashboard and read their stories.</p>
+
+        <div class="member-search-box">
+          <svg class="member-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="memberSearchInput" type="search" class="input member-search-input" placeholder="Search by first or last name…" autocomplete="off" aria-label="Search members by name">
+          <button type="button" id="memberSearchClearBtn" class="member-search-clear hidden" aria-label="Clear search">×</button>
+        </div>
+
+        <p id="memberSearchStatus" class="member-search-status"></p>
+        <div id="memberSearchResults" class="member-search-results" role="list"></div>
+
+        <p class="birthday-note" style="margin-top: 12px;">
+          Only public names, profile photos, and published stories are visible — Private Snapshots stay private per individual.
+        </p>
       </div>
     </div>
   </div>

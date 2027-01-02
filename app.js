@@ -122,11 +122,18 @@
     updateMetrics();
     renderEvents();
 
-    const hashView = window.location.hash.replace('#', '').toLowerCase();
-    navigateTo(VALID_VIEWS.includes(hashView) ? hashView : 'home', false);
+    const rawHash = window.location.hash.replace('#', '');
+    const lowerHash = rawHash.toLowerCase();
+    if (lowerHash.startsWith('wellness/')) {
+      const slug = lowerHash.slice('wellness/'.length).split(/[/?#]/)[0];
+      navigateTo('wellness', false, slug || null);
+    } else {
+      navigateTo(VALID_VIEWS.includes(lowerHash) ? lowerHash : 'home', false, null);
+    }
 
     handleGoogleHealthCallbackParams();
     checkGoogleHealthStatus();
+    loadMemberDirectory();
 
     if (!session.birthday && !hasSkippedBirthday(session.id)) {
       openBirthdayModal(true);
@@ -139,6 +146,9 @@
     wellnessDapsLoaded = false;
     wellnessDapsLastError = '';
     wellnessDapsNeedsScriptUpdate = false;
+    activeMemberSlug = null;
+    memberDirectory = [];
+    memberDirectoryLoaded = false;
     ghNeedsReconnect = false;
     ghAutoSyncInFlight = false;
     ghAutoSyncAttemptedFor = '';
@@ -227,11 +237,20 @@
     });
   }
 
-  function navigateTo(view, updateHash = true) {
+  function navigateTo(view, updateHash = true, memberSlug = null) {
     const target = VALID_VIEWS.includes(view) ? view : 'home';
     if (target !== 'events') {
       pauseEventHighlightVideos();
     }
+
+    if (target === 'wellness') {
+      const normalized = memberSlug ? slugifyMemberName(memberSlug) : null;
+      const selfSlug = currentSession ? slugifyMemberName(currentSession.name) : '';
+      activeMemberSlug = normalized && normalized !== selfSlug ? normalized : null;
+    } else {
+      activeMemberSlug = null;
+    }
+
     document.querySelectorAll('.page-view').forEach((el) => el.classList.add('hidden'));
     const viewEl = document.getElementById(`view-${target}`);
     if (viewEl) viewEl.classList.remove('hidden');
@@ -240,13 +259,19 @@
       tab.classList.toggle('is-active', tab.dataset.nav === target);
     });
 
-    if (updateHash && window.location.hash !== `#${target}`) {
-      history.pushState(null, '', `#${target}`);
+    const desiredHash = target === 'wellness' && activeMemberSlug
+      ? `#wellness/${activeMemberSlug}`
+      : `#${target}`;
+    if (updateHash && window.location.hash !== desiredHash) {
+      history.pushState(null, '', desiredHash);
     }
 
     if (target === 'wellness') {
-      loadWellnessDaps();
-      maybeAutoSyncGoogleHealth(currentSession);
+      renderWellnessProfileView();
+      if (!activeMemberSlug) {
+        loadWellnessDaps();
+        maybeAutoSyncGoogleHealth(currentSession);
+      }
     }
 
     closeMobileDrawer();
@@ -321,6 +346,17 @@
       return;
     }
 
+    const memberTrigger = e.target.closest('[data-open-member]');
+    if (memberTrigger) {
+      e.preventDefault();
+      e.stopPropagation();
+      const targetMember = memberTrigger.dataset.openMember || '';
+      if (targetMember) {
+        openMemberProfile(targetMember);
+      }
+      return;
+    }
+
     if (e.target.classList.contains('modal-backdrop') && backdropMouseDownTarget === e.target) {
       closeModal(e.target.id);
     }
@@ -330,8 +366,13 @@
   window.addEventListener('hashchange', () => {
     if (!currentSession) return;
     const hash = window.location.hash.replace('#', '').toLowerCase();
+    if (hash.startsWith('wellness/')) {
+      const slug = hash.slice('wellness/'.length).split(/[/?#]/)[0];
+      navigateTo('wellness', false, slug || null);
+      return;
+    }
     if (VALID_VIEWS.includes(hash)) {
-      navigateTo(hash, false);
+      navigateTo(hash, false, null);
     }
   });
 
@@ -536,7 +577,8 @@
     document.getElementById('storyModalTag').textContent = article.tag || 'Field Story';
     document.getElementById('storyModalTitle').textContent = article.title;
     document.getElementById('storyModalDeck').textContent = article.deck || article.excerpt || '';
-    document.getElementById('storyModalByline').textContent = article.byline || 'HEZZI Field Journal';
+    const authorNameForLink = article.authorName || 'HEZZI CLUB';
+    document.getElementById('storyModalByline').innerHTML = `<button type="button" class="mag-byline-link" data-open-member="${escapeHtml(authorNameForLink)}">${escapeHtml(article.byline || 'HEZZI Field Journal')}</button>`;
     const metaParts = [article.location, article.date].filter(Boolean).join(' · ');
     const readTimeHtml = article.readTime
       ? `<span class="read-time-line">${escapeHtml(article.readTime)}</span>`
@@ -1095,6 +1137,7 @@
             ${story.readTime ? `<span class="read-time-line">${escapeHtml(story.readTime)}</span>` : ''}
           </div>
           <h3 class="story-title">${escapeHtml(story.title)}</h3>
+          ${story.authorName ? `<div class="story-author-row"><span>By</span><button type="button" class="story-author-link" data-open-member="${escapeHtml(story.authorName)}">${escapeHtml(story.authorName)}</button></div>` : ''}
           <p class="story-excerpt">${escapeHtml(story.excerpt)}</p>
           <div class="story-specs${story.stats.length === 4 ? ' story-specs--4' : ''}">
             ${story.stats
@@ -1833,7 +1876,7 @@
         <article class="enc-item">
           <div class="enc-item-head">
             <div class="enc-item-meta">
-              <span class="enc-item-author">${escapeHtml(c.name || 'HEZZI Member')}</span>
+              <button type="button" class="enc-item-author enc-item-author-btn" data-open-member="${escapeHtml(c.name || 'HEZZI Member')}">${escapeHtml(c.name || 'HEZZI Member')}</button>
               ${c.createdAt ? `<span class="enc-item-date">${escapeHtml(formatCommentDate(c.createdAt))}</span>` : ''}
             </div>
             <button type="button" class="enc-item-flag" data-flag-comment="${escapeHtml(c.id || '')}" data-flag-author="${escapeHtml(c.name || 'HEZZI Member')}" data-flag-excerpt="${escapeHtml(String(c.message || '').slice(0, 120))}">Flag</button>
@@ -2250,12 +2293,12 @@
             sortedGivers
               .map((d) => {
                 const shortDate = formatShortDapDate(d.createdAt);
-                const fullTitle = shortDate ? `${d.giverName} · ${shortDate}` : d.giverName;
-                return `<span class="dap-giver-chip" title="${escapeHtml(fullTitle)}">
+                const fullTitle = shortDate ? `View ${d.giverName}’s profile · ${shortDate}` : `View ${d.giverName}’s profile`;
+                return `<button type="button" class="dap-giver-chip dap-giver-chip--link" data-open-member="${escapeHtml(d.giverName)}" title="${escapeHtml(fullTitle)}">
                   <span class="dap-giver-avatar" aria-hidden="true">${escapeHtml(getInitials(d.giverName))}</span>
                   <span>${escapeHtml(d.giverName)}</span>
                   ${shortDate ? `<span class="dap-giver-date">${escapeHtml(shortDate)}</span>` : ''}
-                </span>`;
+                </button>`;
               })
               .join('')
           : `<span class="dap-givers-empty">${
@@ -2829,6 +2872,408 @@
       saveBtn.disabled = false;
       saveBtn.textContent = origLabel;
     }
+  });
+
+  // ---- Member Directory, Public Wellness Profiles & Member Search ----
+  let activeMemberSlug = null;
+  let memberDirectory = [];
+  let memberDirectoryLoaded = false;
+  let memberDirectoryLoading = false;
+
+  function slugifyMemberName(name) {
+    return String(name || '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 64);
+  }
+
+  function titleCaseSlug(slug) {
+    return String(slug || '')
+      .split('-')
+      .filter(Boolean)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ');
+  }
+
+  function getPublicArticlesForName(name) {
+    const target = String(name || '').trim().toLowerCase();
+    if (!target) return { stories: [], guides: [], all: [] };
+    const stories = (window.HEZZI_DATA.stories || []).filter(
+      (s) => String(s.authorName || '').trim().toLowerCase() === target
+    );
+    const guides = (window.HEZZI_DATA.guides || []).filter(
+      (g) => String(g.authorName || '').trim().toLowerCase() === target
+    );
+    return { stories, guides, all: [...stories, ...guides] };
+  }
+
+  function formatMemberCounts(counts) {
+    const parts = [];
+    if (counts.stories.length > 0) {
+      parts.push(`${counts.stories.length} ${counts.stories.length === 1 ? 'story' : 'stories'}`);
+    }
+    if (counts.guides.length > 0) {
+      parts.push(`${counts.guides.length} ${counts.guides.length === 1 ? 'guide' : 'guides'}`);
+    }
+    return parts.length ? parts.join(' · ') : 'Member';
+  }
+
+  function getAllDirectoryMembers() {
+    const byKey = new Map();
+
+    const upsert = (entry) => {
+      if (!entry || !entry.name) return;
+      const cleanName = String(entry.name).trim();
+      const key = cleanName.toLowerCase();
+      if (!key) return;
+      const existing = byKey.get(key) || {
+        slug: slugifyMemberName(cleanName),
+        name: cleanName,
+        imageUrl: '',
+        role: 'Member',
+        isSelf: false,
+      };
+      if (entry.imageUrl && !existing.imageUrl) existing.imageUrl = entry.imageUrl;
+      if (entry.role && (existing.role === 'Member' || entry.role !== 'Member')) existing.role = entry.role;
+      if (entry.isSelf) existing.isSelf = true;
+      byKey.set(key, existing);
+    };
+
+    // Always include editorial authors from data.js
+    const allContent = [
+      ...(window.HEZZI_DATA.stories || []),
+      ...(window.HEZZI_DATA.guides || []),
+    ];
+    allContent.forEach((item) => {
+      const aName = String(item.authorName || '').trim();
+      if (!aName) return;
+      const lower = aName.toLowerCase();
+      upsert({
+        name: aName,
+        imageUrl: lower === 'hezzi club' ? 'HEZZI_LOGO_2023.png' : '',
+        role:
+          lower === 'hezzi club'
+            ? 'Official Club Journal'
+            : lower === 'winston huang'
+              ? 'Founder · HEZZI CLUB'
+              : 'Contributor',
+      });
+    });
+
+    // Include real signed-up Clerk members (public fields only from /api/members)
+    memberDirectory.forEach((m) => {
+      upsert({
+        name: m.name,
+        imageUrl: m.imageUrl || '',
+        role: m.name.toLowerCase() === 'winston huang' ? 'Founder · HEZZI CLUB' : 'Member',
+      });
+    });
+
+    // Ensure the signed-in member is always present with their live avatar
+    if (currentSession?.name) {
+      upsert({
+        name: currentSession.name,
+        imageUrl: currentSession.picture || '',
+        role: currentSession.name.toLowerCase() === 'winston huang' ? 'Founder · HEZZI CLUB' : 'Member',
+        isSelf: true,
+      });
+    }
+
+    const list = Array.from(byKey.values()).map((m) => ({
+      ...m,
+      counts: getPublicArticlesForName(m.name),
+    }));
+
+    // Sort: club authors with published stories first, then alphabetical
+    list.sort((a, b) => {
+      const diff = b.counts.all.length - a.counts.all.length;
+      if (diff !== 0) return diff;
+      return a.name.localeCompare(b.name);
+    });
+
+    return list;
+  }
+
+  function findMemberBySlugOrName(key) {
+    const slug = slugifyMemberName(key);
+    if (!slug) return null;
+    const all = getAllDirectoryMembers();
+    const match = all.find((m) => m.slug === slug || m.name.toLowerCase() === String(key || '').trim().toLowerCase());
+    if (match) return match;
+
+    const fallbackName = String(key || '').includes('-') && !String(key || '').includes(' ')
+      ? titleCaseSlug(key)
+      : String(key || '').trim();
+    const counts = getPublicArticlesForName(fallbackName);
+    return {
+      slug,
+      name: fallbackName || 'HEZZI Member',
+      imageUrl: '',
+      role: 'Member',
+      isSelf: Boolean(currentSession && slugifyMemberName(currentSession.name) === slug),
+      counts,
+    };
+  }
+
+  function renderAvatarHtml(member, className) {
+    if (member.imageUrl) {
+      return `<img src="${escapeHtml(member.imageUrl)}" alt="${escapeHtml(member.name)}">`;
+    }
+    return escapeHtml(getInitials(member.name));
+  }
+
+  async function loadMemberDirectory(force = false) {
+    if (memberDirectoryLoading) return;
+    if (memberDirectoryLoaded && !force) return;
+    memberDirectoryLoading = true;
+    try {
+      const res = await fetch('/api/members', { headers: { Accept: 'application/json' } });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.ok && Array.isArray(data.members)) {
+        memberDirectory = data.members;
+        memberDirectoryLoaded = true;
+      }
+    } catch {
+      // Graceful fallback to editorial authors + current session
+    } finally {
+      memberDirectoryLoading = false;
+      const modal = document.getElementById('memberSearchModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        renderMemberSearchResults();
+      }
+      if (activeMemberSlug) {
+        renderWellnessProfileView();
+      }
+    }
+  }
+
+  function renderMemberStoriesCards(container, member, isSelf) {
+    if (!container) return;
+    const articles = member.counts?.all || [];
+    if (!articles.length) {
+      const firstName = member.name.split(/\s+/)[0] || member.name;
+      container.innerHTML = `
+        <div class="member-stories-empty">
+          <h3>${isSelf ? 'You haven’t published a story yet' : `${escapeHtml(firstName)} hasn’t published a story yet`}</h3>
+          <p>${
+            isSelf
+              ? 'Share a run, hike, or wellness story with the HEZZI crew to feature it on your profile.'
+              : 'When they share stories or field guides with HEZZI, they will appear right here.'
+          }</p>
+          ${
+            isSelf
+              ? `<button type="button" class="btn btn-primary btn-sm" data-nav="home">Browse Club Stories</button>`
+              : `<button type="button" class="btn btn-outline btn-sm" id="memberEmptyBackBtn">← Back to My Wellness</button>`
+          }
+        </div>`;
+      document.getElementById('memberEmptyBackBtn')?.addEventListener('click', () => navigateTo('wellness', true, null));
+      return;
+    }
+
+    container.innerHTML = articles
+      .map((item) => {
+        const metaLine = [item.location, item.date].filter(Boolean).join(' · ');
+        const mediaHtml = item.image
+          ? `<div class="member-story-media">
+              <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt || item.title)}" style="object-position: ${escapeHtml(item.imagePosition || 'center center')};">
+              ${item.tag ? `<span class="tag tag-dark member-story-tag">${escapeHtml(item.tag)}</span>` : ''}
+            </div>`
+          : '';
+        const excerpt = item.excerpt || item.deck || '';
+        return `
+          <article class="member-story-card">
+            ${mediaHtml}
+            <div class="member-story-body">
+              <div class="member-story-meta">
+                <span>${escapeHtml(metaLine || (item.tag || 'Field Guide'))}</span>
+                ${item.readTime ? `<span>${escapeHtml(item.readTime)}</span>` : ''}
+              </div>
+              <h3 class="member-story-title">${escapeHtml(item.title)}</h3>
+              ${excerpt ? `<p class="member-story-excerpt">${escapeHtml(excerpt)}</p>` : ''}
+              <button type="button" class="btn btn-primary btn-sm" data-open-story="${escapeHtml(item.id)}">Read Story →</button>
+            </div>
+          </article>`;
+      })
+      .join('');
+  }
+
+  function renderWellnessProfileView() {
+    const bannerTag = document.getElementById('wellnessBannerTag');
+    const bannerTitle = document.getElementById('wellnessBannerTitle');
+    const bannerDesc = document.getElementById('wellnessBannerDesc');
+    const memberHeader = document.getElementById('wellnessMemberHeader');
+    const snapshotSection = document.getElementById('wellnessSnapshotSection');
+    const dapsSection = document.getElementById('wellnessDapsSection');
+    const introPanel = document.getElementById('wellnessIntroPanel');
+    const storiesEyebrow = document.getElementById('memberStoriesEyebrow');
+    const storiesHeading = document.getElementById('memberStoriesHeading');
+    const storiesSub = document.getElementById('memberStoriesSub');
+    const storiesGrid = document.getElementById('wellnessMemberStoriesGrid');
+
+    if (activeMemberSlug) {
+      const member = findMemberBySlugOrName(activeMemberSlug);
+      const firstName = member.name.split(/\s+/)[0] || member.name;
+
+      // STRICT PRIVACY: hide ALL private sections when viewing another individual
+      snapshotSection?.classList.add('hidden');
+      dapsSection?.classList.add('hidden');
+      introPanel?.classList.add('hidden');
+      memberHeader?.classList.remove('hidden');
+
+      if (bannerTag) {
+        bannerTag.textContent = 'Member Profile';
+        bannerTag.className = 'tag tag-green';
+      }
+      if (bannerTitle) bannerTitle.textContent = member.name;
+      if (bannerDesc) {
+        bannerDesc.textContent = `Public stories and field guides from ${member.name}. Private Snapshots stay private per individual.`;
+      }
+
+      const avatarEl = document.getElementById('memberProfileAvatar');
+      if (avatarEl) {
+        avatarEl.classList.toggle('is-logo', member.slug === 'hezzi-club');
+        avatarEl.innerHTML = renderAvatarHtml(member);
+      }
+      const nameEl = document.getElementById('memberProfileName');
+      if (nameEl) nameEl.textContent = member.name;
+      const badgeEl = document.getElementById('memberProfileBadge');
+      if (badgeEl) badgeEl.textContent = member.role || 'Member';
+      const countsEl = document.getElementById('memberProfileCounts');
+      if (countsEl) countsEl.textContent = formatMemberCounts(member.counts);
+      const privacyEl = document.getElementById('memberPrivacyNote');
+      if (privacyEl) {
+        privacyEl.textContent = `Private Snapshot hidden — only visible to ${firstName}.`;
+      }
+
+      if (storiesEyebrow) storiesEyebrow.textContent = 'Published Work';
+      if (storiesHeading) storiesHeading.textContent = `${firstName}’s Stories & Field Guides`;
+      if (storiesSub) storiesSub.textContent = `Click any story below to read, leave encouragement, or send a private Dap.`;
+
+      renderMemberStoriesCards(storiesGrid, member, false);
+    } else {
+      // Viewing own Wellness Dashboard — show private snapshot & Daps log
+      memberHeader?.classList.add('hidden');
+      snapshotSection?.classList.remove('hidden');
+      dapsSection?.classList.remove('hidden');
+      introPanel?.classList.remove('hidden');
+
+      if (bannerTag) {
+        bannerTag.textContent = 'Personal Hub';
+        bannerTag.className = 'tag tag-yellow';
+      }
+      if (bannerTitle) bannerTitle.textContent = 'Wellness';
+      if (bannerDesc) {
+        bannerDesc.textContent =
+          'Connect Google Health to sync your key wellness metrics, view Daps received on your stories, and explore other members’ dashboards.';
+      }
+
+      const selfMember = currentSession
+        ? {
+            name: currentSession.name,
+            counts: {
+              stories: (window.HEZZI_DATA.stories || []).filter((s) =>
+                getAuthoredArticles(currentSession).some((a) => a.id === s.id)
+              ),
+              guides: (window.HEZZI_DATA.guides || []).filter((g) =>
+                getAuthoredArticles(currentSession).some((a) => a.id === g.id)
+              ),
+              all: getAuthoredArticles(currentSession),
+            },
+          }
+        : { name: 'Member', counts: { stories: [], guides: [], all: [] } };
+
+      if (storiesEyebrow) storiesEyebrow.textContent = 'Your Published Work';
+      if (storiesHeading) storiesHeading.textContent = 'Your Stories & Field Guides';
+      if (storiesSub) storiesSub.textContent = 'Public stories visible when other members visit your Wellness dashboard.';
+      renderMemberStoriesCards(storiesGrid, selfMember, true);
+    }
+  }
+
+  function openMemberProfile(nameOrSlug) {
+    const slug = slugifyMemberName(nameOrSlug);
+    if (!slug) return;
+    closeAllModals();
+    navigateTo('wellness', true, slug);
+  }
+
+  function renderMemberSearchResults() {
+    const input = document.getElementById('memberSearchInput');
+    const clearBtn = document.getElementById('memberSearchClearBtn');
+    const statusEl = document.getElementById('memberSearchStatus');
+    const resultsEl = document.getElementById('memberSearchResults');
+    if (!resultsEl || !statusEl) return;
+
+    const query = String(input?.value || '').trim().toLowerCase();
+    clearBtn?.classList.toggle('hidden', !query);
+
+    const all = getAllDirectoryMembers();
+    const filtered = query
+      ? all.filter(
+          (m) =>
+            m.name.toLowerCase().includes(query) ||
+            String(m.role || '').toLowerCase().includes(query)
+        )
+      : all;
+
+    if (memberDirectoryLoading && !memberDirectoryLoaded) {
+      statusEl.textContent = 'Loading members…';
+    } else {
+      statusEl.textContent = query
+        ? `${filtered.length} ${filtered.length === 1 ? 'member' : 'members'} matching “${query}”`
+        : `${filtered.length} ${filtered.length === 1 ? 'profile' : 'profiles'} in the community`;
+    }
+
+    if (!filtered.length) {
+      resultsEl.innerHTML = `<div class="member-search-empty">No members found matching “${escapeHtml(query)}”. Try another first or last name.</div>`;
+      return;
+    }
+
+    resultsEl.innerHTML = filtered
+      .map((m) => {
+        const metaParts = [m.isSelf ? 'You' : m.role];
+        if (m.counts.all.length > 0) metaParts.push(formatMemberCounts(m.counts));
+        const logoCls = m.slug === 'hezzi-club' ? ' is-logo' : '';
+        return `
+          <button type="button" class="member-result-card" role="listitem" data-open-member="${escapeHtml(m.slug)}">
+            <span class="member-result-avatar${logoCls}" aria-hidden="true">${renderAvatarHtml(m)}</span>
+            <span class="member-result-info">
+              <span class="member-result-name">${escapeHtml(m.name)}</span>
+              <span class="member-result-meta">${escapeHtml(metaParts.join(' · '))}</span>
+            </span>
+            <span class="member-result-arrow">View →</span>
+          </button>`;
+      })
+      .join('');
+  }
+
+  function openMemberSearchModal() {
+    closeMobileDrawer();
+    const modal = document.getElementById('memberSearchModal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    loadMemberDirectory();
+    renderMemberSearchResults();
+    const input = document.getElementById('memberSearchInput');
+    if (input) {
+      setTimeout(() => input.focus(), 40);
+    }
+  }
+
+  document.getElementById('openMemberSearchBtn')?.addEventListener('click', openMemberSearchModal);
+  document.getElementById('mobileOpenMemberSearchBtn')?.addEventListener('click', openMemberSearchModal);
+  document.getElementById('wellnessFindMembersBtn')?.addEventListener('click', openMemberSearchModal);
+  document.getElementById('memberBackToSelfBtn')?.addEventListener('click', () => navigateTo('wellness', true, null));
+
+  document.getElementById('memberSearchInput')?.addEventListener('input', renderMemberSearchResults);
+  document.getElementById('memberSearchClearBtn')?.addEventListener('click', () => {
+    const input = document.getElementById('memberSearchInput');
+    if (input) {
+      input.value = '';
+      input.focus();
+    }
+    renderMemberSearchResults();
   });
 
   // ---- Bootstrap ----
