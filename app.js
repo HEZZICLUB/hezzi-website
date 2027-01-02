@@ -88,7 +88,7 @@
 
   function syncSessionProfile(session) {
     currentSession = session;
-    document.getElementById('mobileUserEmail').textContent = session.email || session.name;
+    document.getElementById('mobileUserEmail').textContent = session.name || 'HEZZI Member';
     document.getElementById('homeWelcomeName').textContent = session.name;
 
     const contactEmail = document.getElementById('contactEmail');
