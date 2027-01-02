@@ -861,6 +861,52 @@
           <ul id="storyModalHighlights" class="modal-highlights"></ul>
         </div>
 
+        <section id="storyCommunitySection" class="mag-community" aria-label="Respect and Words of Encouragement">
+          <div class="mag-respect-bar">
+            <div class="mag-respect-left">
+              <button type="button" id="storyDapBtn" class="dap-btn" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M11 11V6a1.5 1.5 0 0 1 3 0v3"/>
+                  <path d="M14 9V5.5a1.5 1.5 0 0 1 3 0V11"/>
+                  <path d="M17 10.5V8a1.5 1.5 0 0 1 3 0v5a6 6 0 0 1-6 6H9.5A5.5 5.5 0 0 1 4 13.5V11a1.5 1.5 0 0 1 3 0v1.5"/>
+                  <path d="M7 11.5V9.5a1.5 1.5 0 0 1 3 0V11"/>
+                </svg>
+                <span id="storyDapLabel">Give Dap</span>
+              </button>
+              <span id="storyDapNote" class="mag-dap-note">Private respect sent to the author</span>
+            </div>
+            <button type="button" id="storyFlagBtn" class="flag-btn" title="Flag this post for review">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                <line x1="4" y1="22" x2="4" y2="15"/>
+              </svg>
+              <span>Flag</span>
+            </button>
+          </div>
+
+          <div class="mag-encouragement">
+            <div class="mag-enc-head">
+              <h3 class="mag-enc-title">Words of Encouragement</h3>
+              <p class="mag-enc-sub">Lift up the author and crew — visible to signed-in HEZZI members.</p>
+            </div>
+
+            <form id="encouragementForm" class="enc-form">
+              <textarea id="encouragementInput" class="textarea enc-textarea" rows="2" maxlength="600" placeholder="Leave some words of encouragement, respect, or a takeaway…" required></textarea>
+              <div id="encouragementErrorBox" class="alert alert-error hidden" role="alert">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span id="encouragementErrorText">Could not post right now.</span>
+              </div>
+              <div class="enc-form-foot">
+                <span id="encouragementCharCount" class="enc-char-count">0 / 600</span>
+                <button type="submit" id="encouragementSubmitBtn" class="btn btn-primary btn-sm">Post Encouragement</button>
+              </div>
+            </form>
+
+            <div id="encouragementStatus" class="enc-status hidden"></div>
+            <div id="encouragementList" class="enc-list"></div>
+          </div>
+        </section>
+
         <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
           <a id="storyModalStravaLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline hidden">View on Strava</a>
           <button type="button" class="btn btn-outline" data-close-modal="storyModal">Close</button>
@@ -1095,6 +1141,54 @@
             Saved privately to your HEZZI CLUB account profile. Only your birthday month will be shown on your Wellness Dashboard.
           </p>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: Flag Post or Comment
+       ======================================================================== -->
+  <div id="flagModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="flagModalTitle">
+    <div class="modal modal--narrow">
+      <button type="button" class="modal-close" data-close-modal="flagModal" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="modal-content">
+        <span class="eyebrow">Community Review</span>
+        <h2 id="flagModalTitle" class="modal-title">Flag for Review</h2>
+        <p id="flagTargetLabel" style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5;"></p>
+
+        <form id="flagForm" class="auth-form">
+          <div class="field">
+            <label for="flagReason">Reason</label>
+            <select id="flagReason" class="select" required>
+              <option value="Inappropriate or disrespectful">Inappropriate or disrespectful</option>
+              <option value="Spam or promotion">Spam or promotion</option>
+              <option value="Privacy concern">Privacy concern</option>
+              <option value="Inaccurate information">Inaccurate information</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="flagDetails">Details (Optional)</label>
+            <textarea id="flagDetails" class="textarea" rows="3" maxlength="500" placeholder="Share any helpful context for the HEZZI team…"></textarea>
+          </div>
+          <div id="flagErrorBox" class="alert alert-error hidden" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="flagErrorText">Could not submit flag right now.</span>
+          </div>
+          <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline" data-close-modal="flagModal">Cancel</button>
+            <button type="submit" id="flagSubmitBtn" class="btn btn-dark">Submit Flag</button>
+          </div>
+        </form>
+
+        <div id="flagSuccessBox" class="alert alert-forest hidden" style="margin-top: 16px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <div>
+            <strong>Flag submitted privately.</strong> Our team at <code>info@hezziclub.com</code> has been notified to review this.
+          </div>
+        </div>
       </div>
     </div>
   </div>
