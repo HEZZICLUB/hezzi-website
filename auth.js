@@ -233,6 +233,7 @@ const HezziAuth = (() => {
       birthMonthName: typeof meta.birthMonthName === 'string' ? meta.birthMonthName : '',
       birthDay: meta.birthDay ? Number(meta.birthDay) : null,
       birthYear: meta.birthYear ? Number(meta.birthYear) : null,
+      wellness: meta.wellness && typeof meta.wellness === 'object' ? meta.wellness : {},
     };
   }
 
@@ -274,7 +275,9 @@ const HezziAuth = (() => {
     clerkInstance = clerk;
 
     const initial = toSession(clerk.user);
-    let lastSessionKey = initial ? `${initial.id}:${initial.email}:${initial.name}:${initial.birthday}` : null;
+    const makeKey = (s) =>
+      s ? `${s.id}:${s.email}:${s.name}:${s.birthday}:${s.wellness?.updatedAt || ''}` : null;
+    let lastSessionKey = makeKey(initial);
 
     clerk.addListener((resources) => {
       const user = resources ? resources.user : undefined;
@@ -283,7 +286,7 @@ const HezziAuth = (() => {
       if (user === undefined) return;
       if (!user && session) return;
       const next = toSession(user);
-      const nextKey = next ? `${next.id}:${next.email}:${next.name}:${next.birthday}` : null;
+      const nextKey = makeKey(next);
       if (nextKey === lastSessionKey) return;
       lastSessionKey = nextKey;
       onSessionChange(next);
@@ -422,6 +425,36 @@ const HezziAuth = (() => {
     return toSession(clerkInstance.user);
   }
 
+  async function saveWellness(patch) {
+    if (!clerkInstance || !clerkInstance.user) {
+      throw new Error('You must be signed in to update your wellness dashboard.');
+    }
+
+    const user = clerkInstance.user;
+    const existingMeta = user.unsafeMetadata && typeof user.unsafeMetadata === 'object' ? user.unsafeMetadata : {};
+    const existingWellness =
+      existingMeta.wellness && typeof existingMeta.wellness === 'object' ? existingMeta.wellness : {};
+
+    const merged = {
+      ...existingWellness,
+      ...(patch && typeof patch === 'object' ? patch : {}),
+      services: {
+        ...(existingWellness.services && typeof existingWellness.services === 'object' ? existingWellness.services : {}),
+        ...(patch?.services && typeof patch.services === 'object' ? patch.services : {}),
+      },
+      updatedAt: new Date().toISOString(),
+    };
+
+    const payload = { wellness: merged };
+    if (typeof user.updateMetadata === 'function') {
+      await user.updateMetadata({ unsafeMetadata: payload });
+    } else {
+      await user.update({ unsafeMetadata: { ...existingMeta, ...payload } });
+    }
+
+    return toSession(clerkInstance.user);
+  }
+
   async function signOut() {
     if (!clerkInstance) return;
     await clerkInstance.signOut();
@@ -437,6 +470,7 @@ const HezziAuth = (() => {
     unmountAuthViews,
     mountUserButtons,
     saveBirthday,
+    saveWellness,
     signOut,
     isLive,
   };

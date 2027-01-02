@@ -98,6 +98,8 @@
     if (contactName && !contactName.value) contactName.value = session.name;
     if (newsletterEmail && !newsletterEmail.value && session.email) newsletterEmail.value = session.email;
     renderWellnessBirthday(session);
+    renderWellnessSnapshot(session);
+    renderWellnessServices(session);
   }
 
   function enterDashboard(session) {
@@ -122,6 +124,9 @@
 
     const hashView = window.location.hash.replace('#', '').toLowerCase();
     navigateTo(VALID_VIEWS.includes(hashView) ? hashView : 'home', false);
+
+    handleStravaCallbackParams();
+    checkStravaStatus();
 
     if (!session.birthday && !hasSkippedBirthday(session.id)) {
       openBirthdayModal(true);
@@ -2067,6 +2072,746 @@
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = origText;
+    }
+  });
+
+  // ---- Wellness Dashboard: Daps Received by Activity ----
+  const CLUB_ADMIN_EMAILS = new Set(['info@hezziclub.com', 'hezziclub@gmail.com']);
+  let wellnessDapsSort = 'count';
+  let wellnessDapsData = [];
+  let wellnessDapsLoaded = false;
+  let wellnessDapsLoadSeq = 0;
+  let wellnessDapsLastError = '';
+  let wellnessDapsNeedsScriptUpdate = false;
+
+  function getInitials(name) {
+    const clean = String(name || '').trim();
+    if (!clean) return 'H';
+    const parts = clean.split(/\s+/).filter(Boolean);
+    if (parts.length === 1) return parts[0].slice(0, 1).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function formatShortDapDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+  }
+
+  function getAuthoredArticles(session) {
+    if (!session) return [];
+    const nameLower = String(session.name || '').trim().toLowerCase();
+    const emailLower = String(session.email || '').trim().toLowerCase();
+    const isClubAdmin = CLUB_ADMIN_EMAILS.has(emailLower) || nameLower === 'hezzi club';
+    const all = [
+      ...(window.HEZZI_DATA.stories || []),
+      ...(window.HEZZI_DATA.guides || []),
+    ];
+
+    return all.filter((item) => {
+      const authorLower = String(item.authorName || '').trim().toLowerCase();
+      if (!authorLower) return false;
+      if (nameLower && authorLower === nameLower) return true;
+      if (isClubAdmin && (authorLower === 'hezzi club' || authorLower === 'winston huang')) return true;
+      return false;
+    });
+  }
+
+  function buildMiniDapSvg(maskId) {
+    const safeMask = escapeHtml(maskId);
+    return `<svg viewBox="0 0 28 24" fill="currentColor" aria-hidden="true">
+      <defs>
+        <mask id="${safeMask}">
+          <rect width="28" height="24" fill="white"/>
+          <line x1="12.8" y1="7.0" x2="20.0" y2="5.4" stroke="black" stroke-width="1.25" stroke-linecap="round"/>
+          <line x1="13.2" y1="9.6" x2="20.4" y2="8.0" stroke="black" stroke-width="1.25" stroke-linecap="round"/>
+          <line x1="13.7" y1="12.2" x2="20.2" y2="10.7" stroke="black" stroke-width="1.25" stroke-linecap="round"/>
+          <line x1="8.9" y1="11.4" x2="11.1" y2="15.1" stroke="black" stroke-width="1.15" stroke-linecap="round"/>
+        </mask>
+      </defs>
+      <path d="M1.4 22.8 L8.7 11.4 L11.7 15.2 L6.8 22.8 Z" opacity="0.62"/>
+      <path mask="url(#${safeMask})" d="M16.0 22.8 L9.1 10.7 C7.9 8.5 8.3 5.5 10.4 4.1 C12.0 3.0 14.0 3.1 15.3 4.3 C15.9 4.7 16.4 4.8 17.0 4.8 C18.6 4.9 19.8 6.1 19.8 7.6 C20.1 8.1 20.3 8.8 20.1 9.5 C20.0 9.8 19.9 10.1 19.7 10.3 C19.9 10.8 19.9 11.5 19.6 12.1 C19.4 12.5 19.1 12.8 18.8 13.0 L24.5 22.8 Z"/>
+    </svg>`;
+  }
+
+  function renderWellnessDaps(isLoading = false) {
+    const totalEl = document.getElementById('wellnessTotalDaps');
+    const dappedEl = document.getElementById('wellnessDappedCount');
+    const giversEl = document.getElementById('wellnessUniqueGivers');
+    const statusEl = document.getElementById('wellnessDapsStatus');
+    const listEl = document.getElementById('wellnessDapsList');
+    if (!listEl || !totalEl || !dappedEl || !giversEl || !statusEl) return;
+
+    const authored = getAuthoredArticles(currentSession);
+    const byPost = new Map();
+
+    authored.forEach((article) => {
+      byPost.set(article.id, {
+        id: article.id,
+        title: String(article.title || article.id).replace(/\n/g, ' '),
+        meta: [article.location, article.date].filter(Boolean).join(' · '),
+        image: article.image || '',
+        imagePosition: article.imagePosition || 'center center',
+        daps: [],
+        latestMs: 0,
+      });
+    });
+
+    const uniqueGivers = new Set();
+    wellnessDapsData.forEach((dap) => {
+      const key = dap.postId;
+      if (!byPost.has(key)) {
+        const matched = findArticle(key);
+        byPost.set(key, {
+          id: key,
+          title: matched ? String(matched.title).replace(/\n/g, ' ') : (dap.postTitle || key),
+          meta: matched ? [matched.location, matched.date].filter(Boolean).join(' · ') : 'Community Story',
+          image: matched?.image || '',
+          imagePosition: matched?.imagePosition || 'center center',
+          daps: [],
+          latestMs: 0,
+        });
+      }
+      const entry = byPost.get(key);
+      entry.daps.push(dap);
+      const t = dap.createdAt ? new Date(dap.createdAt).getTime() : 0;
+      if (!Number.isNaN(t) && t > entry.latestMs) entry.latestMs = t;
+      if (dap.giverName) uniqueGivers.add(dap.giverName.toLowerCase());
+    });
+
+    const groups = Array.from(byPost.values());
+    const totalDaps = groups.reduce((acc, g) => acc + g.daps.length, 0);
+    const activitiesDapped = groups.filter((g) => g.daps.length > 0).length;
+
+    if (isLoading && !wellnessDapsLoaded) {
+      totalEl.textContent = '…';
+      dappedEl.textContent = '…';
+      giversEl.textContent = '…';
+      statusEl.textContent = 'Loading Daps received across your activities…';
+      statusEl.classList.remove('hidden', 'is-warning');
+      listEl.innerHTML = '';
+      return;
+    }
+
+    totalEl.textContent = String(totalDaps);
+    dappedEl.textContent = String(activitiesDapped);
+    giversEl.textContent = String(uniqueGivers.size);
+
+    if (wellnessDapsLastError) {
+      statusEl.textContent = wellnessDapsLastError;
+      statusEl.classList.remove('hidden');
+      statusEl.classList.toggle('is-warning', wellnessDapsNeedsScriptUpdate);
+    } else {
+      statusEl.classList.add('hidden');
+      statusEl.classList.remove('is-warning');
+    }
+
+    if (!groups.length) {
+      listEl.innerHTML = `
+        <div class="wellness-daps-empty">
+          <h3>No authored stories yet</h3>
+          <p>Once you publish a story or activity recap and members give you Dap, your breakdown of who dapped each activity will appear right here.</p>
+          <button type="button" class="btn btn-primary btn-sm" data-open-submit-story="">Submit Your Story</button>
+        </div>`;
+      return;
+    }
+
+    groups.sort((a, b) => {
+      if (wellnessDapsSort === 'recent') {
+        if (b.latestMs !== a.latestMs) return b.latestMs - a.latestMs;
+        return b.daps.length - a.daps.length;
+      }
+      if (wellnessDapsSort === 'title') {
+        return a.title.localeCompare(b.title);
+      }
+      if (b.daps.length !== a.daps.length) return b.daps.length - a.daps.length;
+      return b.latestMs - a.latestMs;
+    });
+
+    const maxCount = Math.max(1, ...groups.map((g) => g.daps.length));
+
+    listEl.innerHTML = groups
+      .map((g, idx) => {
+        const count = g.daps.length;
+        const pct = count > 0 ? Math.max(10, Math.round((count / maxCount) * 100)) : 0;
+        const sortedGivers = [...g.daps].sort((a, b) => {
+          const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+          return (Number.isNaN(tb) ? 0 : tb) - (Number.isNaN(ta) ? 0 : ta);
+        });
+
+        const giversHtml = sortedGivers.length
+          ? `<span class="dap-givers-label">Dapped by</span>` +
+            sortedGivers
+              .map((d) => {
+                const shortDate = formatShortDapDate(d.createdAt);
+                const fullTitle = shortDate ? `${d.giverName} · ${shortDate}` : d.giverName;
+                return `<span class="dap-giver-chip" title="${escapeHtml(fullTitle)}">
+                  <span class="dap-giver-avatar" aria-hidden="true">${escapeHtml(getInitials(d.giverName))}</span>
+                  <span>${escapeHtml(d.giverName)}</span>
+                  ${shortDate ? `<span class="dap-giver-date">${escapeHtml(shortDate)}</span>` : ''}
+                </span>`;
+              })
+              .join('')
+          : `<span class="dap-givers-empty">${
+              wellnessDapsNeedsScriptUpdate
+                ? 'Sync pending — once Apps Script is updated, Daps for this activity will appear here.'
+                : 'No Daps yet on this activity — share it with your crew.'
+            }</span>`;
+
+        const thumbHtml = g.image
+          ? `<img src="${escapeHtml(g.image)}" alt="" class="dap-activity-thumb" style="object-position: ${escapeHtml(g.imagePosition)};">`
+          : '';
+
+        return `
+          <article class="dap-activity-card">
+            <div class="dap-activity-top">
+              <button type="button" class="dap-activity-story-btn" data-open-story="${escapeHtml(g.id)}">
+                ${thumbHtml}
+                <div class="dap-activity-meta">
+                  ${g.meta ? `<span class="dap-activity-kicker">${escapeHtml(g.meta)}</span>` : ''}
+                  <span class="dap-activity-title">${escapeHtml(g.title)}</span>
+                </div>
+              </button>
+              <span class="dap-activity-count ${count === 0 ? 'is-zero' : ''}">
+                ${buildMiniDapSvg(`dapMaskCard_${idx}`)}
+                <span>${count} ${count === 1 ? 'Dap' : 'Daps'}</span>
+              </span>
+            </div>
+            <div class="dap-activity-bar-track" aria-hidden="true">
+              <div class="dap-activity-bar-fill" style="width: ${pct}%;"></div>
+            </div>
+            <div class="dap-givers-row">${giversHtml}</div>
+          </article>`;
+      })
+      .join('');
+  }
+
+  async function loadWellnessDaps(force = false) {
+    if (!currentSession) return;
+    if (wellnessDapsLoaded && !force) {
+      renderWellnessDaps(false);
+      return;
+    }
+
+    const seq = ++wellnessDapsLoadSeq;
+    const authored = getAuthoredArticles(currentSession);
+    const postIds = authored.map((a) => a.id).join(',');
+    const recipientName = currentSession.name || '';
+    const refreshBtn = document.getElementById('wellnessDapsRefreshBtn');
+
+    wellnessDapsLastError = '';
+    wellnessDapsNeedsScriptUpdate = false;
+    if (refreshBtn) refreshBtn.disabled = true;
+    renderWellnessDaps(true);
+
+    try {
+      const qs = new URLSearchParams({
+        action: 'receivedDaps',
+        postIds,
+        recipientName,
+      });
+      const res = await fetch(`/api/community?${qs.toString()}`, {
+        headers: { Accept: 'application/json' },
+      });
+      const data = await res.json().catch(() => null);
+      if (seq !== wellnessDapsLoadSeq) return;
+
+      if (!res.ok || !data?.ok) {
+        wellnessDapsData = [];
+        wellnessDapsNeedsScriptUpdate = data?.code === 'SCRIPT_NEEDS_UPDATE';
+        wellnessDapsLastError =
+          data?.error || 'Could not load Daps received right now. Please try Refresh in a moment.';
+        wellnessDapsLoaded = false;
+        renderWellnessDaps(false);
+        return;
+      }
+
+      wellnessDapsData = Array.isArray(data.daps) ? data.daps : [];
+      wellnessDapsLoaded = true;
+      renderWellnessDaps(false);
+    } catch {
+      if (seq !== wellnessDapsLoadSeq) return;
+      wellnessDapsLastError = 'Could not reach the community service right now. Please try Refresh.';
+      wellnessDapsLoaded = false;
+      renderWellnessDaps(false);
+    } finally {
+      if (refreshBtn && seq === wellnessDapsLoadSeq) refreshBtn.disabled = false;
+    }
+  }
+
+  document.getElementById('wellnessDapsSortPills')?.addEventListener('click', (e) => {
+    const pill = e.target.closest('[data-dap-sort]');
+    if (!pill) return;
+    wellnessDapsSort = pill.dataset.dapSort || 'count';
+    document.querySelectorAll('#wellnessDapsSortPills .filter-pill').forEach((p) => {
+      p.classList.toggle('is-active', p === pill);
+    });
+    renderWellnessDaps(false);
+  });
+
+  document.getElementById('wellnessDapsRefreshBtn')?.addEventListener('click', () => {
+    loadWellnessDaps(true);
+  });
+
+  // ---- Wellness Dashboard: Connected Services & Health Snapshot ----
+  const WELLNESS_SERVICES = [
+    {
+      id: 'strava',
+      name: 'Strava',
+      glyph: 'S',
+      color: '#FC4C02',
+      metrics: 'Latest activity, distance & pace',
+      statusType: 'oauth',
+      desc: 'Supports direct read-only web OAuth once API credentials are configured in Vercel. You can also link your latest activity manually right now.',
+      note: 'Direct Strava OAuth is supported natively. When STRAVA_CLIENT_ID and STRAVA_CLIENT_SECRET are added in Vercel, clicking "Connect with Strava" pulls your latest activity automatically.',
+      groups: ['activity'],
+      preferLabel: 'Mark Strava as linked on my dashboard',
+    },
+    {
+      id: 'garmin',
+      name: 'Garmin',
+      glyph: 'G',
+      color: '#007CC3',
+      metrics: 'Resting HR, avg sleep & workouts',
+      statusType: 'partner',
+      desc: 'Garmin Connect API requires an approved Garmin business developer partnership. Auto-sync workouts to Strava, or log RHR & sleep directly below.',
+      note: 'Garmin Health & Activity APIs require partner approval (not open self-serve OAuth). Log your current Resting Heart Rate and average sleep from Garmin Connect here for now.',
+      groups: ['vitals'],
+      preferLabel: 'Use Garmin as my Resting HR / Sleep source',
+    },
+    {
+      id: 'apple_health',
+      name: 'Apple Health',
+      glyph: '♥',
+      color: '#FF2D55',
+      metrics: 'Resting HR, sleep & weight (iOS)',
+      statusType: 'mobile',
+      desc: 'Apple HealthKit stays strictly on iPhone & Apple Watch with no web API. Log your averages manually or bridge via an iOS Shortcut later.',
+      note: 'Apple does not provide a direct web OAuth API for HealthKit. Data stays on-device unless exported or bridged through an iOS Shortcut/companion app. Enter your latest snapshot below.',
+      groups: ['vitals', 'weight'],
+      preferLabel: 'Use Apple Health as my preferred source',
+    },
+    {
+      id: 'google_health',
+      name: 'Google Health',
+      glyph: 'H',
+      color: '#34A853',
+      metrics: 'Resting HR, sleep & weight (Android)',
+      statusType: 'mobile',
+      desc: 'Android Health Connect runs on-device (Google deprecated legacy Fit REST APIs for new apps). Log your latest averages here privately.',
+      note: 'Google Health Connect is an Android on-device platform with no direct browser OAuth. Log your Resting HR, average sleep, or weight here until a mobile bridge or aggregator is added.',
+      groups: ['vitals', 'weight'],
+      preferLabel: 'Use Google Health as my preferred source',
+    },
+    {
+      id: 'wyze',
+      name: 'Wyze',
+      glyph: 'W',
+      color: '#009E90',
+      metrics: 'Smart scale weight (lbs / kg)',
+      statusType: 'manual',
+      desc: 'Wyze smart scales do not offer an official public OAuth API. Mark Wyze as your scale and quickly update your weight whenever you weigh in.',
+      note: 'Wyze does not provide an official public OAuth API for third-party web apps. Log your latest scale reading below (supports lbs or kg).',
+      groups: ['weight'],
+      preferLabel: 'Use Wyze Smart Scale as my weight source',
+    },
+  ];
+
+  let activeServiceId = '';
+  let stravaOAuthConfigured = false;
+  let preferredWeightUnit = 'lbs';
+
+  function getWeightDisplay(wellness, unit) {
+    const kg = Number(wellness?.weightKg);
+    if (!Number.isFinite(kg) || kg <= 0) return null;
+    if (unit === 'kg') return kg.toFixed(1);
+    return (kg * 2.20462262).toFixed(1);
+  }
+
+  function renderWellnessSnapshot(session) {
+    const w = session?.wellness && typeof session.wellness === 'object' ? session.wellness : {};
+    const services = w.services && typeof w.services === 'object' ? w.services : {};
+    if (w.weightUnit === 'kg' || w.weightUnit === 'lbs') {
+      preferredWeightUnit = w.weightUnit;
+    }
+
+    document.querySelectorAll('#weightUnitToggle .weight-unit-btn').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.weightUnit === preferredWeightUnit);
+    });
+
+    const rhrEl = document.getElementById('kpiRhrVal');
+    const rhrMetaEl = document.getElementById('kpiRhrMeta');
+    const rhrSrcEl = document.getElementById('kpiRhrSource');
+    if (rhrEl && rhrMetaEl) {
+      const rhr = Number(w.restingHr);
+      rhrEl.textContent = Number.isFinite(rhr) && rhr > 0 ? String(Math.round(rhr)) : '—';
+      const updated = formatShortDapDate(w.vitalsUpdatedAt || w.updatedAt);
+      rhrMetaEl.textContent = Number.isFinite(rhr) && rhr > 0
+        ? (updated ? `Updated ${updated}` : 'Saved to your profile')
+        : 'Not logged yet';
+      if (rhrSrcEl) {
+        if (services.garmin) rhrSrcEl.textContent = 'Garmin';
+        else if (services.google_health) rhrSrcEl.textContent = 'Google Health';
+        else if (services.apple_health) rhrSrcEl.textContent = 'Apple Health';
+        else rhrSrcEl.textContent = 'Google Health / Garmin';
+      }
+    }
+
+    const sleepEl = document.getElementById('kpiSleepVal');
+    const sleepMetaEl = document.getElementById('kpiSleepMeta');
+    const sleepSrcEl = document.getElementById('kpiSleepSource');
+    if (sleepEl && sleepMetaEl) {
+      const sleep = Number(w.avgSleepHrs);
+      sleepEl.textContent = Number.isFinite(sleep) && sleep > 0 ? sleep.toFixed(1) : '—';
+      const updated = formatShortDapDate(w.vitalsUpdatedAt || w.updatedAt);
+      sleepMetaEl.textContent = Number.isFinite(sleep) && sleep > 0
+        ? (updated ? `Updated ${updated}` : 'Saved to your profile')
+        : 'Not logged yet';
+      if (sleepSrcEl) {
+        if (services.apple_health) sleepSrcEl.textContent = 'Apple Health';
+        else if (services.garmin) sleepSrcEl.textContent = 'Garmin';
+        else if (services.google_health) sleepSrcEl.textContent = 'Google Health';
+        else sleepSrcEl.textContent = 'Apple Health / Garmin';
+      }
+    }
+
+    const weightEl = document.getElementById('kpiWeightVal');
+    const weightUnitEl = document.getElementById('kpiWeightUnit');
+    const weightMetaEl = document.getElementById('kpiWeightMeta');
+    const weightSrcEl = document.getElementById('kpiWeightSource');
+    if (weightEl && weightUnitEl && weightMetaEl) {
+      const val = getWeightDisplay(w, preferredWeightUnit);
+      weightEl.textContent = val || '—';
+      weightUnitEl.textContent = preferredWeightUnit;
+      const updated = formatShortDapDate(w.weightUpdatedAt || w.updatedAt);
+      weightMetaEl.textContent = val
+        ? (updated ? `Updated ${updated}` : 'Saved to your profile')
+        : 'Not logged yet';
+      if (weightSrcEl) {
+        if (services.wyze) weightSrcEl.textContent = 'Wyze Smart Scale';
+        else if (services.apple_health) weightSrcEl.textContent = 'Apple Health';
+        else if (services.google_health) weightSrcEl.textContent = 'Google Health';
+        else weightSrcEl.textContent = 'Wyze Smart Scale';
+      }
+    }
+
+    const actTitleEl = document.getElementById('kpiActivityTitle');
+    const actStatsEl = document.getElementById('kpiActivityStats');
+    const actLinkEl = document.getElementById('kpiActivityLink');
+    if (actTitleEl && actStatsEl && actLinkEl) {
+      const act = w.latestActivity;
+      if (act && act.name) {
+        actTitleEl.textContent = act.name;
+        const parts = [];
+        if (Number(act.distanceKm) > 0) parts.push(`${Number(act.distanceKm).toFixed(2)} km`);
+        if (act.duration) parts.push(act.duration);
+        if (Number(act.elevationM) > 0) parts.push(`+${Math.round(act.elevationM)} m`);
+        if (act.date) parts.push(formatShortDapDate(act.date) || act.date);
+        actStatsEl.textContent = parts.length ? parts.join(' · ') : 'Activity saved privately';
+        if (act.url && /^https?:\/\//i.test(act.url)) {
+          actLinkEl.href = act.url;
+          actLinkEl.classList.remove('hidden');
+        } else {
+          actLinkEl.classList.add('hidden');
+        }
+      } else {
+        actTitleEl.textContent = 'No activity synced yet';
+        actStatsEl.textContent = 'Connect Strava or paste an activity link';
+        actLinkEl.classList.add('hidden');
+      }
+    }
+  }
+
+  function renderWellnessServices(session) {
+    const grid = document.getElementById('wellnessServicesGrid');
+    if (!grid) return;
+
+    const servicesState = session?.wellness?.services && typeof session.wellness.services === 'object'
+      ? session.wellness.services
+      : {};
+
+    grid.innerHTML = WELLNESS_SERVICES.map((svc) => {
+      const isLinked = Boolean(servicesState[svc.id]);
+      let badgeText = 'Manual / Export';
+      let badgeCls = 'service-status-pill';
+      if (isLinked) {
+        badgeText = 'Linked ✓';
+        badgeCls = 'service-status-pill is-connected';
+      } else if (svc.id === 'strava') {
+        badgeText = stravaOAuthConfigured ? 'OAuth Live' : 'OAuth Ready';
+        badgeCls = 'service-status-pill is-oauth';
+      } else if (svc.statusType === 'partner') {
+        badgeText = 'Partner API';
+      } else if (svc.statusType === 'mobile') {
+        badgeText = 'On-Device App';
+      } else {
+        badgeText = 'No Public API';
+      }
+
+      const btnLabel = isLinked
+        ? 'Manage'
+        : svc.id === 'strava' && stravaOAuthConfigured
+          ? 'Connect'
+          : 'Set Up';
+
+      return `
+        <article class="service-card ${isLinked ? 'is-linked' : ''}">
+          <div class="service-card-top">
+            <div class="service-brand">
+              <span class="service-icon" style="background: ${escapeHtml(svc.color)};" aria-hidden="true">${escapeHtml(svc.glyph)}</span>
+              <div>
+                <div class="service-name">${escapeHtml(svc.name)}</div>
+                <div class="service-metrics-hint">${escapeHtml(svc.metrics)}</div>
+              </div>
+            </div>
+            <span class="${badgeCls}">${escapeHtml(badgeText)}</span>
+          </div>
+          <p class="service-card-desc">${escapeHtml(svc.desc)}</p>
+          <div class="service-card-foot">
+            <span class="service-metrics-hint">${isLinked ? 'Active on snapshot' : 'Optional'}</span>
+            <button type="button" class="btn btn-outline btn-sm" data-connect-service="${escapeHtml(svc.id)}">${escapeHtml(btnLabel)}</button>
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  function openServiceModal(serviceId = '') {
+    if (!currentSession) return;
+    activeServiceId = serviceId;
+    const svc = WELLNESS_SERVICES.find((s) => s.id === serviceId) || null;
+    const w = currentSession.wellness && typeof currentSession.wellness === 'object' ? currentSession.wellness : {};
+    const servicesState = w.services && typeof w.services === 'object' ? w.services : {};
+
+    const titleEl = document.getElementById('connectServiceTitle');
+    const badgeEl = document.getElementById('serviceModalBadge');
+    const dotEl = document.getElementById('serviceModalDot');
+    const statusBox = document.getElementById('serviceModalStatusBox');
+    const oauthBox = document.getElementById('serviceModalStravaOAuth');
+    const preferWrap = document.getElementById('servicePreferWrap');
+    const preferInput = document.getElementById('servicePreferInput');
+    const preferLabel = document.getElementById('servicePreferLabel');
+    const errBox = document.getElementById('wmErrorBox');
+
+    errBox?.classList.add('hidden');
+
+    if (svc) {
+      titleEl.textContent = `Connect ${svc.name}`;
+      badgeEl.textContent = svc.metrics;
+      dotEl.style.background = svc.color;
+      statusBox.textContent = svc.note;
+      statusBox.classList.remove('hidden');
+      oauthBox.classList.toggle('hidden', !(svc.id === 'strava' && stravaOAuthConfigured));
+      preferWrap.classList.remove('hidden');
+      preferInput.checked = Object.prototype.hasOwnProperty.call(servicesState, svc.id)
+        ? Boolean(servicesState[svc.id])
+        : true;
+      preferLabel.textContent = svc.preferLabel;
+    } else {
+      titleEl.textContent = 'Update Wellness Snapshot';
+      badgeEl.textContent = 'Private Snapshot';
+      dotEl.style.background = '#2D6A4F';
+      statusBox.classList.add('hidden');
+      oauthBox.classList.add('hidden');
+      preferWrap.classList.add('hidden');
+    }
+
+    const showAll = !svc;
+    document.getElementById('metricGroupVitals')?.classList.toggle('hidden', !showAll && !svc.groups.includes('vitals'));
+    document.getElementById('metricGroupWeight')?.classList.toggle('hidden', !showAll && !svc.groups.includes('weight'));
+    document.getElementById('metricGroupActivity')?.classList.toggle('hidden', !showAll && !svc.groups.includes('activity'));
+
+    document.getElementById('wmRhr').value = Number(w.restingHr) > 0 ? String(Math.round(Number(w.restingHr))) : '';
+    document.getElementById('wmSleep').value = Number(w.avgSleepHrs) > 0 ? String(Number(w.avgSleepHrs)) : '';
+    const weightUnit = w.weightUnit === 'kg' ? 'kg' : preferredWeightUnit;
+    document.getElementById('wmWeightUnit').value = weightUnit;
+    document.getElementById('wmWeight').value = getWeightDisplay(w, weightUnit) || '';
+
+    const act = w.latestActivity || {};
+    document.getElementById('wmActName').value = act.name || '';
+    document.getElementById('wmActDist').value = Number(act.distanceKm) > 0 ? String(act.distanceKm) : '';
+    document.getElementById('wmActDur').value = act.duration || '';
+    document.getElementById('wmActUrl').value = act.url || '';
+
+    document.getElementById('connectServiceModal')?.classList.remove('hidden');
+  }
+
+  async function checkStravaStatus() {
+    try {
+      const res = await fetch('/api/strava?action=status', { headers: { Accept: 'application/json' } });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.ok) {
+        stravaOAuthConfigured = Boolean(data.configured);
+        renderWellnessServices(currentSession);
+      }
+    } catch {
+      // Static preview or offline — keep default honest state
+    }
+  }
+
+  async function handleStravaCallbackParams() {
+    const params = new URLSearchParams(window.location.search);
+    const err = params.get('strava_error');
+    const syncRaw = params.get('strava_sync');
+    if (!err && !syncRaw) return;
+
+    // Clean query string immediately while preserving hash
+    const cleanUrl = `${window.location.pathname}${window.location.hash || '#wellness'}`;
+    history.replaceState(null, '', cleanUrl);
+
+    if (err) {
+      showToast('Could not connect Strava. Please try again or paste an activity link.');
+      return;
+    }
+
+    try {
+      const b64 = syncRaw.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+      const parsed = JSON.parse(atob(padded));
+      const patch = {
+        services: { strava: true },
+        stravaAthlete: parsed.athleteName || 'Strava Athlete',
+      };
+      if (parsed.activity) {
+        patch.latestActivity = parsed.activity;
+      }
+      const updated = await HezziAuth.saveWellness(patch);
+      currentSession = updated;
+      renderWellnessSnapshot(updated);
+      renderWellnessServices(updated);
+      showToast(parsed.activity ? 'Latest Strava activity synced privately!' : 'Strava connected.');
+    } catch {
+      showToast('Strava connected, but could not save the activity summary.');
+    }
+  }
+
+  document.getElementById('wellnessUpdateMetricsBtn')?.addEventListener('click', () => openServiceModal(''));
+
+  document.getElementById('wellnessServicesGrid')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-connect-service]');
+    if (!btn) return;
+    openServiceModal(btn.dataset.connectService || '');
+  });
+
+  document.getElementById('stravaOAuthLaunchBtn')?.addEventListener('click', () => {
+    window.location.href = '/api/strava?action=connect';
+  });
+
+  document.getElementById('weightUnitToggle')?.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-weight-unit]');
+    if (!btn) return;
+    const unit = btn.dataset.weightUnit === 'kg' ? 'kg' : 'lbs';
+    if (unit === preferredWeightUnit) return;
+    preferredWeightUnit = unit;
+    renderWellnessSnapshot(currentSession);
+    if (currentSession?.wellness?.weightKg) {
+      try {
+        const updated = await HezziAuth.saveWellness({ weightUnit: unit });
+        currentSession = updated;
+      } catch {
+        // Non-blocking preference sync
+      }
+    }
+  });
+
+  document.getElementById('wellnessMetricsForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentSession) return;
+
+    const saveBtn = document.getElementById('wmSaveBtn');
+    const errBox = document.getElementById('wmErrorBox');
+    const errText = document.getElementById('wmErrorText');
+    errBox?.classList.add('hidden');
+
+    const svc = WELLNESS_SERVICES.find((s) => s.id === activeServiceId) || null;
+    const patch = {};
+    const nowIso = new Date().toISOString();
+
+    if (!svc || svc.groups.includes('vitals')) {
+      const rhrRaw = document.getElementById('wmRhr').value.trim();
+      const sleepRaw = document.getElementById('wmSleep').value.trim();
+      if (rhrRaw !== '') {
+        const rhr = Number(rhrRaw);
+        if (!Number.isFinite(rhr) || rhr < 30 || rhr > 140) {
+          errText.textContent = 'Enter a resting heart rate between 30 and 140 bpm.';
+          errBox?.classList.remove('hidden');
+          return;
+        }
+        patch.restingHr = Math.round(rhr);
+      }
+      if (sleepRaw !== '') {
+        const sleep = Number(sleepRaw);
+        if (!Number.isFinite(sleep) || sleep < 1 || sleep > 16) {
+          errText.textContent = 'Enter average sleep between 1 and 16 hours.';
+          errBox?.classList.remove('hidden');
+          return;
+        }
+        patch.avgSleepHrs = Number(sleep.toFixed(1));
+      }
+      if (rhrRaw !== '' || sleepRaw !== '') patch.vitalsUpdatedAt = nowIso;
+    }
+
+    if (!svc || svc.groups.includes('weight')) {
+      const wRaw = document.getElementById('wmWeight').value.trim();
+      const wUnit = document.getElementById('wmWeightUnit').value === 'kg' ? 'kg' : 'lbs';
+      patch.weightUnit = wUnit;
+      preferredWeightUnit = wUnit;
+      if (wRaw !== '') {
+        const wNum = Number(wRaw);
+        if (!Number.isFinite(wNum) || wNum < 20 || wNum > 500) {
+          errText.textContent = 'Enter a valid weight reading.';
+          errBox?.classList.remove('hidden');
+          return;
+        }
+        patch.weightKg = Number((wUnit === 'kg' ? wNum : wNum / 2.20462262).toFixed(2));
+        patch.weightUpdatedAt = nowIso;
+      }
+    }
+
+    if (!svc || svc.groups.includes('activity')) {
+      const actName = document.getElementById('wmActName').value.trim();
+      const actDist = document.getElementById('wmActDist').value.trim();
+      const actDur = document.getElementById('wmActDur').value.trim();
+      const actUrl = document.getElementById('wmActUrl').value.trim();
+
+      if (actUrl && !/^https?:\/\//i.test(actUrl)) {
+        errText.textContent = 'Activity link must start with https:// or http://';
+        errBox?.classList.remove('hidden');
+        return;
+      }
+      if (actName || actDist || actDur || actUrl) {
+        patch.latestActivity = {
+          name: actName || 'Latest Activity',
+          distanceKm: actDist ? Number(Number(actDist).toFixed(2)) : 0,
+          duration: actDur,
+          url: actUrl,
+          date: nowIso.slice(0, 10),
+        };
+      }
+    }
+
+    if (svc) {
+      patch.services = { [svc.id]: Boolean(document.getElementById('servicePreferInput').checked) };
+    }
+
+    const origLabel = saveBtn.textContent;
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving…';
+
+    try {
+      const updated = await HezziAuth.saveWellness(patch);
+      currentSession = updated;
+      renderWellnessSnapshot(updated);
+      renderWellnessServices(updated);
+      closeModal('connectServiceModal');
+      showToast('Wellness snapshot saved privately.');
+    } catch (err) {
+      errText.textContent = err?.message || 'Could not save your metrics right now.';
+      errBox?.classList.remove('hidden');
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = origLabel;
     }
   });
 

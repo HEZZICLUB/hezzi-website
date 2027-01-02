@@ -415,10 +415,10 @@
           <div class="container">
             <div class="page-banner-inner">
               <div>
-                <span class="tag tag-yellow">Coming Soon</span>
+                <span class="tag tag-yellow">Personal Hub</span>
                 <h1 class="page-banner-title">Wellness</h1>
                 <p class="page-banner-desc">
-                  Your personalized wellness dashboard is on the way.
+                  Connect your health &amp; training apps, track key metrics, and view Daps received on your stories.
                 </p>
               </div>
             </div>
@@ -428,6 +428,84 @@
         <div class="section">
           <div class="container">
             <div class="wellness-grid">
+              <!-- Personal Health & Training Snapshot -->
+              <section id="wellnessSnapshotSection" class="panel wellness-snapshot-panel" aria-labelledby="wellnessSnapshotHeading">
+                <div class="wellness-section-head">
+                  <div>
+                    <span class="eyebrow">Private Snapshot</span>
+                    <h2 id="wellnessSnapshotHeading" class="wellness-daps-heading">Your Health &amp; Activity Metrics</h2>
+                    <p class="wellness-daps-sub">Saved privately to your HEZZI account — only visible to you. Sync via Strava or log numbers from your apps.</p>
+                  </div>
+                  <div class="wellness-snapshot-actions">
+                    <div class="weight-unit-toggle" id="weightUnitToggle" role="group" aria-label="Weight unit">
+                      <button type="button" class="weight-unit-btn is-active" data-weight-unit="lbs">lbs</button>
+                      <button type="button" class="weight-unit-btn" data-weight-unit="kg">kg</button>
+                    </div>
+                    <button type="button" id="wellnessUpdateMetricsBtn" class="btn btn-primary btn-sm">Update Metrics</button>
+                  </div>
+                </div>
+
+                <div class="wellness-kpi-grid">
+                  <article class="wellness-kpi-card">
+                    <div class="wellness-kpi-top">
+                      <span class="wellness-kpi-label">Resting Heart Rate</span>
+                      <span id="kpiRhrSource" class="wellness-kpi-source">Google Health / Garmin</span>
+                    </div>
+                    <div class="wellness-kpi-value-row">
+                      <span id="kpiRhrVal" class="wellness-kpi-val">—</span>
+                      <span class="wellness-kpi-unit">bpm</span>
+                    </div>
+                    <p id="kpiRhrMeta" class="wellness-kpi-meta">Not logged yet</p>
+                  </article>
+
+                  <article class="wellness-kpi-card">
+                    <div class="wellness-kpi-top">
+                      <span class="wellness-kpi-label">Average Sleep</span>
+                      <span id="kpiSleepSource" class="wellness-kpi-source">Apple Health / Garmin</span>
+                    </div>
+                    <div class="wellness-kpi-value-row">
+                      <span id="kpiSleepVal" class="wellness-kpi-val">—</span>
+                      <span class="wellness-kpi-unit">hrs / night</span>
+                    </div>
+                    <p id="kpiSleepMeta" class="wellness-kpi-meta">Not logged yet</p>
+                  </article>
+
+                  <article class="wellness-kpi-card">
+                    <div class="wellness-kpi-top">
+                      <span class="wellness-kpi-label">Body Weight</span>
+                      <span id="kpiWeightSource" class="wellness-kpi-source">Wyze Smart Scale</span>
+                    </div>
+                    <div class="wellness-kpi-value-row">
+                      <span id="kpiWeightVal" class="wellness-kpi-val">—</span>
+                      <span id="kpiWeightUnit" class="wellness-kpi-unit">lbs</span>
+                    </div>
+                    <p id="kpiWeightMeta" class="wellness-kpi-meta">Not logged yet</p>
+                  </article>
+
+                  <article class="wellness-kpi-card wellness-kpi-card--activity">
+                    <div class="wellness-kpi-top">
+                      <span class="wellness-kpi-label">Latest Activity</span>
+                      <span class="wellness-kpi-source wellness-kpi-source--strava">Strava</span>
+                    </div>
+                    <div id="kpiActivityTitle" class="wellness-kpi-activity-title">No activity synced yet</div>
+                    <div id="kpiActivityStats" class="wellness-kpi-meta">Connect Strava or paste an activity link</div>
+                    <a id="kpiActivityLink" href="#" target="_blank" rel="noopener noreferrer" class="wellness-kpi-strava-link hidden">View on Strava ↗</a>
+                  </article>
+                </div>
+              </section>
+
+              <!-- Connected Services Hub -->
+              <section id="wellnessServicesSection" class="panel wellness-services-panel" aria-labelledby="wellnessServicesHeading">
+                <div class="wellness-section-head">
+                  <div>
+                    <span class="eyebrow">Integrations</span>
+                    <h2 id="wellnessServicesHeading" class="wellness-daps-heading">Connected Services</h2>
+                    <p class="wellness-daps-sub">Link the platforms you already use to pull or log your key wellness metrics.</p>
+                  </div>
+                </div>
+                <div id="wellnessServicesGrid" class="wellness-services-grid"></div>
+              </section>
+
               <section id="wellnessDapsSection" class="panel wellness-daps-panel" aria-labelledby="wellnessDapsHeading">
                 <div class="wellness-daps-head">
                   <div class="wellness-daps-title-wrap">
@@ -1251,6 +1329,96 @@
             <strong>Flag submitted privately.</strong> Our team at <code>info@hezziclub.com</code> has been notified to review this.
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: Connect Service / Update Health Snapshot
+       ======================================================================== -->
+  <div id="connectServiceModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="connectServiceTitle">
+    <div class="modal modal--narrow">
+      <button type="button" class="modal-close" data-close-modal="connectServiceModal" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="modal-content">
+        <div class="service-modal-head">
+          <span id="serviceModalDot" class="service-modal-dot" aria-hidden="true"></span>
+          <span id="serviceModalBadge" class="eyebrow">Connected Service</span>
+        </div>
+        <h2 id="connectServiceTitle" class="modal-title">Update Wellness Snapshot</h2>
+        <div id="serviceModalStatusBox" class="service-modal-note hidden"></div>
+
+        <div id="serviceModalStravaOAuth" class="service-oauth-box hidden">
+          <button type="button" id="stravaOAuthLaunchBtn" class="btn btn-strava">Connect with Strava ↗</button>
+          <p class="service-oauth-hint">Uses read-only OAuth to pull your latest Strava activity summary into your private dashboard.</p>
+        </div>
+
+        <form id="wellnessMetricsForm" class="auth-form">
+          <div id="metricGroupVitals" class="service-form-grid">
+            <div class="field">
+              <label for="wmRhr">Resting Heart Rate (bpm)</label>
+              <input id="wmRhr" type="number" class="input" min="30" max="140" step="1" placeholder="e.g. 54">
+            </div>
+            <div class="field">
+              <label for="wmSleep">Avg Sleep (hrs / night)</label>
+              <input id="wmSleep" type="number" class="input" min="1" max="16" step="0.1" placeholder="e.g. 7.5">
+            </div>
+          </div>
+
+          <div id="metricGroupWeight" class="service-form-grid">
+            <div class="field">
+              <label for="wmWeight">Weight</label>
+              <input id="wmWeight" type="number" class="input" min="20" max="500" step="0.1" placeholder="e.g. 172.5">
+            </div>
+            <div class="field">
+              <label for="wmWeightUnit">Unit</label>
+              <select id="wmWeightUnit" class="select">
+                <option value="lbs">lbs</option>
+                <option value="kg">kg</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="metricGroupActivity" class="service-activity-fields">
+            <div class="field">
+              <label for="wmActName">Latest Strava Activity Title</label>
+              <input id="wmActName" type="text" class="input" maxlength="100" placeholder="e.g. Morning Tempo Run">
+            </div>
+            <div class="service-form-grid">
+              <div class="field">
+                <label for="wmActDist">Distance (km)</label>
+                <input id="wmActDist" type="number" class="input" min="0" max="500" step="0.01" placeholder="e.g. 10.2">
+              </div>
+              <div class="field">
+                <label for="wmActDur">Duration</label>
+                <input id="wmActDur" type="text" class="input" maxlength="24" placeholder="e.g. 52m 10s">
+              </div>
+            </div>
+            <div class="field">
+              <label for="wmActUrl">Strava Activity Link (optional)</label>
+              <input id="wmActUrl" type="url" class="input" placeholder="https://www.strava.com/activities/...">
+            </div>
+          </div>
+
+          <label id="servicePreferWrap" class="service-prefer-check hidden">
+            <input type="checkbox" id="servicePreferInput">
+            <span id="servicePreferLabel">Mark this service as connected on my dashboard</span>
+          </label>
+
+          <div id="wmErrorBox" class="alert alert-error hidden" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="wmErrorText">Could not save your metrics right now.</span>
+          </div>
+
+          <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline" data-close-modal="connectServiceModal">Cancel</button>
+            <button type="submit" id="wmSaveBtn" class="btn btn-primary">Save Privately</button>
+          </div>
+          <p class="birthday-note" style="margin-top: 4px;">
+            Stored privately inside your HEZZI account profile — never shared publicly or sent to Google Sheets.
+          </p>
+        </form>
       </div>
     </div>
   </div>
