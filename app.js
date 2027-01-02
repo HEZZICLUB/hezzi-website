@@ -139,6 +139,9 @@
     wellnessDapsLoaded = false;
     wellnessDapsLastError = '';
     wellnessDapsNeedsScriptUpdate = false;
+    ghNeedsReconnect = false;
+    ghAutoSyncInFlight = false;
+    ghAutoSyncAttemptedFor = '';
     appShell.classList.add('hidden');
     authScreen.classList.remove('hidden');
     closeAllModals();
@@ -243,6 +246,7 @@
 
     if (target === 'wellness') {
       loadWellnessDaps();
+      maybeAutoSyncGoogleHealth(currentSession);
     }
 
     closeMobileDrawer();
@@ -2356,8 +2360,37 @@
   });
 
   // ---- Wellness Dashboard: Google Health & Health Snapshot ----
+  const GH_AUTO_SYNC_INTERVAL_MS = 24 * 60 * 60 * 1000;
   let googleHealthConfigured = false;
+  let ghNeedsReconnect = false;
+  let ghAutoSyncInFlight = false;
+  let ghAutoSyncAttemptedFor = '';
   let preferredWeightUnit = 'lbs';
+
+  function buildGoogleHealthPatch(parsed) {
+    const syncedAt = parsed?.connectedAt || new Date().toISOString();
+    const patch = {
+      services: { google_health: true },
+      googleHealthSyncedAt: syncedAt,
+    };
+    if (Number(parsed?.restingHr) > 0) {
+      patch.restingHr = Number(parsed.restingHr);
+      patch.vitalsUpdatedAt = parsed.vitalsUpdatedAt || syncedAt;
+    }
+    if (Number(parsed?.avgSleepHrs) > 0) {
+      patch.avgSleepHrs = Number(parsed.avgSleepHrs);
+      if (Number(parsed.sleepNights) > 0) patch.sleepNights = Number(parsed.sleepNights);
+      patch.vitalsUpdatedAt = parsed.vitalsUpdatedAt || syncedAt;
+    }
+    if (Number(parsed?.weightKg) > 0) {
+      patch.weightKg = Number(parsed.weightKg);
+      patch.weightUpdatedAt = parsed.weightUpdatedAt || syncedAt;
+    }
+    if (parsed?.latestActivity && parsed.latestActivity.name) {
+      patch.latestActivity = parsed.latestActivity;
+    }
+    return patch;
+  }
 
   function getWeightDisplay(wellness, unit) {
     const kg = Number(wellness?.weightKg);
@@ -2450,11 +2483,15 @@
     const w = session?.wellness && typeof session.wellness === 'object' ? session.wellness : {};
     const connected = Boolean(w.services?.google_health);
 
-    if (connected) {
+    if (connected && ghNeedsReconnect) {
+      pill.textContent = 'Reconnect Needed';
+      pill.className = 'service-status-pill is-warn';
+      primaryBtn.textContent = 'Reconnect Google Health';
+    } else if (connected) {
       const syncDate = formatShortDapDate(w.googleHealthSyncedAt || w.updatedAt);
-      pill.textContent = syncDate ? `Synced ${syncDate} ✓` : 'Connected ✓';
+      pill.textContent = syncDate ? `Synced ${syncDate} · Daily Auto-Sync` : 'Connected · Daily Auto-Sync';
       pill.className = 'service-status-pill is-connected';
-      primaryBtn.textContent = googleHealthConfigured ? 'Sync Google Health' : 'Manage Google Health';
+      primaryBtn.textContent = googleHealthConfigured ? 'Sync Now' : 'Manage Google Health';
     } else if (googleHealthConfigured) {
       pill.textContent = 'OAuth v4 Live';
       pill.className = 'service-status-pill is-gh';
@@ -2469,22 +2506,33 @@
   function openWellnessMetricsModal(showGhNotice = false) {
     if (!currentSession) return;
     const w = currentSession.wellness && typeof currentSession.wellness === 'object' ? currentSession.wellness : {};
+    const isConnected = Boolean(w.services?.google_health);
 
     const titleEl = document.getElementById('connectServiceTitle');
     const badgeEl = document.getElementById('serviceModalBadge');
     const dotEl = document.getElementById('serviceModalDot');
     const statusBox = document.getElementById('serviceModalStatusBox');
     const oauthBox = document.getElementById('serviceModalGhOAuth');
+    const disconnectBtn = document.getElementById('ghDisconnectBtn');
+    const launchBtn = document.getElementById('ghOAuthLaunchBtn');
     const errBox = document.getElementById('wmErrorBox');
 
     errBox?.classList.add('hidden');
     if (dotEl) dotEl.style.background = '#34A853';
     if (badgeEl) badgeEl.textContent = 'Google Health';
+    if (launchBtn) {
+      launchBtn.textContent = isConnected
+        ? (ghNeedsReconnect ? 'Reconnect with Google Health ↗' : 'Re-sync with Google Health ↗')
+        : 'Connect with Google Health ↗';
+    }
+    if (disconnectBtn) {
+      disconnectBtn.classList.toggle('hidden', !isConnected);
+    }
 
     if (showGhNotice) {
       titleEl.textContent = 'Connect Google Health';
       if (googleHealthConfigured) {
-        statusBox.textContent = 'Click below to authorize read-only Google Health access and pull your resting HR, 7-night average sleep, weight, and latest workout. You can also update any number manually.';
+        statusBox.textContent = 'Authorize read-only Google Health access to pull your resting HR, 7-night average sleep, weight, and latest workout. Once connected, metrics auto-sync daily when you visit.';
       } else {
         statusBox.textContent = 'Live Google Health OAuth v4 is wired up and ready to turn on. Once GOOGLE_HEALTH_CLIENT_ID and GOOGLE_HEALTH_CLIENT_SECRET are added in Vercel (free up to 100 test users), 1-click syncing activates automatically. In the meantime, you can log your metrics manually below.';
       }
@@ -2515,6 +2563,49 @@
     document.getElementById('connectServiceModal')?.classList.remove('hidden');
   }
 
+  async function maybeAutoSyncGoogleHealth(session) {
+    if (!session || !googleHealthConfigured || ghAutoSyncInFlight || ghNeedsReconnect) return;
+    if (window.location.search.includes('gh_sync=') || window.location.search.includes('gh_error=')) return;
+    if (ghAutoSyncAttemptedFor === session.id) return;
+
+    const w = session.wellness && typeof session.wellness === 'object' ? session.wellness : {};
+    if (!w.services?.google_health) return;
+
+    const lastSyncMs = Date.parse(w.googleHealthSyncedAt || '') || 0;
+    if (lastSyncMs > 0 && Date.now() - lastSyncMs < GH_AUTO_SYNC_INTERVAL_MS) return;
+
+    ghAutoSyncInFlight = true;
+    ghAutoSyncAttemptedFor = session.id;
+
+    try {
+      const res = await fetch('/api/google-health?action=autosync', {
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' },
+      });
+      const data = await res.json().catch(() => null);
+
+      if (res.status === 401 || data?.needsReconnect) {
+        ghNeedsReconnect = true;
+        renderGoogleHealthCard(currentSession);
+        return;
+      }
+
+      if (res.ok && data?.ok && data.summary) {
+        const patch = buildGoogleHealthPatch(data.summary);
+        const updated = await HezziAuth.saveWellness(patch);
+        currentSession = updated;
+        ghNeedsReconnect = false;
+        renderWellnessSnapshot(updated);
+        renderGoogleHealthCard(updated);
+        showToast('Google Health auto-synced for today.');
+      }
+    } catch {
+      // Non-blocking background sync — leave existing snapshot untouched
+    } finally {
+      ghAutoSyncInFlight = false;
+    }
+  }
+
   async function checkGoogleHealthStatus() {
     try {
       const res = await fetch('/api/google-health?action=status', { headers: { Accept: 'application/json' } });
@@ -2522,6 +2613,9 @@
       if (res.ok && data?.ok) {
         googleHealthConfigured = Boolean(data.configured);
         renderGoogleHealthCard(currentSession);
+        if (googleHealthConfigured) {
+          maybeAutoSyncGoogleHealth(currentSession);
+        }
       }
     } catch {
       // Static preview or offline
@@ -2533,6 +2627,9 @@
     const err = params.get('gh_error');
     const syncRaw = params.get('gh_sync');
     if (!err && !syncRaw) return;
+
+    ghAutoSyncAttemptedFor = currentSession?.id || '__callback__';
+    ghNeedsReconnect = false;
 
     const cleanUrl = `${window.location.pathname}${window.location.hash || '#wellness'}`;
     history.replaceState(null, '', cleanUrl);
@@ -2546,29 +2643,11 @@
       const b64 = syncRaw.replace(/-/g, '+').replace(/_/g, '/');
       const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
       const parsed = JSON.parse(atob(padded));
-      const patch = {
-        services: { google_health: true },
-        googleHealthSyncedAt: parsed.connectedAt || new Date().toISOString(),
-      };
-      if (Number(parsed.restingHr) > 0) {
-        patch.restingHr = Number(parsed.restingHr);
-        patch.vitalsUpdatedAt = parsed.vitalsUpdatedAt || patch.googleHealthSyncedAt;
-      }
-      if (Number(parsed.avgSleepHrs) > 0) {
-        patch.avgSleepHrs = Number(parsed.avgSleepHrs);
-        if (Number(parsed.sleepNights) > 0) patch.sleepNights = Number(parsed.sleepNights);
-        patch.vitalsUpdatedAt = parsed.vitalsUpdatedAt || patch.googleHealthSyncedAt;
-      }
-      if (Number(parsed.weightKg) > 0) {
-        patch.weightKg = Number(parsed.weightKg);
-        patch.weightUpdatedAt = parsed.weightUpdatedAt || patch.googleHealthSyncedAt;
-      }
-      if (parsed.latestActivity && parsed.latestActivity.name) {
-        patch.latestActivity = parsed.latestActivity;
-      }
+      const patch = buildGoogleHealthPatch(parsed);
 
       const updated = await HezziAuth.saveWellness(patch);
       currentSession = updated;
+      ghAutoSyncAttemptedFor = updated?.id || ghAutoSyncAttemptedFor;
       renderWellnessSnapshot(updated);
       renderGoogleHealthCard(updated);
       showToast('Google Health metrics synced privately!');
@@ -2590,6 +2669,26 @@
 
   document.getElementById('ghOAuthLaunchBtn')?.addEventListener('click', () => {
     window.location.href = '/api/google-health?action=connect';
+  });
+
+  document.getElementById('ghDisconnectBtn')?.addEventListener('click', async () => {
+    if (!currentSession) return;
+    try {
+      await fetch('/api/google-health?action=disconnect', { credentials: 'same-origin' });
+    } catch {
+      // Best-effort cookie clear
+    }
+    try {
+      const updated = await HezziAuth.saveWellness({ services: { google_health: false } });
+      currentSession = updated;
+      ghNeedsReconnect = false;
+      ghAutoSyncAttemptedFor = '';
+      renderGoogleHealthCard(updated);
+      closeModal('connectServiceModal');
+      showToast('Google Health disconnected.');
+    } catch {
+      showToast('Could not update connection status right now.');
+    }
   });
 
   document.getElementById('weightUnitToggle')?.addEventListener('click', async (e) => {

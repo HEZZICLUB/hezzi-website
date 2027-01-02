@@ -434,7 +434,7 @@
                   <div>
                     <span class="eyebrow">Private Snapshot</span>
                     <h2 id="wellnessSnapshotHeading" class="wellness-daps-heading">Your Health &amp; Activity Metrics</h2>
-                    <p class="wellness-daps-sub">Saved privately to your HEZZI account — only visible to you. Pull straight from Google Health or update manually.</p>
+                    <p class="wellness-daps-sub">Saved privately to your HEZZI account — only visible to you.</p>
                   </div>
                   <div class="wellness-snapshot-actions">
                     <div class="weight-unit-toggle" id="weightUnitToggle" role="group" aria-label="Weight unit">
@@ -449,7 +449,6 @@
                   <article class="wellness-kpi-card">
                     <div class="wellness-kpi-top">
                       <span class="wellness-kpi-label">Resting Heart Rate</span>
-                      <span id="kpiRhrSource" class="wellness-kpi-source">Google Health</span>
                     </div>
                     <div class="wellness-kpi-value-row">
                       <span id="kpiRhrVal" class="wellness-kpi-val">—</span>
@@ -461,7 +460,6 @@
                   <article class="wellness-kpi-card">
                     <div class="wellness-kpi-top">
                       <span class="wellness-kpi-label">Average Sleep</span>
-                      <span id="kpiSleepSource" class="wellness-kpi-source">Google Health</span>
                     </div>
                     <div class="wellness-kpi-value-row">
                       <span id="kpiSleepVal" class="wellness-kpi-val">—</span>
@@ -473,7 +471,6 @@
                   <article class="wellness-kpi-card">
                     <div class="wellness-kpi-top">
                       <span class="wellness-kpi-label">Body Weight</span>
-                      <span id="kpiWeightSource" class="wellness-kpi-source">Google Health</span>
                     </div>
                     <div class="wellness-kpi-value-row">
                       <span id="kpiWeightVal" class="wellness-kpi-val">—</span>
@@ -485,7 +482,6 @@
                   <article class="wellness-kpi-card wellness-kpi-card--activity">
                     <div class="wellness-kpi-top">
                       <span class="wellness-kpi-label">Latest Workout</span>
-                      <span id="kpiActivitySource" class="wellness-kpi-source">Google Health</span>
                     </div>
                     <div id="kpiActivityTitle" class="wellness-kpi-activity-title">No workout synced yet</div>
                     <div id="kpiActivityStats" class="wellness-kpi-meta">Connect Google Health or log your session</div>
@@ -509,7 +505,7 @@
                         <span id="ghStatusPill" class="service-status-pill is-gh">OAuth v4 Ready</span>
                       </div>
                       <p class="wellness-daps-sub">
-                        Live read-only sync for your <strong>resting heart rate</strong>, <strong>7-night average sleep</strong>, <strong>body weight</strong>, and <strong>latest workout</strong> (including basketball, runs, and hikes). Tokens are discarded immediately after syncing.
+                        Live read-only sync for your <strong>resting heart rate</strong>, <strong>7-night average sleep</strong>, <strong>body weight</strong>, and <strong>latest workout</strong> (including basketball, runs, and hikes). Auto-syncs daily when you visit using an encrypted HttpOnly cookie — disconnect anytime.
                       </p>
                       <div class="gh-feature-chips" aria-label="Synced metrics">
                         <span class="gh-chip">Resting HR</span>
@@ -1370,8 +1366,11 @@
         <div id="serviceModalStatusBox" class="service-modal-note hidden"></div>
 
         <div id="serviceModalGhOAuth" class="service-oauth-box service-oauth-box--gh hidden">
-          <button type="button" id="ghOAuthLaunchBtn" class="btn btn-gh">Connect with Google Health ↗</button>
-          <p class="service-oauth-hint">Uses official read-only Google OAuth to pull your resting HR, 7-night average sleep, body weight, and latest workout. Access tokens are discarded immediately after syncing.</p>
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <button type="button" id="ghOAuthLaunchBtn" class="btn btn-gh">Connect with Google Health ↗</button>
+            <button type="button" id="ghDisconnectBtn" class="btn btn-outline btn-sm hidden">Disconnect</button>
+          </div>
+          <p class="service-oauth-hint">Uses official read-only Google OAuth to pull your resting HR, 7-night average sleep, body weight, and latest workout. Auto-syncs daily when you visit using an encrypted HttpOnly cookie — disconnect anytime.</p>
         </div>
 
         <form id="wellnessMetricsForm" class="auth-form">

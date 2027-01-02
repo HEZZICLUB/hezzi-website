@@ -4160,6 +4160,12 @@ a {
   color: var(--strava);
 }
 
+.service-status-pill.is-warn {
+  background: rgba(217, 119, 6, 0.12);
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #92400e;
+}
+
 .service-card-desc {
   font-size: 12.5px;
   color: var(--text-secondary);

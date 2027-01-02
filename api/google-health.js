@@ -150,6 +150,135 @@ function sortNewestFirst(points) {
   });
 }
 
+const RT_COOKIE_NAME = 'hezzi_gh_rt';
+const RT_COOKIE_MAX_AGE = 30 * 24 * 60 * 60; // 30 days (Testing-mode Google tokens expire after 7 days)
+
+function getCookieCipherKey(clientSecret) {
+  const seed = String(process.env.TOKEN_ENCRYPTION_KEY || `hezzi-gh-cookie-v1:${clientSecret}`);
+  return crypto.createHash('sha256').update(seed, 'utf8').digest();
+}
+
+function sealSecret(plainText, clientSecret) {
+  const key = getCookieCipherKey(clientSecret);
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const encrypted = Buffer.concat([cipher.update(String(plainText), 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `${iv.toString('base64url')}.${tag.toString('base64url')}.${encrypted.toString('base64url')}`;
+}
+
+function unsealSecret(sealed, clientSecret) {
+  try {
+    const parts = String(sealed || '').split('.');
+    if (parts.length !== 3) return null;
+    const iv = Buffer.from(parts[0], 'base64url');
+    const tag = Buffer.from(parts[1], 'base64url');
+    const ciphertext = Buffer.from(parts[2], 'base64url');
+    const key = getCookieCipherKey(clientSecret);
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+    decipher.setAuthTag(tag);
+    return Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString('utf8');
+  } catch {
+    return null;
+  }
+}
+
+function buildCookieHeader(name, value, maxAge, isSecure) {
+  const parts = [
+    `${name}=${encodeURIComponent(value)}`,
+    'Path=/api/google-health',
+    'HttpOnly',
+    'SameSite=Lax',
+    `Max-Age=${maxAge}`,
+  ];
+  if (isSecure) parts.push('Secure');
+  return parts.join('; ');
+}
+
+function appendSetCookie(res, cookieStr) {
+  const prev = res.getHeader?.('Set-Cookie');
+  if (!prev) {
+    res.setHeader('Set-Cookie', cookieStr);
+  } else if (Array.isArray(prev)) {
+    res.setHeader('Set-Cookie', [...prev, cookieStr]);
+  } else {
+    res.setHeader('Set-Cookie', [prev, cookieStr]);
+  }
+}
+
+async function fetchGoogleHealthSummary(accessToken) {
+  const [rhrPoints, sleepPoints, weightPoints, exercisePoints] = await Promise.all([
+    fetchDataPoints(accessToken, 'daily-resting-heart-rate', 7),
+    fetchDataPoints(accessToken, 'sleep', 7),
+    fetchDataPoints(accessToken, 'weight', 5),
+    fetchDataPoints(accessToken, 'exercise', 5),
+  ]);
+
+  const summary = {
+    connectedAt: new Date().toISOString(),
+    source: 'google_health',
+  };
+
+  // Resting Heart Rate (latest bpm)
+  const latestRhr = sortNewestFirst(rhrPoints)[0];
+  const bpm =
+    latestRhr?.dailyRestingHeartRate?.beatsPerMinute ??
+    latestRhr?.dailyRestingHeartRate?.bpm ??
+    latestRhr?.beatsPerMinute;
+  if (Number.isFinite(Number(bpm)) && Number(bpm) >= 30 && Number(bpm) <= 140) {
+    summary.restingHr = Math.round(Number(bpm));
+    summary.vitalsUpdatedAt = summary.connectedAt;
+  }
+
+  // Average Sleep (mean hours across recent up to 7 nights)
+  const sleepHours = sleepPoints
+    .map((pt) => {
+      const s = pt?.sleep || pt;
+      const minsAsleep = Number(s?.minutesAsleep || s?.totalMinutesAsleep || 0);
+      if (minsAsleep > 0) return minsAsleep / 60;
+      const secs = getIntervalSeconds(s?.interval || pt?.interval);
+      return secs > 0 ? secs / 3600 : 0;
+    })
+    .filter((h) => h >= 1 && h <= 16);
+  if (sleepHours.length) {
+    const avg = sleepHours.reduce((a, b) => a + b, 0) / sleepHours.length;
+    summary.avgSleepHrs = Number(avg.toFixed(1));
+    summary.sleepNights = sleepHours.length;
+    summary.vitalsUpdatedAt = summary.connectedAt;
+  }
+
+  // Body Weight (latest reading normalized to kg)
+  const latestWeight = sortNewestFirst(weightPoints)[0];
+  const wObj = latestWeight?.weight || latestWeight;
+  const grams = Number(wObj?.weightGrams ?? wObj?.grams ?? 0);
+  const directKg = Number(wObj?.weightKg ?? wObj?.kilograms ?? 0);
+  const weightKg = grams > 0 ? grams / 1000 : directKg;
+  if (Number.isFinite(weightKg) && weightKg >= 20 && weightKg <= 300) {
+    summary.weightKg = Number(weightKg.toFixed(2));
+    summary.weightUpdatedAt = summary.connectedAt;
+  }
+
+  // Latest Workout / Exercise (basketball, run, hike, etc.)
+  const latestEx = sortNewestFirst(exercisePoints)[0];
+  if (latestEx) {
+    const ex = latestEx?.exercise || latestEx;
+    const name = String(ex?.displayName || prettyExerciseType(ex?.exerciseType || ex?.type)).slice(0, 100);
+    const secs = getIntervalSeconds(ex?.interval || latestEx?.interval);
+    const distMeters = Number(ex?.distanceMeters ?? ex?.metrics?.distanceMeters ?? 0);
+    const dateStr = extractPointTimestamp(latestEx).slice(0, 10);
+    summary.latestActivity = {
+      name,
+      distanceKm: distMeters > 0 ? Number((distMeters / 1000).toFixed(2)) : 0,
+      duration: formatDuration(secs),
+      date: dateStr,
+      url: '',
+      source: 'Google Health',
+    };
+  }
+
+  return summary;
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
@@ -168,6 +297,57 @@ module.exports = async function handler(req, res) {
   const baseUrl = getSafeBaseUrl(req);
   const redirectUri = `${baseUrl}/api/google-health?action=callback`;
   const isSecure = baseUrl.startsWith('https://');
+
+  if (action === 'disconnect') {
+    res.setHeader('Set-Cookie', buildCookieHeader(RT_COOKIE_NAME, '', 0, isSecure));
+    return res.status(200).json({ ok: true });
+  }
+
+  if (action === 'autosync') {
+    if (!configured) {
+      return res.status(503).json({ ok: false, configured: false, needsReconnect: false });
+    }
+    const cookies = parseCookies(req.headers.cookie);
+    const sealed = cookies[RT_COOKIE_NAME];
+    const refreshToken = sealed ? unsealSecret(sealed, clientSecret) : null;
+    if (!refreshToken) {
+      res.setHeader('Set-Cookie', buildCookieHeader(RT_COOKIE_NAME, '', 0, isSecure));
+      return res.status(401).json({ ok: false, needsReconnect: true });
+    }
+
+    try {
+      const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: clientId,
+          client_secret: clientSecret,
+          refresh_token: refreshToken,
+          grant_type: 'refresh_token',
+        }).toString(),
+      });
+
+      const tokenData = await tokenRes.json().catch(() => null);
+      if (!tokenRes.ok || !tokenData?.access_token) {
+        if (tokenData?.error === 'invalid_grant' || tokenRes.status === 400 || tokenRes.status === 401) {
+          res.setHeader('Set-Cookie', buildCookieHeader(RT_COOKIE_NAME, '', 0, isSecure));
+          return res.status(401).json({ ok: false, needsReconnect: true });
+        }
+        return res.status(502).json({ ok: false, needsReconnect: false });
+      }
+
+      if (tokenData.refresh_token) {
+        const nextSealed = sealSecret(tokenData.refresh_token, clientSecret);
+        res.setHeader('Set-Cookie', buildCookieHeader(RT_COOKIE_NAME, nextSealed, RT_COOKIE_MAX_AGE, isSecure));
+      }
+
+      const summary = await fetchGoogleHealthSummary(tokenData.access_token);
+      return res.status(200).json({ ok: true, summary });
+    } catch (err) {
+      console.error('Google Health autosync error:', err?.message);
+      return res.status(502).json({ ok: false, needsReconnect: false });
+    }
+  }
 
   if (action === 'connect') {
     if (!configured) {
@@ -195,7 +375,7 @@ module.exports = async function handler(req, res) {
     authUrl.searchParams.set('redirect_uri', redirectUri);
     authUrl.searchParams.set('response_type', 'code');
     authUrl.searchParams.set('scope', SCOPES.join(' '));
-    authUrl.searchParams.set('access_type', 'online');
+    authUrl.searchParams.set('access_type', 'offline');
     authUrl.searchParams.set('prompt', 'consent');
     authUrl.searchParams.set('state', state);
 
@@ -205,8 +385,7 @@ module.exports = async function handler(req, res) {
   }
 
   if (action === 'callback') {
-    const clearCookie = `hezzi_gh_state=; Path=/api/google-health; HttpOnly; SameSite=Lax; Max-Age=0${isSecure ? '; Secure' : ''}`;
-    res.setHeader('Set-Cookie', clearCookie);
+    appendSetCookie(res, buildCookieHeader('hezzi_gh_state', '', 0, isSecure));
 
     const errParam = String(req.query?.error || '').trim();
     if (errParam) {
@@ -252,78 +431,12 @@ module.exports = async function handler(req, res) {
         return res.end();
       }
 
-      const accessToken = tokenData.access_token;
-
-      // Pull all 4 key engagement types in parallel; tolerate partial consent
-      const [rhrPoints, sleepPoints, weightPoints, exercisePoints] = await Promise.all([
-        fetchDataPoints(accessToken, 'daily-resting-heart-rate', 7),
-        fetchDataPoints(accessToken, 'sleep', 7),
-        fetchDataPoints(accessToken, 'weight', 5),
-        fetchDataPoints(accessToken, 'exercise', 5),
-      ]);
-
-      const summary = {
-        connectedAt: new Date().toISOString(),
-        source: 'google_health',
-      };
-
-      // Resting Heart Rate (latest bpm)
-      const latestRhr = sortNewestFirst(rhrPoints)[0];
-      const bpm =
-        latestRhr?.dailyRestingHeartRate?.beatsPerMinute ??
-        latestRhr?.dailyRestingHeartRate?.bpm ??
-        latestRhr?.beatsPerMinute;
-      if (Number.isFinite(Number(bpm)) && Number(bpm) >= 30 && Number(bpm) <= 140) {
-        summary.restingHr = Math.round(Number(bpm));
-        summary.vitalsUpdatedAt = summary.connectedAt;
+      if (tokenData.refresh_token) {
+        const sealedRt = sealSecret(tokenData.refresh_token, clientSecret);
+        appendSetCookie(res, buildCookieHeader(RT_COOKIE_NAME, sealedRt, RT_COOKIE_MAX_AGE, isSecure));
       }
 
-      // Average Sleep (mean hours across recent up to 7 nights)
-      const sleepHours = sleepPoints
-        .map((pt) => {
-          const s = pt?.sleep || pt;
-          const minsAsleep = Number(s?.minutesAsleep || s?.totalMinutesAsleep || 0);
-          if (minsAsleep > 0) return minsAsleep / 60;
-          const secs = getIntervalSeconds(s?.interval || pt?.interval);
-          return secs > 0 ? secs / 3600 : 0;
-        })
-        .filter((h) => h >= 1 && h <= 16);
-      if (sleepHours.length) {
-        const avg = sleepHours.reduce((a, b) => a + b, 0) / sleepHours.length;
-        summary.avgSleepHrs = Number(avg.toFixed(1));
-        summary.sleepNights = sleepHours.length;
-        summary.vitalsUpdatedAt = summary.connectedAt;
-      }
-
-      // Body Weight (latest reading normalized to kg)
-      const latestWeight = sortNewestFirst(weightPoints)[0];
-      const wObj = latestWeight?.weight || latestWeight;
-      const grams = Number(wObj?.weightGrams ?? wObj?.grams ?? 0);
-      const directKg = Number(wObj?.weightKg ?? wObj?.kilograms ?? 0);
-      const weightKg = grams > 0 ? grams / 1000 : directKg;
-      if (Number.isFinite(weightKg) && weightKg >= 20 && weightKg <= 300) {
-        summary.weightKg = Number(weightKg.toFixed(2));
-        summary.weightUpdatedAt = summary.connectedAt;
-      }
-
-      // Latest Workout / Exercise (basketball, run, hike, etc.)
-      const latestEx = sortNewestFirst(exercisePoints)[0];
-      if (latestEx) {
-        const ex = latestEx?.exercise || latestEx;
-        const name = String(ex?.displayName || prettyExerciseType(ex?.exerciseType || ex?.type)).slice(0, 100);
-        const secs = getIntervalSeconds(ex?.interval || latestEx?.interval);
-        const distMeters = Number(ex?.distanceMeters ?? ex?.metrics?.distanceMeters ?? 0);
-        const dateStr = extractPointTimestamp(latestEx).slice(0, 10);
-        summary.latestActivity = {
-          name,
-          distanceKm: distMeters > 0 ? Number((distMeters / 1000).toFixed(2)) : 0,
-          duration: formatDuration(secs),
-          date: dateStr,
-          url: '',
-          source: 'Google Health',
-        };
-      }
-
+      const summary = await fetchGoogleHealthSummary(tokenData.access_token);
       const encoded = Buffer.from(JSON.stringify(summary), 'utf8').toString('base64url');
       res.statusCode = 302;
       res.setHeader('Location', `${baseUrl}/?gh_sync=${encoded}#wellness`);
