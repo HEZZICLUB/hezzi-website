@@ -5561,4 +5561,155 @@ a[href*="strava.app.link"] {
   }
 }
 
+/* ============================================================================
+   EDIT PROFILE MODAL & INTERACTIVE AVATAR CROPPER
+   ============================================================================ */
+.wellness-banner-actions {
+  flex-wrap: wrap;
+}
+
+.profile-photo-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.profile-current-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--forest-700);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid var(--forest-100);
+}
+
+.profile-current-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-photo-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.profile-photo-btn-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.profile-photo-hint {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.avatar-cropper-wrap {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: #101412;
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-crop-stage {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #1a201d;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.avatar-crop-stage:active {
+  cursor: grabbing;
+}
+
+.avatar-crop-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.avatar-crop-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(245, 197, 24, 0.9);
+  box-shadow: 0 0 0 999px rgba(11, 13, 12, 0.58);
+  pointer-events: none;
+}
+
+.avatar-crop-controls {
+  width: 100%;
+  max-width: 260px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar-crop-zoom-lbl {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #C4CCC7;
+  flex-shrink: 0;
+}
+
+.avatar-crop-slider {
+  flex: 1;
+  accent-color: var(--yellow);
+  cursor: pointer;
+}
+
+.avatar-crop-tip {
+  font-size: 11.5px;
+  color: #AEB8B2;
+  text-align: center;
+}
+
+.profile-name-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+@media (max-width: 520px) {
+  .profile-name-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 

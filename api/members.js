@@ -48,13 +48,46 @@ function sanitizeImageUrl(raw) {
   return '';
 }
 
+function capitalizeWord(word) {
+  const s = String(word || '').trim();
+  if (!s) return '';
+  if (s.toUpperCase() === 'HEZZI' || s.toUpperCase() === 'CLUB') return s.toUpperCase();
+  const isUniformCase = s === s.toLowerCase() || s === s.toUpperCase();
+  const base = isUniformCase ? s.toLowerCase() : s;
+  return base.replace(/(^|[-'])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase());
+}
+
+function formatPersonName(raw) {
+  return String(raw || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(capitalizeWord)
+    .join(' ');
+}
+
 function toPublicMember(user) {
   if (!user || typeof user !== 'object') return null;
-  const firstName = String(user.first_name || '').trim().slice(0, 40);
-  const lastName = String(user.last_name || '').trim().slice(0, 40);
-  const username = String(user.username || '').trim().slice(0, 40);
+  const externals = Array.isArray(user.external_accounts) ? user.external_accounts : [];
+  const extWithFirst = externals.find((acc) => acc && String(acc.first_name || '').trim());
+  const extWithLast = externals.find((acc) => acc && String(acc.last_name || '').trim());
+
+  const rawFirst = String(user.first_name || extWithFirst?.first_name || '').trim();
+  const rawLast = String(user.last_name || extWithLast?.last_name || '').trim();
+  const rawUsername = String(user.username || '').trim();
+
+  let firstName = formatPersonName(rawFirst).slice(0, 40);
+  let lastName = formatPersonName(rawLast).slice(0, 40);
+
+  // If first_name holds a full "First Last" string and last_name is empty, split cleanly
+  if (!lastName && firstName.includes(' ')) {
+    const parts = firstName.split(/\s+/);
+    firstName = parts[0].slice(0, 40);
+    lastName = parts.slice(1).join(' ').slice(0, 40);
+  }
+
   // Never fall back to email address — protect member privacy
-  const name = [firstName, lastName].filter(Boolean).join(' ') || username || 'HEZZI Member';
+  const name = [firstName, lastName].filter(Boolean).join(' ') || formatPersonName(rawUsername) || 'HEZZI Member';
   if (name === 'HEZZI Member') return null;
 
   const slug = slugifyName(name);

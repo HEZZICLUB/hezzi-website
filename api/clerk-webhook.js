@@ -118,6 +118,20 @@ async function fetchAppsScript(url, options) {
   return { res, text, data };
 }
 
+function formatPersonName(raw) {
+  return String(raw || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => {
+      if (word.toUpperCase() === 'HEZZI' || word.toUpperCase() === 'CLUB') return word.toUpperCase();
+      const isUniform = word === word.toLowerCase() || word === word.toUpperCase();
+      const base = isUniform ? word.toLowerCase() : word;
+      return base.replace(/(^|[-'])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase());
+    })
+    .join(' ');
+}
+
 function extractMember(data) {
   const user = data && typeof data === 'object' ? data : {};
   const emails = Array.isArray(user.email_addresses) ? user.email_addresses : [];
@@ -127,11 +141,14 @@ function extractMember(data) {
     null;
   const email = String(primaryObj?.email_address || '').trim().toLowerCase();
 
-  const first = String(user.first_name || '').trim();
-  const last = String(user.last_name || '').trim();
-  const name = [first, last].filter(Boolean).join(' ') || String(user.username || '').trim() || 'HEZZI Member';
-
   const externals = Array.isArray(user.external_accounts) ? user.external_accounts : [];
+  const extFirst = externals.find((acc) => acc && String(acc.first_name || '').trim())?.first_name || '';
+  const extLast = externals.find((acc) => acc && String(acc.last_name || '').trim())?.last_name || '';
+
+  const first = formatPersonName(user.first_name || extFirst);
+  const last = formatPersonName(user.last_name || extLast);
+  const name = [first, last].filter(Boolean).join(' ') || formatPersonName(user.username) || 'HEZZI Member';
+
   const rawProvider = String(externals[0]?.provider || 'email').trim();
   const provider = rawProvider.replace(/^oauth_/, '') || 'email';
 

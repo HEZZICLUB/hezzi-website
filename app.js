@@ -2925,7 +2925,8 @@
 
     const upsert = (entry) => {
       if (!entry || !entry.name) return;
-      const cleanName = String(entry.name).trim();
+      const rawName = String(entry.name).trim();
+      const cleanName = HezziAuth.formatPersonName ? HezziAuth.formatPersonName(rawName) : rawName;
       const key = cleanName.toLowerCase();
       if (!key) return;
       const existing = byKey.get(key) || {
@@ -3112,6 +3113,7 @@
     const storiesSub = document.getElementById('memberStoriesSub');
     const storiesGrid = document.getElementById('wellnessMemberStoriesGrid');
 
+    const editProfileBtn = document.getElementById('wellnessEditProfileBtn');
     if (activeMemberSlug) {
       const member = findMemberBySlugOrName(activeMemberSlug);
       const firstName = member.name.split(/\s+/)[0] || member.name;
@@ -3120,6 +3122,7 @@
       snapshotSection?.classList.add('hidden');
       dapsSection?.classList.add('hidden');
       introPanel?.classList.add('hidden');
+      editProfileBtn?.classList.add('hidden');
       memberHeader?.classList.remove('hidden');
 
       if (bannerTag) {
@@ -3158,6 +3161,7 @@
       snapshotSection?.classList.remove('hidden');
       dapsSection?.classList.remove('hidden');
       introPanel?.classList.remove('hidden');
+      editProfileBtn?.classList.remove('hidden');
 
       if (bannerTag) {
         bannerTag.textContent = 'Personal Hub';
@@ -3274,6 +3278,297 @@
       input.focus();
     }
     renderMemberSearchResults();
+  });
+
+  // ---- Edit Profile Modal & Interactive Avatar Cropper ----
+  const CROP_VIEW_SIZE = 240;
+  const CROP_OUTPUT_SIZE = 256;
+  const cropState = {
+    img: null,
+    zoom: 1,
+    offsetX: 0,
+    offsetY: 0,
+    dragging: false,
+    startX: 0,
+    startY: 0,
+    startOffsetX: 0,
+    startOffsetY: 0,
+  };
+
+  function getCropDrawMetrics(size) {
+    if (!cropState.img) return null;
+    const iw = cropState.img.naturalWidth || cropState.img.width;
+    const ih = cropState.img.naturalHeight || cropState.img.height;
+    if (!iw || !ih) return null;
+    const baseScale = Math.max(size / iw, size / ih);
+    const scale = baseScale * cropState.zoom;
+    const drawW = iw * scale;
+    const drawH = ih * scale;
+    const maxShiftX = Math.max(0, (drawW - size) / 2);
+    const maxShiftY = Math.max(0, (drawH - size) / 2);
+    cropState.offsetX = Math.max(-maxShiftX, Math.min(maxShiftX, cropState.offsetX));
+    cropState.offsetY = Math.max(-maxShiftY, Math.min(maxShiftY, cropState.offsetY));
+    const dx = (size - drawW) / 2 + cropState.offsetX;
+    const dy = (size - drawH) / 2 + cropState.offsetY;
+    return { dx, dy, drawW, drawH };
+  }
+
+  function renderAvatarCropCanvas() {
+    const canvas = document.getElementById('avatarCropCanvas');
+    if (!canvas || !cropState.img) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const px = Math.round(CROP_VIEW_SIZE * dpr);
+    if (canvas.width !== px || canvas.height !== px) {
+      canvas.width = px;
+      canvas.height = px;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, CROP_VIEW_SIZE, CROP_VIEW_SIZE);
+    const m = getCropDrawMetrics(CROP_VIEW_SIZE);
+    if (!m) return;
+    ctx.drawImage(cropState.img, m.dx, m.dy, m.drawW, m.drawH);
+  }
+
+  function exportCroppedAvatarDataUrl() {
+    if (!cropState.img) return null;
+    const out = document.createElement('canvas');
+    out.width = CROP_OUTPUT_SIZE;
+    out.height = CROP_OUTPUT_SIZE;
+    const ctx = out.getContext('2d');
+    const ratio = CROP_OUTPUT_SIZE / CROP_VIEW_SIZE;
+    const m = getCropDrawMetrics(CROP_VIEW_SIZE);
+    if (!m) return null;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, CROP_OUTPUT_SIZE, CROP_OUTPUT_SIZE);
+    ctx.drawImage(
+      cropState.img,
+      m.dx * ratio,
+      m.dy * ratio,
+      m.drawW * ratio,
+      m.drawH * ratio
+    );
+    return out.toDataURL('image/jpeg', 0.88);
+  }
+
+  function dataUrlToFile(dataUrl, filename) {
+    const parts = dataUrl.split(',');
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    const bstr = atob(parts[1]);
+    let n = bstr.length;
+    const u8 = new Uint8Array(n);
+    while (n--) u8[n] = bstr.charCodeAt(n);
+    return new File([u8], filename, { type: mime });
+  }
+
+  function resetCropperSelection() {
+    cropState.img = null;
+    cropState.zoom = 1;
+    cropState.offsetX = 0;
+    cropState.offsetY = 0;
+    cropState.dragging = false;
+    const input = document.getElementById('profilePhotoInput');
+    if (input) input.value = '';
+    const zoom = document.getElementById('avatarCropZoom');
+    if (zoom) zoom.value = '1';
+    document.getElementById('avatarCropperWrap')?.classList.add('hidden');
+    document.getElementById('profilePhotoClearBtn')?.classList.add('hidden');
+  }
+
+  function openProfileEditModal() {
+    if (!currentSession) return;
+    resetCropperSelection();
+
+    const errBox = document.getElementById('profileErrorBox');
+    errBox?.classList.add('hidden');
+
+    const avatarEl = document.getElementById('profileCurrentAvatar');
+    if (avatarEl) {
+      avatarEl.innerHTML = currentSession.picture
+        ? `<img src="${escapeHtml(currentSession.picture)}" alt="${escapeHtml(currentSession.name)}">`
+        : escapeHtml(getInitials(currentSession.name));
+    }
+
+    const parts = String(currentSession.name || '').trim().split(/\s+/).filter(Boolean);
+    const firstInput = document.getElementById('profileFirstName');
+    const lastInput = document.getElementById('profileLastName');
+    if (firstInput) firstInput.value = currentSession.firstName || parts[0] || '';
+    if (lastInput) lastInput.value = currentSession.lastName || parts.slice(1).join(' ') || '';
+
+    document.getElementById('profileEditModal')?.classList.remove('hidden');
+  }
+
+  document.getElementById('wellnessEditProfileBtn')?.addEventListener('click', openProfileEditModal);
+
+  document.getElementById('profileFirstName')?.addEventListener('blur', (e) => {
+    if (HezziAuth.formatPersonName) e.target.value = HezziAuth.formatPersonName(e.target.value);
+  });
+  document.getElementById('profileLastName')?.addEventListener('blur', (e) => {
+    if (HezziAuth.formatPersonName) e.target.value = HezziAuth.formatPersonName(e.target.value);
+  });
+
+  document.getElementById('profilePhotoInput')?.addEventListener('change', (e) => {
+    const errBox = document.getElementById('profileErrorBox');
+    const errText = document.getElementById('profileErrorText');
+    errBox?.classList.add('hidden');
+
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      errText.textContent = 'Please choose a JPG, PNG, or WebP photo.';
+      errBox?.classList.remove('hidden');
+      resetCropperSelection();
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      errText.textContent = 'Please choose a photo smaller than 10 MB.';
+      errBox?.classList.remove('hidden');
+      resetCropperSelection();
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        cropState.img = img;
+        cropState.zoom = 1;
+        cropState.offsetX = 0;
+        cropState.offsetY = 0;
+        const zoom = document.getElementById('avatarCropZoom');
+        if (zoom) zoom.value = '1';
+        document.getElementById('avatarCropperWrap')?.classList.remove('hidden');
+        document.getElementById('profilePhotoClearBtn')?.classList.remove('hidden');
+        renderAvatarCropCanvas();
+      };
+      img.onerror = () => {
+        errText.textContent = 'Could not load that image file. Please try another photo.';
+        errBox?.classList.remove('hidden');
+        resetCropperSelection();
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('profilePhotoClearBtn')?.addEventListener('click', resetCropperSelection);
+
+  document.getElementById('avatarCropZoom')?.addEventListener('input', (e) => {
+    cropState.zoom = Number(e.target.value) || 1;
+    renderAvatarCropCanvas();
+  });
+
+  document.getElementById('avatarCropResetBtn')?.addEventListener('click', () => {
+    cropState.zoom = 1;
+    cropState.offsetX = 0;
+    cropState.offsetY = 0;
+    const zoom = document.getElementById('avatarCropZoom');
+    if (zoom) zoom.value = '1';
+    renderAvatarCropCanvas();
+  });
+
+  const cropStage = document.getElementById('avatarCropStage');
+  if (cropStage) {
+    cropStage.addEventListener('pointerdown', (e) => {
+      if (!cropState.img) return;
+      cropState.dragging = true;
+      cropState.startX = e.clientX;
+      cropState.startY = e.clientY;
+      cropState.startOffsetX = cropState.offsetX;
+      cropState.startOffsetY = cropState.offsetY;
+      cropStage.setPointerCapture?.(e.pointerId);
+    });
+    cropStage.addEventListener('pointermove', (e) => {
+      if (!cropState.dragging || !cropState.img) return;
+      cropState.offsetX = cropState.startOffsetX + (e.clientX - cropState.startX);
+      cropState.offsetY = cropState.startOffsetY + (e.clientY - cropState.startY);
+      renderAvatarCropCanvas();
+    });
+    const endDrag = () => { cropState.dragging = false; };
+    cropStage.addEventListener('pointerup', endDrag);
+    cropStage.addEventListener('pointercancel', endDrag);
+    cropStage.addEventListener('pointerleave', endDrag);
+  }
+
+  document.getElementById('profileEditForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentSession) return;
+
+    const errBox = document.getElementById('profileErrorBox');
+    const errText = document.getElementById('profileErrorText');
+    const saveBtn = document.getElementById('profileSaveBtn');
+    errBox?.classList.add('hidden');
+
+    const rawFirst = document.getElementById('profileFirstName').value.trim();
+    const rawLast = document.getElementById('profileLastName').value.trim();
+    const firstName = HezziAuth.formatPersonName ? HezziAuth.formatPersonName(rawFirst) : rawFirst;
+    const lastName = HezziAuth.formatPersonName ? HezziAuth.formatPersonName(rawLast) : rawLast;
+
+    if (!firstName) {
+      errText.textContent = 'Please enter your first name.';
+      errBox?.classList.remove('hidden');
+      return;
+    }
+
+    const origLabel = saveBtn.textContent;
+    saveBtn.disabled = true;
+
+    try {
+      let updatedSession = currentSession;
+      let photoUpdated = false;
+
+      if (cropState.img) {
+        saveBtn.textContent = 'Screening photo…';
+        const dataUrl = exportCroppedAvatarDataUrl();
+        const modRes = await fetch('/api/avatar-moderation', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            imageDataUrl: dataUrl,
+            memberName: `${firstName} ${lastName}`.trim(),
+            memberEmail: currentSession.email || '',
+            memberId: currentSession.id || '',
+          }),
+        });
+        const modData = await modRes.json().catch(() => null);
+
+        if (!modRes.ok || !modData?.allowed) {
+          errText.textContent =
+            modData?.error || 'Photo could not pass safety screening and was blocked from uploading.';
+          errBox?.classList.remove('hidden');
+          return;
+        }
+
+        saveBtn.textContent = 'Uploading photo…';
+        const file = dataUrlToFile(dataUrl, 'avatar.jpg');
+        updatedSession = await HezziAuth.updateProfileImage(file);
+        photoUpdated = true;
+      }
+
+      const nameChanged =
+        firstName !== (currentSession.firstName || '') ||
+        lastName !== (currentSession.lastName || '');
+      if (nameChanged) {
+        saveBtn.textContent = 'Saving name…';
+        updatedSession = await HezziAuth.updateProfileName({ firstName, lastName });
+      }
+
+      syncSessionProfile(updatedSession);
+      loadMemberDirectory(true);
+      if (document.getElementById('view-wellness') && !document.getElementById('view-wellness').classList.contains('hidden')) {
+        renderWellnessProfileView();
+      }
+      resetCropperSelection();
+      closeModal('profileEditModal');
+      showToast(photoUpdated ? 'Profile photo & name updated!' : 'Profile updated!');
+    } catch (err) {
+      errText.textContent = err?.message || 'Could not update your profile right now.';
+      errBox?.classList.remove('hidden');
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = origLabel;
+    }
   });
 
   // ---- Bootstrap ----

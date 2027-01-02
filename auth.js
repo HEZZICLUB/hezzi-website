@@ -206,25 +206,57 @@ const HezziAuth = (() => {
     return window.__internal_ClerkUICtor;
   }
 
+  function formatPersonName(raw) {
+    return String(raw || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((word) => {
+        if (word.toUpperCase() === 'HEZZI' || word.toUpperCase() === 'CLUB') return word.toUpperCase();
+        const isUniform = word === word.toLowerCase() || word === word.toUpperCase();
+        const base = isUniform ? word.toLowerCase() : word;
+        return base.replace(/(^|[-'])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase());
+      })
+      .join(' ');
+  }
+
   function toSession(user) {
     if (!user) return null;
     const primaryEmail =
       user.primaryEmailAddress?.emailAddress ||
       user.emailAddresses?.[0]?.emailAddress ||
       '';
+    const externals = Array.isArray(user.externalAccounts) ? user.externalAccounts : [];
+    const extFirst = externals.find((acc) => acc && String(acc.firstName || '').trim())?.firstName || '';
+    const extLast = externals.find((acc) => acc && String(acc.lastName || '').trim())?.lastName || '';
+
+    let firstName = formatPersonName(user.firstName || extFirst);
+    let lastName = formatPersonName(user.lastName || extLast);
+
+    if (!lastName && firstName.includes(' ')) {
+      const parts = firstName.split(/\s+/);
+      firstName = parts[0];
+      lastName = parts.slice(1).join(' ');
+    }
+    if (!firstName && !lastName && user.fullName) {
+      const fullParts = formatPersonName(user.fullName).split(/\s+/);
+      firstName = fullParts[0] || '';
+      lastName = fullParts.slice(1).join(' ');
+    }
+
     const fullName =
-      user.fullName ||
-      [user.firstName, user.lastName].filter(Boolean).join(' ') ||
-      (primaryEmail ? primaryEmail.split('@')[0] : 'HEZZI Member');
-    const hasGoogle = Array.isArray(user.externalAccounts)
-      ? user.externalAccounts.some((acc) => String(acc.provider || '').includes('google'))
-      : false;
+      [firstName, lastName].filter(Boolean).join(' ') ||
+      formatPersonName(user.fullName) ||
+      (primaryEmail ? formatPersonName(primaryEmail.split('@')[0].replace(/[._-]+/g, ' ')) : 'HEZZI Member');
+    const hasGoogle = externals.some((acc) => String(acc.provider || '').includes('google'));
 
     const meta = user.unsafeMetadata && typeof user.unsafeMetadata === 'object' ? user.unsafeMetadata : {};
 
     return {
       id: user.id,
       email: primaryEmail,
+      firstName,
+      lastName,
       name: fullName,
       picture: user.imageUrl || '',
       provider: hasGoogle ? 'Google (Clerk)' : 'Clerk Account',
@@ -276,7 +308,7 @@ const HezziAuth = (() => {
 
     const initial = toSession(clerk.user);
     const makeKey = (s) =>
-      s ? `${s.id}:${s.email}:${s.name}:${s.birthday}:${s.wellness?.updatedAt || ''}` : null;
+      s ? `${s.id}:${s.email}:${s.name}:${s.picture || ''}:${s.birthday}:${s.wellness?.updatedAt || ''}` : null;
     let lastSessionKey = makeKey(initial);
 
     clerk.addListener((resources) => {
@@ -463,6 +495,39 @@ const HezziAuth = (() => {
     return toSession(clerkInstance.user);
   }
 
+  async function updateProfileName({ firstName, lastName }) {
+    if (!clerkInstance || !clerkInstance.user) {
+      throw new Error('You must be signed in to update your profile.');
+    }
+    const cleanFirst = formatPersonName(firstName).slice(0, 40);
+    const cleanLast = formatPersonName(lastName).slice(0, 40);
+    if (!cleanFirst) {
+      throw new Error('Please enter your first name.');
+    }
+    await clerkInstance.user.update({
+      firstName: cleanFirst,
+      lastName: cleanLast,
+    });
+    if (typeof clerkInstance.user.reload === 'function') {
+      await clerkInstance.user.reload();
+    }
+    return toSession(clerkInstance.user);
+  }
+
+  async function updateProfileImage(fileOrBlob) {
+    if (!clerkInstance || !clerkInstance.user) {
+      throw new Error('You must be signed in to update your profile photo.');
+    }
+    if (!fileOrBlob) {
+      throw new Error('Please choose a photo first.');
+    }
+    await clerkInstance.user.setProfileImage({ file: fileOrBlob });
+    if (typeof clerkInstance.user.reload === 'function') {
+      await clerkInstance.user.reload();
+    }
+    return toSession(clerkInstance.user);
+  }
+
   async function signOut() {
     if (!clerkInstance) return;
     await clerkInstance.signOut();
@@ -479,6 +544,9 @@ const HezziAuth = (() => {
     mountUserButtons,
     saveBirthday,
     saveWellness,
+    updateProfileName,
+    updateProfileImage,
+    formatPersonName,
     signOut,
     isLive,
   };

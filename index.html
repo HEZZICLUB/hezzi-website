@@ -430,6 +430,10 @@
                 </p>
               </div>
               <div class="wellness-banner-actions">
+                <button type="button" id="wellnessEditProfileBtn" class="btn btn-outline-light btn-sm">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  Edit Profile
+                </button>
                 <button type="button" id="wellnessFindMembersBtn" class="btn btn-outline-light btn-sm">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                   Find Members
@@ -1505,6 +1509,70 @@
         <p class="birthday-note" style="margin-top: 12px;">
           Only public names, profile photos, and published stories are visible — Private Snapshots stay private per individual.
         </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: Edit Profile (Name + Photo Cropper with Safety Screening)
+       ======================================================================== -->
+  <div id="profileEditModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profileEditTitle">
+    <div class="modal modal--narrow">
+      <button type="button" class="modal-close" data-close-modal="profileEditModal" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="modal-content">
+        <span class="eyebrow">Your HEZZI Profile</span>
+        <h2 id="profileEditTitle" class="modal-title">Edit Profile</h2>
+        <p class="modal-sub">Update your name and crop your profile photo to icon size.</p>
+
+        <form id="profileEditForm">
+          <div class="profile-photo-head">
+            <div id="profileCurrentAvatar" class="profile-current-avatar" aria-hidden="true"></div>
+            <div class="profile-photo-actions">
+              <div class="profile-photo-btn-row">
+                <label for="profilePhotoInput" class="btn btn-outline btn-sm" style="cursor: pointer;">Choose Photo</label>
+                <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+                <button type="button" id="profilePhotoClearBtn" class="btn btn-outline btn-sm hidden">Remove Selection</button>
+              </div>
+              <span class="profile-photo-hint">JPG, PNG, or WebP. Cropped to 256×256 and automatically screened before upload — explicit images are blocked and flagged.</span>
+            </div>
+          </div>
+
+          <div id="avatarCropperWrap" class="avatar-cropper-wrap hidden">
+            <div id="avatarCropStage" class="avatar-crop-stage" aria-label="Drag to reposition profile photo">
+              <canvas id="avatarCropCanvas" class="avatar-crop-canvas" width="240" height="240"></canvas>
+              <div class="avatar-crop-ring" aria-hidden="true"></div>
+            </div>
+            <div class="avatar-crop-controls">
+              <span class="avatar-crop-zoom-lbl">Zoom</span>
+              <input id="avatarCropZoom" type="range" class="avatar-crop-slider" min="1" max="3" step="0.02" value="1" aria-label="Zoom level">
+              <button type="button" id="avatarCropResetBtn" class="btn btn-outline-light btn-sm" style="padding: 4px 9px; font-size: 11px;">Reset</button>
+            </div>
+            <p class="avatar-crop-tip">Drag photo to frame your face inside the circle.</p>
+          </div>
+
+          <div class="profile-name-grid">
+            <div class="field">
+              <label for="profileFirstName">First Name</label>
+              <input id="profileFirstName" type="text" class="input" maxlength="40" placeholder="e.g. Patricia" required>
+            </div>
+            <div class="field">
+              <label for="profileLastName">Last Name</label>
+              <input id="profileLastName" type="text" class="input" maxlength="40" placeholder="e.g. Lam">
+            </div>
+          </div>
+
+          <div id="profileErrorBox" class="alert alert-error hidden" role="alert" style="margin-top: 12px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="profileErrorText">Could not update your profile right now.</span>
+          </div>
+
+          <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline" data-close-modal="profileEditModal">Cancel</button>
+            <button type="submit" id="profileSaveBtn" class="btn btn-primary">Save Profile</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
