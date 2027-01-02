@@ -266,6 +266,7 @@ const HezziAuth = (() => {
       birthDay: meta.birthDay ? Number(meta.birthDay) : null,
       birthYear: meta.birthYear ? Number(meta.birthYear) : null,
       wellness: meta.wellness && typeof meta.wellness === 'object' ? meta.wellness : {},
+      social: meta.social && typeof meta.social === 'object' ? meta.social : {},
     };
   }
 
@@ -308,7 +309,9 @@ const HezziAuth = (() => {
 
     const initial = toSession(clerk.user);
     const makeKey = (s) =>
-      s ? `${s.id}:${s.email}:${s.name}:${s.picture || ''}:${s.birthday}:${s.wellness?.updatedAt || ''}` : null;
+      s
+        ? `${s.id}:${s.email}:${s.name}:${s.picture || ''}:${s.birthday}:${s.wellness?.updatedAt || ''}:${s.social?.updatedAt || ''}`
+        : null;
     let lastSessionKey = makeKey(initial);
 
     clerk.addListener((resources) => {
@@ -495,6 +498,32 @@ const HezziAuth = (() => {
     return toSession(clerkInstance.user);
   }
 
+  async function saveSocial(patch) {
+    if (!clerkInstance || !clerkInstance.user) {
+      throw new Error('You must be signed in to update your circle.');
+    }
+
+    const user = clerkInstance.user;
+    const existingMeta = user.unsafeMetadata && typeof user.unsafeMetadata === 'object' ? user.unsafeMetadata : {};
+    const existingSocial =
+      existingMeta.social && typeof existingMeta.social === 'object' ? existingMeta.social : {};
+
+    const merged = {
+      ...existingSocial,
+      ...(patch && typeof patch === 'object' ? patch : {}),
+      updatedAt: new Date().toISOString(),
+    };
+
+    const payload = { social: merged };
+    if (typeof user.updateMetadata === 'function') {
+      await user.updateMetadata({ unsafeMetadata: payload });
+    } else {
+      await user.update({ unsafeMetadata: { ...existingMeta, ...payload } });
+    }
+
+    return toSession(clerkInstance.user);
+  }
+
   async function updateProfileName({ firstName, lastName }) {
     if (!clerkInstance || !clerkInstance.user) {
       throw new Error('You must be signed in to update your profile.');
@@ -544,6 +573,7 @@ const HezziAuth = (() => {
     mountUserButtons,
     saveBirthday,
     saveWellness,
+    saveSocial,
     updateProfileName,
     updateProfileImage,
     formatPersonName,

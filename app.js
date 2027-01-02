@@ -346,6 +346,18 @@
       return;
     }
 
+    const friendToggle = e.target.closest('[data-toggle-friend]');
+    if (friendToggle) {
+      e.preventDefault();
+      e.stopPropagation();
+      const targetKey = friendToggle.dataset.toggleFriend || '';
+      const targetName = friendToggle.dataset.friendName || '';
+      if (targetKey) {
+        toggleFriend(targetKey, targetName, friendToggle);
+      }
+      return;
+    }
+
     const memberTrigger = e.target.closest('[data-open-member]');
     if (memberTrigger) {
       e.preventDefault();
@@ -2378,6 +2390,7 @@
       wellnessDapsData = Array.isArray(data.daps) ? data.daps : [];
       wellnessDapsLoaded = true;
       renderWellnessDaps(false);
+      renderCircleFeed();
     } catch {
       if (seq !== wellnessDapsLoadSeq) return;
       wellnessDapsLastError = 'Could not reach the community service right now. Please try Refresh.';
@@ -3114,16 +3127,27 @@
     const storiesGrid = document.getElementById('wellnessMemberStoriesGrid');
 
     const editProfileBtn = document.getElementById('wellnessEditProfileBtn');
+    const circleFeedSection = document.getElementById('circleFeedSection');
+    const friendToggleBtn = document.getElementById('memberFriendToggleBtn');
     if (activeMemberSlug) {
       const member = findMemberBySlugOrName(activeMemberSlug);
       const firstName = member.name.split(/\s+/)[0] || member.name;
 
       // STRICT PRIVACY: hide ALL private sections when viewing another individual
       snapshotSection?.classList.add('hidden');
+      circleFeedSection?.classList.add('hidden');
       dapsSection?.classList.add('hidden');
       introPanel?.classList.add('hidden');
       editProfileBtn?.classList.add('hidden');
       memberHeader?.classList.remove('hidden');
+
+      if (friendToggleBtn) {
+        const added = isFriendSlug(member.slug);
+        friendToggleBtn.dataset.toggleFriend = member.slug;
+        friendToggleBtn.dataset.friendName = member.name;
+        friendToggleBtn.classList.toggle('is-friend', added);
+        friendToggleBtn.textContent = added ? '✓ Friends' : '+ Add Friend';
+      }
 
       if (bannerTag) {
         bannerTag.textContent = 'Member Profile';
@@ -3156,12 +3180,14 @@
 
       renderMemberStoriesCards(storiesGrid, member, false);
     } else {
-      // Viewing own Wellness Dashboard — show private snapshot & Daps log
+      // Viewing own Wellness Dashboard — show private snapshot, Circle Feed & Daps log
       memberHeader?.classList.add('hidden');
       snapshotSection?.classList.remove('hidden');
+      circleFeedSection?.classList.remove('hidden');
       dapsSection?.classList.remove('hidden');
       introPanel?.classList.remove('hidden');
       editProfileBtn?.classList.remove('hidden');
+      renderCircleFeed();
 
       if (bannerTag) {
         bannerTag.textContent = 'Personal Hub';
@@ -3212,14 +3238,26 @@
     const query = String(input?.value || '').trim().toLowerCase();
     clearBtn?.classList.toggle('hidden', !query);
 
+    const interactions = getInteractionScoreMap();
     const all = getAllDirectoryMembers();
-    const filtered = query
+    const filtered = (query
       ? all.filter(
           (m) =>
             m.name.toLowerCase().includes(query) ||
             String(m.role || '').toLowerCase().includes(query)
         )
-      : all;
+      : [...all]
+    ).sort((a, b) => {
+      const af = isFriendSlug(a.slug) ? 1 : 0;
+      const bf = isFriendSlug(b.slug) ? 1 : 0;
+      if (af !== bf) return bf - af;
+      const ai = interactions.get(a.slug) || 0;
+      const bi = interactions.get(b.slug) || 0;
+      if (ai !== bi) return bi - ai;
+      const diff = b.counts.all.length - a.counts.all.length;
+      if (diff !== 0) return diff;
+      return a.name.localeCompare(b.name);
+    });
 
     if (memberDirectoryLoading && !memberDirectoryLoaded) {
       statusEl.textContent = 'Loading members…';
@@ -3236,18 +3274,26 @@
 
     resultsEl.innerHTML = filtered
       .map((m) => {
+        const added = isFriendSlug(m.slug);
+        const dapScore = interactions.get(m.slug) || 0;
         const metaParts = [m.isSelf ? 'You' : m.role];
         if (m.counts.all.length > 0) metaParts.push(formatMemberCounts(m.counts));
+        if (!m.isSelf && dapScore > 0) metaParts.push(`${dapScore} Dap${dapScore === 1 ? '' : 's'} exchanged`);
         const logoCls = m.slug === 'hezzi-club' ? ' is-logo' : '';
+        const actionHtml = m.isSelf
+          ? `<span class="member-result-arrow">View →</span>`
+          : `<button type="button" class="btn-friend btn-friend--compact${added ? ' is-friend' : ''}" data-toggle-friend="${escapeHtml(m.slug)}" data-friend-name="${escapeHtml(m.name)}">${added ? '✓ Friend' : '+ Add'}</button>`;
         return `
-          <button type="button" class="member-result-card" role="listitem" data-open-member="${escapeHtml(m.slug)}">
-            <span class="member-result-avatar${logoCls}" aria-hidden="true">${renderAvatarHtml(m)}</span>
-            <span class="member-result-info">
-              <span class="member-result-name">${escapeHtml(m.name)}</span>
-              <span class="member-result-meta">${escapeHtml(metaParts.join(' · '))}</span>
-            </span>
-            <span class="member-result-arrow">View →</span>
-          </button>`;
+          <div class="member-result-row" role="listitem">
+            <button type="button" class="member-result-card" data-open-member="${escapeHtml(m.slug)}">
+              <span class="member-result-avatar${logoCls}" aria-hidden="true">${renderAvatarHtml(m)}</span>
+              <span class="member-result-info">
+                <span class="member-result-name">${escapeHtml(m.name)}</span>
+                <span class="member-result-meta">${escapeHtml(metaParts.join(' · '))}</span>
+              </span>
+            </button>
+            ${actionHtml}
+          </div>`;
       })
       .join('');
   }
@@ -3278,6 +3324,290 @@
       input.focus();
     }
     renderMemberSearchResults();
+  });
+
+  // ---- Close Circle (Friends), Interactions & Local Story Feed ----
+  let circleFeedFilter = 'circle';
+
+  function getFriendsList(session = currentSession) {
+    const raw = session?.social?.friends;
+    if (!Array.isArray(raw)) return [];
+    const seen = new Set();
+    const out = [];
+    raw.forEach((f) => {
+      if (!f) return;
+      const name = String(f.name || f.slug || '').trim();
+      const slug = slugifyMemberName(f.slug || name);
+      if (!slug || seen.has(slug)) return;
+      seen.add(slug);
+      out.push({
+        slug,
+        name: HezziAuth.formatPersonName ? HezziAuth.formatPersonName(name || titleCaseSlug(slug)) : name,
+        addedAt: f.addedAt || '',
+      });
+    });
+    return out;
+  }
+
+  function isFriendSlug(slug, session = currentSession) {
+    const target = slugifyMemberName(slug);
+    if (!target) return false;
+    return getFriendsList(session).some((f) => f.slug === target);
+  }
+
+  function getInteractionScoreMap() {
+    const scores = new Map();
+    if (!Array.isArray(wellnessDapsData)) return scores;
+    wellnessDapsData.forEach((dap) => {
+      const slug = slugifyMemberName(dap?.giverName || '');
+      if (!slug) return;
+      scores.set(slug, (scores.get(slug) || 0) + 1);
+    });
+    return scores;
+  }
+
+  function getMemberLocationLabel(session = currentSession) {
+    return String(session?.social?.location?.label || session?.social?.location || '').trim();
+  }
+
+  function isStoryLocal(article, locationLabel) {
+    const locStr = String(locationLabel || '').trim().toLowerCase();
+    const storyLoc = String(article?.location || '').trim().toLowerCase();
+    if (!locStr || !storyLoc) return false;
+    const userTokens = locStr
+      .split(/[\s,/-]+/)
+      .map((t) => t.trim())
+      .filter((t) => t.length >= 3 && !['the', 'and', 'area', 'city'].includes(t));
+    if (!userTokens.length) return false;
+    return userTokens.some((tok) => storyLoc.includes(tok));
+  }
+
+  async function toggleFriend(slugOrName, displayName, btnEl) {
+    if (!currentSession) return;
+    const slug = slugifyMemberName(slugOrName);
+    if (!slug) return;
+    const selfSlug = slugifyMemberName(currentSession.name);
+    if (slug === selfSlug) return;
+
+    const current = getFriendsList(currentSession);
+    const exists = current.some((f) => f.slug === slug);
+    const resolvedMember = findMemberBySlugOrName(slugOrName);
+    const cleanName = HezziAuth.formatPersonName
+      ? HezziAuth.formatPersonName(displayName || resolvedMember?.name || titleCaseSlug(slug))
+      : displayName || resolvedMember?.name || titleCaseSlug(slug);
+
+    const nextFriends = exists
+      ? current.filter((f) => f.slug !== slug)
+      : [{ slug, name: cleanName, addedAt: new Date().toISOString() }, ...current];
+
+    if (btnEl) btnEl.disabled = true;
+    try {
+      const updated = await HezziAuth.saveSocial({ friends: nextFriends });
+      currentSession = updated;
+      showToast(exists ? `Removed ${cleanName} from your circle.` : `Added ${cleanName} to your circle!`);
+
+      // Update profile header toggle button if viewing this member
+      const profileBtn = document.getElementById('memberFriendToggleBtn');
+      if (profileBtn && slugifyMemberName(profileBtn.dataset.toggleFriend || '') === slug) {
+        const added = !exists;
+        profileBtn.classList.toggle('is-friend', added);
+        profileBtn.textContent = added ? '✓ Friends' : '+ Add Friend';
+      }
+
+      const modal = document.getElementById('memberSearchModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        renderMemberSearchResults();
+      }
+      if (!activeMemberSlug) {
+        renderCircleFeed();
+      }
+    } catch (err) {
+      showToast(err?.message || 'Could not update your circle right now.');
+    } finally {
+      if (btnEl) btnEl.disabled = false;
+    }
+  }
+
+  function renderCircleFeed() {
+    const stripEl = document.getElementById('circleFriendsStrip');
+    const locBarEl = document.getElementById('circleLocationBar');
+    const gridEl = document.getElementById('circleFeedGrid');
+    const subEl = document.getElementById('circleFeedSub');
+    if (!stripEl || !gridEl || !locBarEl || !currentSession) return;
+
+    const friends = getFriendsList(currentSession);
+    const friendSlugs = new Set(friends.map((f) => f.slug));
+    const interactions = getInteractionScoreMap();
+    const locationLabel = getMemberLocationLabel(currentSession);
+    const directory = getAllDirectoryMembers();
+    const dirBySlug = new Map(directory.map((m) => [m.slug, m]));
+
+    if (subEl) {
+      if (friends.length) {
+        subEl.textContent = `Stay up to date on stories from your ${friends.length} ${friends.length === 1 ? 'friend' : 'friends'} and the people you interact with most.`;
+      } else {
+        subEl.textContent = 'Add friends to build a personal feed of stories from your close circle.';
+      }
+    }
+
+    // Location bar (future geo-targeting foundation)
+    if (locationLabel) {
+      locBarEl.innerHTML = `
+        <span class="circle-location-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          ${escapeHtml(locationLabel)}
+        </span>
+        <button type="button" id="circleSetLocationLink" class="circle-location-link">Change</button>`;
+    } else {
+      locBarEl.innerHTML = `
+        <span>Add your city/region to highlight local wellness stories.</span>
+        <button type="button" id="circleSetLocationLink" class="circle-location-link">Set location</button>`;
+    }
+    document.getElementById('circleSetLocationLink')?.addEventListener('click', openProfileEditModal);
+
+    // Friends horizontal chip strip
+    const friendChips = friends.map((f) => {
+      const m = dirBySlug.get(f.slug) || { slug: f.slug, name: f.name, imageUrl: '' };
+      const logoCls = m.slug === 'hezzi-club' ? ' is-logo' : '';
+      return `
+        <button type="button" class="circle-friend-chip" data-open-member="${escapeHtml(m.slug)}">
+          <span class="circle-friend-avatar${logoCls}" aria-hidden="true">${renderAvatarHtml(m)}</span>
+          <span>${escapeHtml(m.name)}</span>
+        </button>`;
+    });
+    friendChips.push(
+      `<button type="button" class="circle-add-chip" id="circleAddFriendsChip">+ Find Members</button>`
+    );
+    stripEl.innerHTML = friendChips.join('');
+    document.getElementById('circleAddFriendsChip')?.addEventListener('click', openMemberSearchModal);
+
+    // Collect stories & guides for Circle / Local feed
+    const allArticles = [
+      ...(window.HEZZI_DATA.stories || []),
+      ...(window.HEZZI_DATA.guides || []),
+    ];
+
+    let feedItems = [];
+    if (circleFeedFilter === 'local') {
+      feedItems = locationLabel
+        ? allArticles.filter((a) => isStoryLocal(a, locationLabel))
+        : [];
+    } else {
+      const circleSet = new Set(friendSlugs);
+      // Include authors the user has actively interacted with via Daps too
+      interactions.forEach((count, slug) => {
+        if (count > 0) circleSet.add(slug);
+      });
+      feedItems = allArticles.filter((a) => circleSet.has(slugifyMemberName(a.authorName || '')));
+    }
+
+    if (feedItems.length) {
+      gridEl.innerHTML = feedItems
+        .map((item) => {
+          const authorName = item.authorName || 'HEZZI CLUB';
+          const authorSlug = slugifyMemberName(authorName);
+          const authorInfo = dirBySlug.get(authorSlug) || { slug: authorSlug, name: authorName, imageUrl: '' };
+          const logoCls = authorSlug === 'hezzi-club' ? ' is-logo' : '';
+          const localMatch = isStoryLocal(item, locationLabel);
+          const mediaHtml = item.image
+            ? `<div class="member-story-media">
+                <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt || item.title)}" style="object-position: ${escapeHtml(item.imagePosition || 'center center')};">
+                ${item.tag ? `<span class="tag tag-dark member-story-tag">${escapeHtml(item.tag)}</span>` : ''}
+              </div>`
+            : '';
+          const excerpt = item.excerpt || item.deck || '';
+          return `
+            <article class="member-story-card">
+              ${mediaHtml}
+              <div class="member-story-body">
+                <div class="member-story-meta">
+                  <button type="button" class="circle-author-inline" data-open-member="${escapeHtml(authorSlug)}">
+                    <span class="circle-friend-avatar${logoCls}" aria-hidden="true">${renderAvatarHtml(authorInfo)}</span>
+                    <span>${escapeHtml(authorName)}</span>
+                  </button>
+                  ${localMatch ? `<span class="local-match-pill">Local</span>` : (item.date ? `<span>${escapeHtml(item.date)}</span>` : '')}
+                </div>
+                <h3 class="member-story-title">${escapeHtml(item.title)}</h3>
+                ${excerpt ? `<p class="member-story-excerpt">${escapeHtml(excerpt)}</p>` : ''}
+                <button type="button" class="btn btn-primary btn-sm" data-open-story="${escapeHtml(item.id)}">Read Story →</button>
+              </div>
+            </article>`;
+        })
+        .join('');
+      return;
+    }
+
+    // Empty state — show helpful suggestions (ranked by interaction score + authors)
+    if (circleFeedFilter === 'local' && !locationLabel) {
+      gridEl.innerHTML = `
+        <div class="circle-suggestions-box">
+          <div class="circle-suggestions-title">Set your city or region to unlock local stories</div>
+          <p class="circle-suggestions-sub">Add a private city/region (like “Toronto, Ontario” or “Markham, Ontario”) in Edit Profile so nearby runs, hikes, and future local friend suggestions show up here.</p>
+          <div><button type="button" class="btn btn-primary btn-sm" id="circleEmptyLocationBtn">Set City / Region</button></div>
+        </div>`;
+      document.getElementById('circleEmptyLocationBtn')?.addEventListener('click', openProfileEditModal);
+      return;
+    }
+
+    if (circleFeedFilter === 'local' && locationLabel) {
+      gridEl.innerHTML = `
+        <div class="circle-suggestions-box">
+          <div class="circle-suggestions-title">No local stories matching “${escapeHtml(locationLabel)}” yet</div>
+          <p class="circle-suggestions-sub">As members publish runs, hikes, and wellness recaps near ${escapeHtml(locationLabel)}, they will appear right here automatically.</p>
+        </div>`;
+      return;
+    }
+
+    const suggestions = directory
+      .filter((m) => !m.isSelf && !friendSlugs.has(m.slug))
+      .sort((a, b) => {
+        const ai = interactions.get(a.slug) || 0;
+        const bi = interactions.get(b.slug) || 0;
+        if (ai !== bi) return bi - ai;
+        return b.counts.all.length - a.counts.all.length;
+      })
+      .slice(0, 4);
+
+    const suggCards = suggestions
+      .map((m) => {
+        const logoCls = m.slug === 'hezzi-club' ? ' is-logo' : '';
+        const metaParts = [m.counts.all.length ? formatMemberCounts(m.counts) : m.role];
+        const dapScore = interactions.get(m.slug) || 0;
+        if (dapScore > 0) metaParts.unshift(`${dapScore} Dap${dapScore === 1 ? '' : 's'}`);
+        return `
+          <div class="member-result-row">
+            <button type="button" class="member-result-card" data-open-member="${escapeHtml(m.slug)}">
+              <span class="member-result-avatar${logoCls}" aria-hidden="true">${renderAvatarHtml(m)}</span>
+              <span class="member-result-info">
+                <span class="member-result-name">${escapeHtml(m.name)}</span>
+                <span class="member-result-meta">${escapeHtml(metaParts.join(' · '))}</span>
+              </span>
+            </button>
+            <button type="button" class="btn-friend btn-friend--compact" data-toggle-friend="${escapeHtml(m.slug)}" data-friend-name="${escapeHtml(m.name)}">+ Add</button>
+          </div>`;
+      })
+      .join('');
+
+    gridEl.innerHTML = `
+      <div class="circle-suggestions-box">
+        <div class="circle-suggestions-title">${friends.length ? 'No stories from your circle yet' : 'Build your close circle'}</div>
+        <p class="circle-suggestions-sub">${
+          friends.length
+            ? 'Add storytellers or check back as your friends publish runs, hikes, and wellness recaps.'
+            : 'Add friends or authors below to pull their stories right into your personal Wellness feed.'
+        }</p>
+        ${suggCards ? `<div class="circle-suggestions-grid">${suggCards}</div>` : ''}
+      </div>`;
+  }
+
+  document.getElementById('circleFeedFilterPills')?.addEventListener('click', (e) => {
+    const pill = e.target.closest('[data-circle-filter]');
+    if (!pill) return;
+    circleFeedFilter = pill.dataset.circleFilter === 'local' ? 'local' : 'circle';
+    document.querySelectorAll('#circleFeedFilterPills .filter-pill').forEach((p) => {
+      p.classList.toggle('is-active', p === pill);
+    });
+    renderCircleFeed();
   });
 
   // ---- Edit Profile Modal & Interactive Avatar Cropper ----
@@ -3393,8 +3723,10 @@
     const parts = String(currentSession.name || '').trim().split(/\s+/).filter(Boolean);
     const firstInput = document.getElementById('profileFirstName');
     const lastInput = document.getElementById('profileLastName');
+    const locInput = document.getElementById('profileLocation');
     if (firstInput) firstInput.value = currentSession.firstName || parts[0] || '';
     if (lastInput) lastInput.value = currentSession.lastName || parts.slice(1).join(' ') || '';
+    if (locInput) locInput.value = getMemberLocationLabel(currentSession);
 
     document.getElementById('profileEditModal')?.classList.remove('hidden');
   }
@@ -3554,6 +3886,15 @@
         updatedSession = await HezziAuth.updateProfileName({ firstName, lastName });
       }
 
+      const rawLoc = String(document.getElementById('profileLocation')?.value || '').trim().slice(0, 60);
+      const prevLoc = getMemberLocationLabel(currentSession);
+      if (rawLoc !== prevLoc) {
+        saveBtn.textContent = 'Saving location…';
+        updatedSession = await HezziAuth.saveSocial({
+          location: rawLoc ? { label: rawLoc } : null,
+        });
+      }
+
       syncSessionProfile(updatedSession);
       loadMemberDirectory(true);
       if (document.getElementById('view-wellness') && !document.getElementById('view-wellness').classList.contains('hidden')) {
@@ -3561,7 +3902,7 @@
       }
       resetCropperSelection();
       closeModal('profileEditModal');
-      showToast(photoUpdated ? 'Profile photo & name updated!' : 'Profile updated!');
+      showToast(photoUpdated ? 'Profile photo & details updated!' : 'Profile updated!');
     } catch (err) {
       errText.textContent = err?.message || 'Could not update your profile right now.';
       errBox?.classList.remove('hidden');

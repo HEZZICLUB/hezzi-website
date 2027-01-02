@@ -450,6 +450,7 @@
               <section id="wellnessMemberHeader" class="panel member-profile-panel hidden" aria-label="Member profile">
                 <div class="member-profile-nav">
                   <button type="button" id="memberBackToSelfBtn" class="btn btn-outline btn-sm">← Back to My Wellness</button>
+                  <button type="button" id="memberFriendToggleBtn" class="btn-friend">+ Add Friend</button>
                 </div>
                 <div class="member-profile-main">
                   <div id="memberProfileAvatar" class="member-profile-avatar" aria-hidden="true"></div>
@@ -555,6 +556,30 @@
                   <span id="ghSyncFooterText" class="gh-sync-footer-text">Auto-syncs daily from Google Health via an encrypted HttpOnly cookie.</span>
                   <button type="button" id="ghManageSyncLink" class="gh-sync-manage-link">Manage</button>
                 </div>
+              </section>
+
+              <!-- Close Circle Feed (Friends + Local Wellness Stories — private to current user) -->
+              <section id="circleFeedSection" class="panel circle-feed-panel" aria-labelledby="circleFeedHeading">
+                <div class="wellness-section-head">
+                  <div>
+                    <span class="eyebrow">Close Circle</span>
+                    <h2 id="circleFeedHeading" class="wellness-daps-heading">Your Circle Feed</h2>
+                    <p id="circleFeedSub" class="wellness-daps-sub">Stories from friends you add and members you interact with most.</p>
+                  </div>
+                  <div class="circle-feed-controls">
+                    <div class="wellness-sort-pills" id="circleFeedFilterPills" role="group" aria-label="Filter circle feed">
+                      <button type="button" class="filter-pill is-active" data-circle-filter="circle">Circle</button>
+                      <button type="button" class="filter-pill" data-circle-filter="local">Local</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="circleLocationBar" class="circle-location-bar"></div>
+                <div id="circleFriendsStrip" class="circle-friends-strip"></div>
+                <div id="circleFeedGrid" class="circle-feed-grid"></div>
+                <p class="circle-geo-note">
+                  Geo-targeted friend suggestions and local wellness stories will expand automatically as more members add their city/region.
+                </p>
               </section>
 
               <section id="wellnessDapsSection" class="panel wellness-daps-panel" aria-labelledby="wellnessDapsHeading">
@@ -1561,6 +1586,12 @@
               <label for="profileLastName">Last Name</label>
               <input id="profileLastName" type="text" class="input" maxlength="40" placeholder="e.g. Lam">
             </div>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="profileLocation">City / Region <span style="font-weight: 400; color: var(--text-muted);">(Optional — private)</span></label>
+            <input id="profileLocation" type="text" class="input" maxlength="60" placeholder="e.g. Markham, Ontario">
+            <span class="profile-photo-hint">Highlights local stories in your Circle Feed and prepares your account for future geo-targeted friend suggestions. Never shown publicly.</span>
           </div>
 
           <div id="profileErrorBox" class="alert alert-error hidden" role="alert" style="margin-top: 12px;">
