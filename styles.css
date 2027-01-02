@@ -10,6 +10,10 @@
   --yellow-soft: #FFF7CC;
   --yellow-ink: #0B0D0C;
 
+  /* External Partner Brand Colors */
+  --strava: #FC4C02;
+  --strava-hover: #E34402;
+
   /* Neutrals (Black, White, Gray) */
   --black: #0B0D0C;
   --charcoal: #151917;
@@ -3861,34 +3865,88 @@ a {
   font-family: var(--font-display);
   font-size: 13.5px;
   font-weight: 700;
-  color: var(--forest-900);
-  background: var(--forest-50);
-  border: 1px solid rgba(27, 67, 50, 0.25);
-  transition: transform var(--t-fast), background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+  color: var(--yellow-ink);
+  background: var(--yellow);
+  border: 1.5px solid var(--yellow-hover);
+  box-shadow: 0 2px 6px rgba(255, 208, 0, 0.28);
+  transition: transform var(--t-fast), background-color var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast), color var(--t-fast);
 }
 
 .dap-btn svg {
-  width: 17px;
-  height: 17px;
+  width: 22px;
+  height: 22px;
   flex-shrink: 0;
 }
 
 .dap-btn:hover:not(:disabled) {
-  background: var(--forest-800);
-  border-color: var(--forest-800);
-  color: var(--white);
+  background: var(--yellow-hover);
+  border-color: #C9A300;
+  color: var(--black);
+  box-shadow: 0 4px 12px rgba(255, 208, 0, 0.38);
   transform: translateY(-1px);
 }
 
 .dap-btn.is-dapped {
-  background: var(--forest-800);
-  border-color: var(--forest-800);
-  color: var(--yellow);
+  background: var(--yellow-soft);
+  border-color: var(--yellow-hover);
+  color: var(--yellow-ink);
+  box-shadow: none;
   cursor: default;
 }
 
 .dap-btn.is-dapped:hover {
   transform: none;
+}
+
+/* Strava Brand Orange Links */
+.strava-link,
+a[href*="strava.com"],
+a[href*="strava.app.link"] {
+  color: var(--strava);
+  border-color: var(--strava);
+}
+
+.btn.strava-link,
+.mag-callout-actions a[href*="strava.com"],
+.mag-callout-actions a[href*="strava.app.link"] {
+  background: rgba(252, 76, 2, 0.08);
+  border-color: rgba(252, 76, 2, 0.5);
+  color: var(--strava);
+  font-weight: 700;
+}
+
+.btn.strava-link:hover,
+.mag-callout-actions a[href*="strava.com"]:hover,
+.mag-callout-actions a[href*="strava.app.link"]:hover {
+  background: var(--strava);
+  border-color: var(--strava);
+  color: var(--white);
+}
+
+#storyModalStravaLink {
+  background: var(--strava);
+  border-color: var(--strava);
+  color: var(--white);
+  font-weight: 700;
+}
+
+#storyModalStravaLink:hover {
+  background: var(--strava-hover);
+  border-color: var(--strava-hover);
+  color: var(--white);
+}
+
+.mag-cta-btn.strava-link {
+  background: var(--strava);
+  border-color: var(--strava);
+  color: var(--white);
+  font-weight: 700;
+}
+
+.mag-cta-btn.strava-link:hover {
+  background: var(--strava-hover);
+  border-color: var(--strava-hover);
+  color: var(--white);
 }
 
 .mag-dap-note {
