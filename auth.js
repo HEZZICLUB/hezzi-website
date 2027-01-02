@@ -355,18 +355,26 @@ const HezziAuth = (() => {
     }
   }
 
+  const CLERK_USER_BUTTON_APPEARANCE = {
+    variables: CLERK_APPEARANCE.variables,
+    elements: {
+      rootBox: { width: 'auto' },
+      userButtonBox: { width: 'auto' },
+    },
+  };
+
   function mountUserButtons(desktopEl, mobileEl) {
     if (!clerkInstance || userButtonsMounted) return;
     if (desktopEl) {
       clerkInstance.mountUserButton(desktopEl, {
         afterSignOutUrl: window.location.pathname,
-        appearance: CLERK_APPEARANCE,
+        appearance: CLERK_USER_BUTTON_APPEARANCE,
       });
     }
     if (mobileEl) {
       clerkInstance.mountUserButton(mobileEl, {
         afterSignOutUrl: window.location.pathname,
-        appearance: CLERK_APPEARANCE,
+        appearance: CLERK_USER_BUTTON_APPEARANCE,
       });
     }
     userButtonsMounted = true;

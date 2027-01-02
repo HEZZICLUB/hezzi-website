@@ -684,6 +684,12 @@ a {
   justify-content: center;
   min-width: 32px;
   min-height: 32px;
+  flex-shrink: 0;
+  width: auto;
+}
+
+.clerk-user-btn .cl-rootBox {
+  width: auto !important;
 }
 
 .auth-footer-note {
@@ -811,11 +817,14 @@ a {
 }
 
 .user-email-text {
-  font-size: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
   color: #E3E7E4;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
 }
 
 .signout-btn {
@@ -867,9 +876,10 @@ a {
   background: rgba(245, 197, 24, 0.14);
 }
 
-.mobile-nav-search {
+.mobile-nav-tab.mobile-nav-search {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 8px;
 }
 
@@ -941,6 +951,14 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.mobile-drawer-user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
 }
 
 /* Main View Container */
