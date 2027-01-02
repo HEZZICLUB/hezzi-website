@@ -217,16 +217,25 @@ module.exports = async function handler(req, res) {
     }
 
     if (action === 'dap') {
+      const recipientName = String(body.recipientName || 'HEZZI CLUB').trim().slice(0, 80);
+      const createdAt = new Date().toISOString();
       const payload = {
         type: 'dap',
-        subject: `[HEZZI Dap] ${postTitle} — Private respect sent`,
+        skipEmail: true,
+        notifyEmail: false,
+        subject: `[HEZZI Dap] ${postTitle} — Private respect logged`,
         replyTo: authorEmail,
         fields: {
           PostId: postId,
           PostTitle: postTitle,
+          RecipientName: recipientName,
           UserId: userId,
           Name: authorName,
           Email: authorEmail,
+          DashboardLogged: true,
+          NotifyAuthor: false,
+          NotificationStatus: 'disabled_pending_dashboard',
+          CreatedAt: createdAt,
         },
       };
       if (process.env.GOOGLE_SCRIPT_SECRET) payload.secret = process.env.GOOGLE_SCRIPT_SECRET;
@@ -246,6 +255,8 @@ module.exports = async function handler(req, res) {
           ok: true,
           hasDapped: true,
           alreadyDapped: Boolean(data.alreadyDapped),
+          loggedForDashboard: true,
+          notificationSent: false,
         });
       } catch (err) {
         const detail = err?.cause?.code || err?.code || err?.name || 'NETWORK_ERROR';

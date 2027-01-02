@@ -591,7 +591,7 @@
     const scroller = document.getElementById('storyModalScroll');
     if (scroller) scroller.scrollTop = 0;
     updateReadingProgress();
-    loadStoryCommunity(article.id, article.title);
+    loadStoryCommunity(article.id, article.title, article.authorName || article.byline || 'HEZZI CLUB');
   }
 
   function openArchiveModal(archiveId) {
@@ -1737,6 +1737,7 @@
   const LOCAL_DAPS_KEY = 'hezzi_daps_v1';
   let activeStoryId = '';
   let activeStoryTitle = '';
+  let activeStoryRecipient = 'HEZZI CLUB';
   let activeComments = [];
   let communityLoadSeq = 0;
   let flagTarget = null;
@@ -1787,8 +1788,8 @@
     btn.disabled = Boolean(hasDapped);
     label.textContent = hasDapped ? 'Dap Sent ✓' : 'Give Dap';
     note.textContent = hasDapped
-      ? 'Your respect was sent privately to the author'
-      : 'Private respect sent to the author';
+      ? 'Your respect is logged privately for the author’s dashboard'
+      : 'Logged privately for the author’s dashboard';
   }
 
   function renderEncouragementList(comments, statusMessage = '') {
@@ -1826,9 +1827,10 @@
       .join('');
   }
 
-  async function loadStoryCommunity(postId, postTitle) {
+  async function loadStoryCommunity(postId, postTitle, postRecipient) {
     activeStoryId = postId;
     activeStoryTitle = postTitle || postId;
+    activeStoryRecipient = postRecipient || 'HEZZI CLUB';
     activeComments = [];
     const seq = ++communityLoadSeq;
 
@@ -1895,6 +1897,8 @@
           action: 'dap',
           postId: activeStoryId,
           postTitle: activeStoryTitle,
+          recipientName: activeStoryRecipient,
+          notifyRecipient: false,
           userId: currentSession.id,
           authorName: currentSession.name,
           authorEmail: currentSession.email,
@@ -1907,7 +1911,7 @@
       }
       setLocalDap(currentSession.id, activeStoryId);
       renderDapState(true);
-      showToast('Dap sent privately to the author.');
+      showToast('Dap logged privately for the author.');
     } catch (err) {
       btn.disabled = false;
       label.textContent = 'Give Dap';

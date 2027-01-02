@@ -3211,11 +3211,11 @@ a {
 }
 
 .mag-gear-cat {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--forest-800);
+  color: var(--forest-600);
   font-weight: 700;
 }
 
@@ -3873,8 +3873,8 @@ a {
 }
 
 .dap-btn svg {
-  width: 22px;
-  height: 22px;
+  width: 19px;
+  height: 19px;
   flex-shrink: 0;
 }
 
