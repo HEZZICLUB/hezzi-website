@@ -428,11 +428,14 @@
         <div class="section">
           <div class="container">
             <div class="wellness-grid">
-              <!-- Personal Health & Training Snapshot -->
+              <!-- Personal Health & Training Snapshot (Unified with Google Health) -->
               <section id="wellnessSnapshotSection" class="panel wellness-snapshot-panel" aria-labelledby="wellnessSnapshotHeading">
                 <div class="wellness-section-head">
                   <div>
-                    <span class="eyebrow">Private Snapshot</span>
+                    <div class="wellness-eyebrow-row">
+                      <span class="eyebrow">Private Snapshot</span>
+                      <span id="ghStatusPill" class="service-status-pill is-gh">OAuth v4 Ready</span>
+                    </div>
                     <h2 id="wellnessSnapshotHeading" class="wellness-daps-heading">Your Health &amp; Activity Metrics</h2>
                     <p class="wellness-daps-sub">Saved privately to your HEZZI account — only visible to you.</p>
                   </div>
@@ -441,7 +444,26 @@
                       <button type="button" class="weight-unit-btn is-active" data-weight-unit="lbs">lbs</button>
                       <button type="button" class="weight-unit-btn" data-weight-unit="kg">kg</button>
                     </div>
-                    <button type="button" id="wellnessUpdateMetricsBtn" class="btn btn-primary btn-sm">Update Metrics</button>
+                    <button type="button" id="wellnessUpdateMetricsBtn" class="btn btn-outline btn-sm">Update Metrics</button>
+                    <button type="button" id="ghPrimaryActionBtn" class="btn btn-gh btn-sm hidden">Sync Now</button>
+                  </div>
+                </div>
+
+                <!-- Shown inside the card when not connected or when no data is built in yet -->
+                <div id="ghInlineConnectBar" class="gh-inline-bar">
+                  <div class="gh-inline-brand">
+                    <span class="gh-inline-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 12h-4l-3 7-6-14-3 7H2"/>
+                      </svg>
+                    </span>
+                    <div>
+                      <p id="ghInlineTitle" class="gh-inline-title">Sync with Google Health</p>
+                      <p id="ghInlineSub" class="gh-inline-sub">Pull your resting heart rate, 7-night average sleep, body weight, and latest workout — auto-syncing daily when you visit.</p>
+                    </div>
+                  </div>
+                  <div class="gh-inline-actions">
+                    <button type="button" id="ghConnectBannerBtn" class="btn btn-gh btn-sm">Sync with Google Health</button>
                   </div>
                 </div>
 
@@ -484,41 +506,15 @@
                       <span class="wellness-kpi-label">Latest Workout</span>
                     </div>
                     <div id="kpiActivityTitle" class="wellness-kpi-activity-title">No workout synced yet</div>
-                    <div id="kpiActivityStats" class="wellness-kpi-meta">Connect Google Health or log your session</div>
+                    <div id="kpiActivityStats" class="wellness-kpi-meta">Sync with Google Health or log your session</div>
                     <a id="kpiActivityLink" href="#" target="_blank" rel="noopener noreferrer" class="wellness-kpi-strava-link hidden">View Activity ↗</a>
                   </article>
                 </div>
-              </section>
 
-              <!-- Google Health Integration Spotlight -->
-              <section id="wellnessGoogleHealthSection" class="panel gh-spotlight-panel" aria-labelledby="ghSpotlightHeading">
-                <div class="gh-spotlight-body">
-                  <div class="gh-spotlight-brand">
-                    <span class="gh-spotlight-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 12h-4l-3 7-6-14-3 7H2"/>
-                      </svg>
-                    </span>
-                    <div>
-                      <div class="gh-spotlight-title-row">
-                        <h2 id="ghSpotlightHeading" class="wellness-daps-heading" style="margin-top:0;">Google Health</h2>
-                        <span id="ghStatusPill" class="service-status-pill is-gh">OAuth v4 Ready</span>
-                      </div>
-                      <p class="wellness-daps-sub">
-                        Live read-only sync for your <strong>resting heart rate</strong>, <strong>7-night average sleep</strong>, <strong>body weight</strong>, and <strong>latest workout</strong> (including basketball, runs, and hikes). Auto-syncs daily when you visit using an encrypted HttpOnly cookie — disconnect anytime.
-                      </p>
-                      <div class="gh-feature-chips" aria-label="Synced metrics">
-                        <span class="gh-chip">Resting HR</span>
-                        <span class="gh-chip">Sleep Stages</span>
-                        <span class="gh-chip">Body Weight</span>
-                        <span class="gh-chip">Workouts</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="gh-spotlight-actions">
-                    <button type="button" id="ghPrimaryActionBtn" class="btn btn-gh">Connect Google Health</button>
-                    <button type="button" id="ghManageManualBtn" class="btn btn-outline btn-sm">Log Manually</button>
-                  </div>
+                <div id="ghSyncFooter" class="gh-sync-footer hidden">
+                  <span id="ghSyncFooterDot" class="gh-sync-dot" aria-hidden="true"></span>
+                  <span id="ghSyncFooterText" class="gh-sync-footer-text">Auto-syncs daily from Google Health via an encrypted HttpOnly cookie.</span>
+                  <button type="button" id="ghManageSyncLink" class="gh-sync-manage-link">Manage</button>
                 </div>
               </section>
 

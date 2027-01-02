@@ -2469,7 +2469,7 @@
         }
       } else {
         actTitleEl.textContent = 'No workout synced yet';
-        actStatsEl.textContent = 'Connect Google Health or log your session';
+        actStatsEl.textContent = 'Sync with Google Health or log your session';
         actLinkEl.classList.add('hidden');
       }
     }
@@ -2478,28 +2478,60 @@
   function renderGoogleHealthCard(session) {
     const pill = document.getElementById('ghStatusPill');
     const primaryBtn = document.getElementById('ghPrimaryActionBtn');
+    const inlineBar = document.getElementById('ghInlineConnectBar');
+    const inlineTitle = document.getElementById('ghInlineTitle');
+    const inlineSub = document.getElementById('ghInlineSub');
+    const bannerBtn = document.getElementById('ghConnectBannerBtn');
+    const footer = document.getElementById('ghSyncFooter');
+    const footerDot = document.getElementById('ghSyncFooterDot');
+    const footerText = document.getElementById('ghSyncFooterText');
     if (!pill || !primaryBtn) return;
 
     const w = session?.wellness && typeof session.wellness === 'object' ? session.wellness : {};
     const connected = Boolean(w.services?.google_health);
+    const hasAnyData =
+      Number(w.restingHr) > 0 ||
+      Number(w.avgSleepHrs) > 0 ||
+      Number(w.weightKg) > 0 ||
+      Boolean(w.latestActivity?.name);
+
+    const showInlineBanner = !connected || !hasAnyData;
+    inlineBar?.classList.toggle('hidden', !showInlineBanner);
+    primaryBtn.classList.toggle('hidden', showInlineBanner);
+    footer?.classList.toggle('hidden', !connected);
 
     if (connected && ghNeedsReconnect) {
       pill.textContent = 'Reconnect Needed';
       pill.className = 'service-status-pill is-warn';
       primaryBtn.textContent = 'Reconnect Google Health';
+      if (bannerBtn) bannerBtn.textContent = 'Reconnect Google Health';
+      if (inlineTitle) inlineTitle.textContent = 'Reconnect Google Health';
+      if (inlineSub) inlineSub.textContent = 'Your Google Health session expired. Reconnect once to resume daily auto-sync.';
+      if (footerDot) footerDot.className = 'gh-sync-dot is-warn';
+      if (footerText) footerText.textContent = 'Google Health session expired — click Reconnect to resume daily auto-sync.';
     } else if (connected) {
       const syncDate = formatShortDapDate(w.googleHealthSyncedAt || w.updatedAt);
       pill.textContent = syncDate ? `Synced ${syncDate} · Daily Auto-Sync` : 'Connected · Daily Auto-Sync';
       pill.className = 'service-status-pill is-connected';
-      primaryBtn.textContent = googleHealthConfigured ? 'Sync Now' : 'Manage Google Health';
-    } else if (googleHealthConfigured) {
-      pill.textContent = 'OAuth v4 Live';
-      pill.className = 'service-status-pill is-gh';
-      primaryBtn.textContent = 'Connect Google Health';
+      primaryBtn.textContent = googleHealthConfigured ? 'Sync Now' : 'Manage';
+      if (bannerBtn) bannerBtn.textContent = googleHealthConfigured ? 'Sync with Google Health' : 'Log Manually';
+      if (inlineTitle) inlineTitle.textContent = 'Connected — no metrics found yet';
+      if (inlineSub) inlineSub.textContent = 'Make sure your Google Health app has recent data, then sync again or log your numbers manually.';
+      if (footerDot) footerDot.className = 'gh-sync-dot';
+      if (footerText) footerText.textContent = 'Auto-syncs daily from Google Health via an encrypted HttpOnly cookie.';
     } else {
-      pill.textContent = 'OAuth v4 Ready';
+      pill.textContent = googleHealthConfigured ? 'Google Health Ready' : 'OAuth v4 Ready';
       pill.className = 'service-status-pill is-gh';
-      primaryBtn.textContent = 'Connect Google Health';
+      primaryBtn.textContent = 'Sync with Google Health';
+      if (bannerBtn) bannerBtn.textContent = 'Sync with Google Health';
+      if (inlineTitle) {
+        inlineTitle.textContent = hasAnyData
+          ? 'Keep these metrics synced automatically'
+          : 'No health data synced yet';
+      }
+      if (inlineSub) {
+        inlineSub.textContent = 'Pull your resting heart rate, 7-night average sleep, body weight, and latest workout — auto-syncing daily when you visit.';
+      }
     }
   }
 
@@ -2656,16 +2688,18 @@
     }
   }
 
-  document.getElementById('wellnessUpdateMetricsBtn')?.addEventListener('click', () => openWellnessMetricsModal(false));
-  document.getElementById('ghManageManualBtn')?.addEventListener('click', () => openWellnessMetricsModal(false));
-
-  document.getElementById('ghPrimaryActionBtn')?.addEventListener('click', () => {
+  function launchGoogleHealthSync() {
     if (googleHealthConfigured) {
       window.location.href = '/api/google-health?action=connect';
     } else {
       openWellnessMetricsModal(true);
     }
-  });
+  }
+
+  document.getElementById('wellnessUpdateMetricsBtn')?.addEventListener('click', () => openWellnessMetricsModal(false));
+  document.getElementById('ghManageSyncLink')?.addEventListener('click', () => openWellnessMetricsModal(true));
+  document.getElementById('ghPrimaryActionBtn')?.addEventListener('click', launchGoogleHealthSync);
+  document.getElementById('ghConnectBannerBtn')?.addEventListener('click', launchGoogleHealthSync);
 
   document.getElementById('ghOAuthLaunchBtn')?.addEventListener('click', () => {
     window.location.href = '/api/google-health?action=connect';
