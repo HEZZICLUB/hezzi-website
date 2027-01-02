@@ -369,18 +369,29 @@
       </button>`;
   }
 
+  function isStravaUrl(url) {
+    if (!url) return false;
+    try {
+      const host = new URL(url).hostname.toLowerCase();
+      return host === 'strava.com' || host.endsWith('.strava.com') || host === 'strava.app.link';
+    } catch {
+      return /strava\.(com|app\.link)/i.test(url);
+    }
+  }
+
   function renderActionLink(link) {
     if (link.soon) {
       return `<span class="mag-cta-btn mag-cta-btn--soon">${escapeHtml(link.label)}</span>`;
     }
-    const cls = link.primary ? 'mag-cta-btn mag-cta-btn--primary' : 'mag-cta-btn';
+    const baseCls = link.primary ? 'mag-cta-btn mag-cta-btn--primary' : 'mag-cta-btn';
     if (link.storyId) {
-      return `<button type="button" class="${cls}" data-open-story="${escapeHtml(link.storyId)}">${escapeHtml(link.label)}</button>`;
+      return `<button type="button" class="${baseCls}" data-open-story="${escapeHtml(link.storyId)}">${escapeHtml(link.label)}</button>`;
     }
     if (link.nav) {
-      return `<button type="button" class="${cls}" data-nav="${escapeHtml(link.nav)}">${escapeHtml(link.label)}</button>`;
+      return `<button type="button" class="${baseCls}" data-nav="${escapeHtml(link.nav)}">${escapeHtml(link.label)}</button>`;
     }
     if (link.url) {
+      const cls = isStravaUrl(link.url) ? `${baseCls} strava-link` : baseCls;
       return `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" class="${cls}">${escapeHtml(link.label)}</a>`;
     }
     return '';
@@ -418,7 +429,8 @@
                   return `<button type="button" class="btn btn-outline btn-sm" data-nav="${escapeHtml(l.nav)}">${escapeHtml(l.label)}</button>`;
                 }
                 if (l.url) {
-                  return `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">${escapeHtml(l.label)}</a>`;
+                  const cls = isStravaUrl(l.url) ? 'btn btn-outline btn-sm strava-link' : 'btn btn-outline btn-sm';
+                  return `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="${cls}">${escapeHtml(l.label)}</a>`;
                 }
                 return '';
               })
