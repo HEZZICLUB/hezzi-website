@@ -867,7 +867,7 @@ window.HEZZI_DATA = {
   faqs: [
     {
       q: 'How can I sign in or create a HEZZI CLUB account?',
-      a: 'You can either use "Sign in with Google" or create an account with your email and password on the Sign Up tab. Both methods give you access to event registrations, tournament archives, and the upcoming Wellness Tracking Portal.',
+      a: 'You can either use "Sign in with Google" or create an account with your email and password on the Sign Up tab. Both methods give you access to event registrations, club archives, and the upcoming Wellness Tracking Portal.',
     },
     {
       q: 'When will the Wellness Tracking Portal launch?',
