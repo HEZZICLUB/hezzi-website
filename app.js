@@ -3708,6 +3708,7 @@
 
   function openProfileEditModal() {
     if (!currentSession) return;
+    closeMobileDrawer();
     resetCropperSelection();
 
     const errBox = document.getElementById('profileErrorBox');
@@ -3732,6 +3733,8 @@
   }
 
   document.getElementById('wellnessEditProfileBtn')?.addEventListener('click', openProfileEditModal);
+  document.getElementById('mobileEditProfileNavBtn')?.addEventListener('click', openProfileEditModal);
+  document.getElementById('mobileUserEmail')?.addEventListener('click', openProfileEditModal);
 
   document.getElementById('profileFirstName')?.addEventListener('blur', (e) => {
     if (HezziAuth.formatPersonName) e.target.value = HezziAuth.formatPersonName(e.target.value);
