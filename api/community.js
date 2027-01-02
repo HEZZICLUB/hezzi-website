@@ -93,6 +93,80 @@ module.exports = async function handler(req, res) {
   const { scriptUrl } = check;
 
   if (req.method === 'GET') {
+    const reqAction = String(req.query?.action || 'community').trim();
+
+    if (reqAction === 'receivedDaps') {
+      const rawPostIds = String(req.query?.postIds || '').trim();
+      const recipientName = String(req.query?.recipientName || '').trim().slice(0, 80);
+      const postIds = rawPostIds
+        .split(',')
+        .map((id) => id.trim())
+        .filter((id) => POST_ID_RE.test(id))
+        .slice(0, 25);
+
+      if (!postIds.length && !recipientName) {
+        return res.status(200).json({ ok: true, daps: [] });
+      }
+
+      try {
+        const qs = new URLSearchParams({
+          action: 'receivedDaps',
+          postIds: postIds.join(','),
+          recipientName,
+        });
+        const { res: scriptRes, data } = await fetchAppsScript(`${scriptUrl}?${qs.toString()}`, {
+          method: 'GET',
+        });
+
+        if (!scriptRes.ok || !data || data.ok !== true || !Array.isArray(data.daps)) {
+          return res.status(502).json({
+            code: 'SCRIPT_NEEDS_UPDATE',
+            error:
+              data?.error ||
+              'Received Daps sync is not enabled in Google Apps Script yet. Add the receivedDaps branch to doGet(e) and deploy a new version.',
+          });
+        }
+
+        // Strictly strip emails/userIds before returning — only giver display name, story, and date
+        const allowedPosts = new Set(postIds.map((p) => p.toLowerCase()));
+        const targetRecipient = recipientName.toLowerCase();
+        const seen = new Set();
+        const daps = [];
+
+        for (const row of data.daps) {
+          if (!row || typeof row !== 'object') continue;
+          const postId = String(row.postId || row.PostId || '').trim().slice(0, 80);
+          if (!POST_ID_RE.test(postId)) continue;
+
+          const rowRecipient = String(row.recipientName || row.RecipientName || '').trim().toLowerCase();
+          const matchesPost = allowedPosts.has(postId.toLowerCase());
+          const matchesRecipient = targetRecipient && rowRecipient && rowRecipient === targetRecipient;
+          if (!matchesPost && !matchesRecipient) continue;
+
+          const giverName = String(row.giverName || row.name || row.Name || 'HEZZI Member').trim().slice(0, 80) || 'HEZZI Member';
+          const postTitle = String(row.postTitle || row.PostTitle || postId).trim().slice(0, 160);
+          const createdAt = String(row.createdAt || row.CreatedAt || row.timestamp || '').trim().slice(0, 60);
+
+          const dedupeRaw = String(row.dedupeKey || `${postId.toLowerCase()}__${giverName.toLowerCase()}`);
+          if (seen.has(dedupeRaw)) continue;
+          seen.add(dedupeRaw);
+
+          daps.push({
+            postId,
+            postTitle,
+            giverName,
+            createdAt,
+          });
+        }
+
+        return res.status(200).json({ ok: true, daps });
+      } catch (err) {
+        const detail = err?.cause?.code || err?.code || err?.name || 'NETWORK_ERROR';
+        console.error('Received Daps GET error:', detail, err?.message);
+        return res.status(502).json({ error: `Could not reach community service (${detail}).` });
+      }
+    }
+
     const postId = String(req.query?.postId || '').trim();
     const userId = String(req.query?.userId || '').trim().slice(0, 120);
     if (!POST_ID_RE.test(postId)) {

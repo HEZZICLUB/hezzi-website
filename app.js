@@ -130,6 +130,10 @@
 
   function showSignInGate() {
     currentSession = null;
+    wellnessDapsData = [];
+    wellnessDapsLoaded = false;
+    wellnessDapsLastError = '';
+    wellnessDapsNeedsScriptUpdate = false;
     appShell.classList.add('hidden');
     authScreen.classList.remove('hidden');
     closeAllModals();
@@ -230,6 +234,10 @@
 
     if (updateHash && window.location.hash !== `#${target}`) {
       history.pushState(null, '', `#${target}`);
+    }
+
+    if (target === 'wellness') {
+      loadWellnessDaps();
     }
 
     closeMobileDrawer();

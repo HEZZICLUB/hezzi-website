@@ -427,19 +427,74 @@
 
         <div class="section">
           <div class="container">
-            <div class="panel" style="max-width: 680px; margin: 0 auto; text-align: center; padding: 48px 32px;">
-              <span class="eyebrow" style="justify-content: center;">In Development</span>
-              <h2 class="section-heading" style="margin-top: 10px; font-size: clamp(1.5rem, 2.6vw, 2rem);">Personalized Wellness Dashboard</h2>
-              <p class="section-lead" style="margin: 14px auto 20px;">
-                We’re building a simple, private space where HEZZI members can track their runs, hikes, workouts, Daps received, and wellness goals over time. Stay tuned — we’ll share updates here as it rolls out.
-              </p>
-              <div id="wellnessBirthdayWrap" class="wellness-bday-bar">
-                <span id="wellnessBirthdayText" class="wellness-bday-pill">Add your birthday month</span>
-                <button type="button" id="wellnessBirthdayEditBtn" class="wellness-bday-edit">Add Birthday</button>
-              </div>
-              <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-                <button type="button" class="btn btn-primary" data-nav="events">View Upcoming Runs</button>
-                <button type="button" class="btn btn-outline" data-nav="contact">Share Feedback</button>
+            <div class="wellness-grid">
+              <section id="wellnessDapsSection" class="panel wellness-daps-panel" aria-labelledby="wellnessDapsHeading">
+                <div class="wellness-daps-head">
+                  <div class="wellness-daps-title-wrap">
+                    <span class="wellness-daps-badge" aria-hidden="true">
+                      <svg viewBox="0 0 28 24" fill="currentColor">
+                        <defs>
+                          <mask id="dapMaskWellness">
+                            <rect width="28" height="24" fill="white"/>
+                            <line x1="12.8" y1="7.0" x2="20.0" y2="5.4" stroke="black" stroke-width="1.25" stroke-linecap="round"/>
+                            <line x1="13.2" y1="9.6" x2="20.4" y2="8.0" stroke="black" stroke-width="1.25" stroke-linecap="round"/>
+                            <line x1="13.7" y1="12.2" x2="20.2" y2="10.7" stroke="black" stroke-width="1.25" stroke-linecap="round"/>
+                            <line x1="8.9" y1="11.4" x2="11.1" y2="15.1" stroke="black" stroke-width="1.15" stroke-linecap="round"/>
+                          </mask>
+                        </defs>
+                        <path d="M1.4 22.8 L8.7 11.4 L11.7 15.2 L6.8 22.8 Z" opacity="0.62"/>
+                        <path mask="url(#dapMaskWellness)" d="M16.0 22.8 L9.1 10.7 C7.9 8.5 8.3 5.5 10.4 4.1 C12.0 3.0 14.0 3.1 15.3 4.3 C15.9 4.7 16.4 4.8 17.0 4.8 C18.6 4.9 19.8 6.1 19.8 7.6 C20.1 8.1 20.3 8.8 20.1 9.5 C20.0 9.8 19.9 10.1 19.7 10.3 C19.9 10.8 19.9 11.5 19.6 12.1 C19.4 12.5 19.1 12.8 18.8 13.0 L24.5 22.8 Z"/>
+                      </svg>
+                    </span>
+                    <div>
+                      <span class="eyebrow">Private Respect Log</span>
+                      <h2 id="wellnessDapsHeading" class="wellness-daps-heading">Daps Received by Activity</h2>
+                      <p class="wellness-daps-sub">See which of your stories earned respect, how many Daps came in, and who sent them. Only visible here on your dashboard.</p>
+                    </div>
+                  </div>
+                  <div class="wellness-daps-controls">
+                    <div class="wellness-sort-pills" id="wellnessDapsSortPills" role="group" aria-label="Sort activities">
+                      <button type="button" class="filter-pill is-active" data-dap-sort="count">Most Daps</button>
+                      <button type="button" class="filter-pill" data-dap-sort="recent">Most Recent</button>
+                      <button type="button" class="filter-pill" data-dap-sort="title">Title</button>
+                    </div>
+                    <button type="button" id="wellnessDapsRefreshBtn" class="btn btn-outline btn-sm">Refresh</button>
+                  </div>
+                </div>
+
+                <div id="wellnessDapsSummary" class="wellness-daps-summary">
+                  <div class="wellness-stat">
+                    <span class="wellness-stat-val" id="wellnessTotalDaps">—</span>
+                    <span class="wellness-stat-lbl">Total Daps</span>
+                  </div>
+                  <div class="wellness-stat">
+                    <span class="wellness-stat-val" id="wellnessDappedCount">—</span>
+                    <span class="wellness-stat-lbl">Activities Dapped</span>
+                  </div>
+                  <div class="wellness-stat">
+                    <span class="wellness-stat-val" id="wellnessUniqueGivers">—</span>
+                    <span class="wellness-stat-lbl">Unique Supporters</span>
+                  </div>
+                </div>
+
+                <div id="wellnessDapsStatus" class="wellness-daps-status hidden"></div>
+                <div id="wellnessDapsList" class="wellness-daps-list"></div>
+              </section>
+
+              <div class="panel wellness-intro-panel">
+                <span class="eyebrow" style="justify-content: center;">In Development</span>
+                <h2 class="section-heading" style="margin-top: 10px; font-size: clamp(1.35rem, 2.2vw, 1.7rem);">More Dashboard Tools Coming Soon</h2>
+                <p class="section-lead" style="margin: 12px auto 18px; font-size: 0.96rem;">
+                  Runs, hikes, workouts, and personal goals will live right alongside your Daps log as the dashboard rolls out.
+                </p>
+                <div id="wellnessBirthdayWrap" class="wellness-bday-bar">
+                  <span id="wellnessBirthdayText" class="wellness-bday-pill">Add your birthday month</span>
+                  <button type="button" id="wellnessBirthdayEditBtn" class="wellness-bday-edit">Add Birthday</button>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-primary" data-nav="events">View Upcoming Runs</button>
+                  <button type="button" class="btn btn-outline" data-open-submit-story="">Submit Your Story</button>
+                </div>
               </div>
             </div>
           </div>
