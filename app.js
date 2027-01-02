@@ -99,7 +99,7 @@
     if (newsletterEmail && !newsletterEmail.value && session.email) newsletterEmail.value = session.email;
     renderWellnessBirthday(session);
     renderWellnessSnapshot(session);
-    renderWellnessServices(session);
+    renderGoogleHealthCard(session);
   }
 
   function enterDashboard(session) {
@@ -125,8 +125,8 @@
     const hashView = window.location.hash.replace('#', '').toLowerCase();
     navigateTo(VALID_VIEWS.includes(hashView) ? hashView : 'home', false);
 
-    handleStravaCallbackParams();
-    checkStravaStatus();
+    handleGoogleHealthCallbackParams();
+    checkGoogleHealthStatus();
 
     if (!session.birthday && !hasSkippedBirthday(session.id)) {
       openBirthdayModal(true);
@@ -2355,72 +2355,8 @@
     loadWellnessDaps(true);
   });
 
-  // ---- Wellness Dashboard: Connected Services & Health Snapshot ----
-  const WELLNESS_SERVICES = [
-    {
-      id: 'strava',
-      name: 'Strava',
-      glyph: 'S',
-      color: '#FC4C02',
-      metrics: 'Latest activity, distance & pace',
-      statusType: 'oauth',
-      desc: 'Supports direct read-only web OAuth once API credentials are configured in Vercel. You can also link your latest activity manually right now.',
-      note: 'Direct Strava OAuth is supported natively. When STRAVA_CLIENT_ID and STRAVA_CLIENT_SECRET are added in Vercel, clicking "Connect with Strava" pulls your latest activity automatically.',
-      groups: ['activity'],
-      preferLabel: 'Mark Strava as linked on my dashboard',
-    },
-    {
-      id: 'garmin',
-      name: 'Garmin',
-      glyph: 'G',
-      color: '#007CC3',
-      metrics: 'Resting HR, avg sleep & workouts',
-      statusType: 'partner',
-      desc: 'Garmin Connect API requires an approved Garmin business developer partnership. Auto-sync workouts to Strava, or log RHR & sleep directly below.',
-      note: 'Garmin Health & Activity APIs require partner approval (not open self-serve OAuth). Log your current Resting Heart Rate and average sleep from Garmin Connect here for now.',
-      groups: ['vitals'],
-      preferLabel: 'Use Garmin as my Resting HR / Sleep source',
-    },
-    {
-      id: 'apple_health',
-      name: 'Apple Health',
-      glyph: '♥',
-      color: '#FF2D55',
-      metrics: 'Resting HR, sleep & weight (iOS)',
-      statusType: 'mobile',
-      desc: 'Apple HealthKit stays strictly on iPhone & Apple Watch with no web API. Log your averages manually or bridge via an iOS Shortcut later.',
-      note: 'Apple does not provide a direct web OAuth API for HealthKit. Data stays on-device unless exported or bridged through an iOS Shortcut/companion app. Enter your latest snapshot below.',
-      groups: ['vitals', 'weight'],
-      preferLabel: 'Use Apple Health as my preferred source',
-    },
-    {
-      id: 'google_health',
-      name: 'Google Health',
-      glyph: 'H',
-      color: '#34A853',
-      metrics: 'Resting HR, sleep & weight (Android)',
-      statusType: 'mobile',
-      desc: 'Android Health Connect runs on-device (Google deprecated legacy Fit REST APIs for new apps). Log your latest averages here privately.',
-      note: 'Google Health Connect is an Android on-device platform with no direct browser OAuth. Log your Resting HR, average sleep, or weight here until a mobile bridge or aggregator is added.',
-      groups: ['vitals', 'weight'],
-      preferLabel: 'Use Google Health as my preferred source',
-    },
-    {
-      id: 'wyze',
-      name: 'Wyze',
-      glyph: 'W',
-      color: '#009E90',
-      metrics: 'Smart scale weight (lbs / kg)',
-      statusType: 'manual',
-      desc: 'Wyze smart scales do not offer an official public OAuth API. Mark Wyze as your scale and quickly update your weight whenever you weigh in.',
-      note: 'Wyze does not provide an official public OAuth API for third-party web apps. Log your latest scale reading below (supports lbs or kg).',
-      groups: ['weight'],
-      preferLabel: 'Use Wyze Smart Scale as my weight source',
-    },
-  ];
-
-  let activeServiceId = '';
-  let stravaOAuthConfigured = false;
+  // ---- Wellness Dashboard: Google Health & Health Snapshot ----
+  let googleHealthConfigured = false;
   let preferredWeightUnit = 'lbs';
 
   function getWeightDisplay(wellness, unit) {
@@ -2432,7 +2368,6 @@
 
   function renderWellnessSnapshot(session) {
     const w = session?.wellness && typeof session.wellness === 'object' ? session.wellness : {};
-    const services = w.services && typeof w.services === 'object' ? w.services : {};
     if (w.weightUnit === 'kg' || w.weightUnit === 'lbs') {
       preferredWeightUnit = w.weightUnit;
     }
@@ -2441,60 +2376,42 @@
       btn.classList.toggle('is-active', btn.dataset.weightUnit === preferredWeightUnit);
     });
 
+    const vitalsDate = formatShortDapDate(w.vitalsUpdatedAt || w.updatedAt);
+
     const rhrEl = document.getElementById('kpiRhrVal');
     const rhrMetaEl = document.getElementById('kpiRhrMeta');
-    const rhrSrcEl = document.getElementById('kpiRhrSource');
     if (rhrEl && rhrMetaEl) {
       const rhr = Number(w.restingHr);
       rhrEl.textContent = Number.isFinite(rhr) && rhr > 0 ? String(Math.round(rhr)) : '—';
-      const updated = formatShortDapDate(w.vitalsUpdatedAt || w.updatedAt);
       rhrMetaEl.textContent = Number.isFinite(rhr) && rhr > 0
-        ? (updated ? `Updated ${updated}` : 'Saved to your profile')
-        : 'Not logged yet';
-      if (rhrSrcEl) {
-        if (services.garmin) rhrSrcEl.textContent = 'Garmin';
-        else if (services.google_health) rhrSrcEl.textContent = 'Google Health';
-        else if (services.apple_health) rhrSrcEl.textContent = 'Apple Health';
-        else rhrSrcEl.textContent = 'Google Health / Garmin';
-      }
+        ? (vitalsDate ? `Updated ${vitalsDate}` : 'Saved to your profile')
+        : 'Not synced yet';
     }
 
     const sleepEl = document.getElementById('kpiSleepVal');
     const sleepMetaEl = document.getElementById('kpiSleepMeta');
-    const sleepSrcEl = document.getElementById('kpiSleepSource');
     if (sleepEl && sleepMetaEl) {
       const sleep = Number(w.avgSleepHrs);
       sleepEl.textContent = Number.isFinite(sleep) && sleep > 0 ? sleep.toFixed(1) : '—';
-      const updated = formatShortDapDate(w.vitalsUpdatedAt || w.updatedAt);
-      sleepMetaEl.textContent = Number.isFinite(sleep) && sleep > 0
-        ? (updated ? `Updated ${updated}` : 'Saved to your profile')
-        : 'Not logged yet';
-      if (sleepSrcEl) {
-        if (services.apple_health) sleepSrcEl.textContent = 'Apple Health';
-        else if (services.garmin) sleepSrcEl.textContent = 'Garmin';
-        else if (services.google_health) sleepSrcEl.textContent = 'Google Health';
-        else sleepSrcEl.textContent = 'Apple Health / Garmin';
+      if (Number.isFinite(sleep) && sleep > 0) {
+        const nightsNote = Number(w.sleepNights) > 0 ? `${w.sleepNights}-night avg` : '';
+        sleepMetaEl.textContent = [nightsNote, vitalsDate ? `Updated ${vitalsDate}` : ''].filter(Boolean).join(' · ') || 'Saved to your profile';
+      } else {
+        sleepMetaEl.textContent = 'Not synced yet';
       }
     }
 
     const weightEl = document.getElementById('kpiWeightVal');
     const weightUnitEl = document.getElementById('kpiWeightUnit');
     const weightMetaEl = document.getElementById('kpiWeightMeta');
-    const weightSrcEl = document.getElementById('kpiWeightSource');
     if (weightEl && weightUnitEl && weightMetaEl) {
       const val = getWeightDisplay(w, preferredWeightUnit);
       weightEl.textContent = val || '—';
       weightUnitEl.textContent = preferredWeightUnit;
-      const updated = formatShortDapDate(w.weightUpdatedAt || w.updatedAt);
+      const wDate = formatShortDapDate(w.weightUpdatedAt || w.updatedAt);
       weightMetaEl.textContent = val
-        ? (updated ? `Updated ${updated}` : 'Saved to your profile')
-        : 'Not logged yet';
-      if (weightSrcEl) {
-        if (services.wyze) weightSrcEl.textContent = 'Wyze Smart Scale';
-        else if (services.apple_health) weightSrcEl.textContent = 'Apple Health';
-        else if (services.google_health) weightSrcEl.textContent = 'Google Health';
-        else weightSrcEl.textContent = 'Wyze Smart Scale';
-      }
+        ? (wDate ? `Updated ${wDate}` : 'Saved to your profile')
+        : 'Not synced yet';
     }
 
     const actTitleEl = document.getElementById('kpiActivityTitle');
@@ -2509,118 +2426,79 @@
         if (act.duration) parts.push(act.duration);
         if (Number(act.elevationM) > 0) parts.push(`+${Math.round(act.elevationM)} m`);
         if (act.date) parts.push(formatShortDapDate(act.date) || act.date);
-        actStatsEl.textContent = parts.length ? parts.join(' · ') : 'Activity saved privately';
+        actStatsEl.textContent = parts.length ? parts.join(' · ') : 'Workout saved privately';
         if (act.url && /^https?:\/\//i.test(act.url)) {
           actLinkEl.href = act.url;
+          actLinkEl.textContent = isStravaUrl(act.url) ? 'View on Strava ↗' : 'View Activity ↗';
           actLinkEl.classList.remove('hidden');
         } else {
           actLinkEl.classList.add('hidden');
         }
       } else {
-        actTitleEl.textContent = 'No activity synced yet';
-        actStatsEl.textContent = 'Connect Strava or paste an activity link';
+        actTitleEl.textContent = 'No workout synced yet';
+        actStatsEl.textContent = 'Connect Google Health or log your session';
         actLinkEl.classList.add('hidden');
       }
     }
   }
 
-  function renderWellnessServices(session) {
-    const grid = document.getElementById('wellnessServicesGrid');
-    if (!grid) return;
+  function renderGoogleHealthCard(session) {
+    const pill = document.getElementById('ghStatusPill');
+    const primaryBtn = document.getElementById('ghPrimaryActionBtn');
+    if (!pill || !primaryBtn) return;
 
-    const servicesState = session?.wellness?.services && typeof session.wellness.services === 'object'
-      ? session.wellness.services
-      : {};
+    const w = session?.wellness && typeof session.wellness === 'object' ? session.wellness : {};
+    const connected = Boolean(w.services?.google_health);
 
-    grid.innerHTML = WELLNESS_SERVICES.map((svc) => {
-      const isLinked = Boolean(servicesState[svc.id]);
-      let badgeText = 'Manual / Export';
-      let badgeCls = 'service-status-pill';
-      if (isLinked) {
-        badgeText = 'Linked ✓';
-        badgeCls = 'service-status-pill is-connected';
-      } else if (svc.id === 'strava') {
-        badgeText = stravaOAuthConfigured ? 'OAuth Live' : 'OAuth Ready';
-        badgeCls = 'service-status-pill is-oauth';
-      } else if (svc.statusType === 'partner') {
-        badgeText = 'Partner API';
-      } else if (svc.statusType === 'mobile') {
-        badgeText = 'On-Device App';
-      } else {
-        badgeText = 'No Public API';
-      }
-
-      const btnLabel = isLinked
-        ? 'Manage'
-        : svc.id === 'strava' && stravaOAuthConfigured
-          ? 'Connect'
-          : 'Set Up';
-
-      return `
-        <article class="service-card ${isLinked ? 'is-linked' : ''}">
-          <div class="service-card-top">
-            <div class="service-brand">
-              <span class="service-icon" style="background: ${escapeHtml(svc.color)};" aria-hidden="true">${escapeHtml(svc.glyph)}</span>
-              <div>
-                <div class="service-name">${escapeHtml(svc.name)}</div>
-                <div class="service-metrics-hint">${escapeHtml(svc.metrics)}</div>
-              </div>
-            </div>
-            <span class="${badgeCls}">${escapeHtml(badgeText)}</span>
-          </div>
-          <p class="service-card-desc">${escapeHtml(svc.desc)}</p>
-          <div class="service-card-foot">
-            <span class="service-metrics-hint">${isLinked ? 'Active on snapshot' : 'Optional'}</span>
-            <button type="button" class="btn btn-outline btn-sm" data-connect-service="${escapeHtml(svc.id)}">${escapeHtml(btnLabel)}</button>
-          </div>
-        </article>`;
-    }).join('');
+    if (connected) {
+      const syncDate = formatShortDapDate(w.googleHealthSyncedAt || w.updatedAt);
+      pill.textContent = syncDate ? `Synced ${syncDate} ✓` : 'Connected ✓';
+      pill.className = 'service-status-pill is-connected';
+      primaryBtn.textContent = googleHealthConfigured ? 'Sync Google Health' : 'Manage Google Health';
+    } else if (googleHealthConfigured) {
+      pill.textContent = 'OAuth v4 Live';
+      pill.className = 'service-status-pill is-gh';
+      primaryBtn.textContent = 'Connect Google Health';
+    } else {
+      pill.textContent = 'OAuth v4 Ready';
+      pill.className = 'service-status-pill is-gh';
+      primaryBtn.textContent = 'Connect Google Health';
+    }
   }
 
-  function openServiceModal(serviceId = '') {
+  function openWellnessMetricsModal(showGhNotice = false) {
     if (!currentSession) return;
-    activeServiceId = serviceId;
-    const svc = WELLNESS_SERVICES.find((s) => s.id === serviceId) || null;
     const w = currentSession.wellness && typeof currentSession.wellness === 'object' ? currentSession.wellness : {};
-    const servicesState = w.services && typeof w.services === 'object' ? w.services : {};
 
     const titleEl = document.getElementById('connectServiceTitle');
     const badgeEl = document.getElementById('serviceModalBadge');
     const dotEl = document.getElementById('serviceModalDot');
     const statusBox = document.getElementById('serviceModalStatusBox');
-    const oauthBox = document.getElementById('serviceModalStravaOAuth');
-    const preferWrap = document.getElementById('servicePreferWrap');
-    const preferInput = document.getElementById('servicePreferInput');
-    const preferLabel = document.getElementById('servicePreferLabel');
+    const oauthBox = document.getElementById('serviceModalGhOAuth');
     const errBox = document.getElementById('wmErrorBox');
 
     errBox?.classList.add('hidden');
+    if (dotEl) dotEl.style.background = '#34A853';
+    if (badgeEl) badgeEl.textContent = 'Google Health';
 
-    if (svc) {
-      titleEl.textContent = `Connect ${svc.name}`;
-      badgeEl.textContent = svc.metrics;
-      dotEl.style.background = svc.color;
-      statusBox.textContent = svc.note;
+    if (showGhNotice) {
+      titleEl.textContent = 'Connect Google Health';
+      if (googleHealthConfigured) {
+        statusBox.textContent = 'Click below to authorize read-only Google Health access and pull your resting HR, 7-night average sleep, weight, and latest workout. You can also update any number manually.';
+      } else {
+        statusBox.textContent = 'Live Google Health OAuth v4 is wired up and ready to turn on. Once GOOGLE_HEALTH_CLIENT_ID and GOOGLE_HEALTH_CLIENT_SECRET are added in Vercel (free up to 100 test users), 1-click syncing activates automatically. In the meantime, you can log your metrics manually below.';
+      }
       statusBox.classList.remove('hidden');
-      oauthBox.classList.toggle('hidden', !(svc.id === 'strava' && stravaOAuthConfigured));
-      preferWrap.classList.remove('hidden');
-      preferInput.checked = Object.prototype.hasOwnProperty.call(servicesState, svc.id)
-        ? Boolean(servicesState[svc.id])
-        : true;
-      preferLabel.textContent = svc.preferLabel;
+      oauthBox.classList.toggle('hidden', !googleHealthConfigured);
     } else {
       titleEl.textContent = 'Update Wellness Snapshot';
-      badgeEl.textContent = 'Private Snapshot';
-      dotEl.style.background = '#2D6A4F';
       statusBox.classList.add('hidden');
-      oauthBox.classList.add('hidden');
-      preferWrap.classList.add('hidden');
+      oauthBox.classList.toggle('hidden', !googleHealthConfigured);
     }
 
-    const showAll = !svc;
-    document.getElementById('metricGroupVitals')?.classList.toggle('hidden', !showAll && !svc.groups.includes('vitals'));
-    document.getElementById('metricGroupWeight')?.classList.toggle('hidden', !showAll && !svc.groups.includes('weight'));
-    document.getElementById('metricGroupActivity')?.classList.toggle('hidden', !showAll && !svc.groups.includes('activity'));
+    document.getElementById('metricGroupVitals')?.classList.remove('hidden');
+    document.getElementById('metricGroupWeight')?.classList.remove('hidden');
+    document.getElementById('metricGroupActivity')?.classList.remove('hidden');
 
     document.getElementById('wmRhr').value = Number(w.restingHr) > 0 ? String(Math.round(Number(w.restingHr))) : '';
     document.getElementById('wmSleep').value = Number(w.avgSleepHrs) > 0 ? String(Number(w.avgSleepHrs)) : '';
@@ -2637,31 +2515,30 @@
     document.getElementById('connectServiceModal')?.classList.remove('hidden');
   }
 
-  async function checkStravaStatus() {
+  async function checkGoogleHealthStatus() {
     try {
-      const res = await fetch('/api/strava?action=status', { headers: { Accept: 'application/json' } });
+      const res = await fetch('/api/google-health?action=status', { headers: { Accept: 'application/json' } });
       const data = await res.json().catch(() => null);
       if (res.ok && data?.ok) {
-        stravaOAuthConfigured = Boolean(data.configured);
-        renderWellnessServices(currentSession);
+        googleHealthConfigured = Boolean(data.configured);
+        renderGoogleHealthCard(currentSession);
       }
     } catch {
-      // Static preview or offline — keep default honest state
+      // Static preview or offline
     }
   }
 
-  async function handleStravaCallbackParams() {
+  async function handleGoogleHealthCallbackParams() {
     const params = new URLSearchParams(window.location.search);
-    const err = params.get('strava_error');
-    const syncRaw = params.get('strava_sync');
+    const err = params.get('gh_error');
+    const syncRaw = params.get('gh_sync');
     if (!err && !syncRaw) return;
 
-    // Clean query string immediately while preserving hash
     const cleanUrl = `${window.location.pathname}${window.location.hash || '#wellness'}`;
     history.replaceState(null, '', cleanUrl);
 
     if (err) {
-      showToast('Could not connect Strava. Please try again or paste an activity link.');
+      showToast('Could not connect Google Health. Make sure your account is added as a test user and try again.');
       return;
     }
 
@@ -2670,32 +2547,49 @@
       const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
       const parsed = JSON.parse(atob(padded));
       const patch = {
-        services: { strava: true },
-        stravaAthlete: parsed.athleteName || 'Strava Athlete',
+        services: { google_health: true },
+        googleHealthSyncedAt: parsed.connectedAt || new Date().toISOString(),
       };
-      if (parsed.activity) {
-        patch.latestActivity = parsed.activity;
+      if (Number(parsed.restingHr) > 0) {
+        patch.restingHr = Number(parsed.restingHr);
+        patch.vitalsUpdatedAt = parsed.vitalsUpdatedAt || patch.googleHealthSyncedAt;
       }
+      if (Number(parsed.avgSleepHrs) > 0) {
+        patch.avgSleepHrs = Number(parsed.avgSleepHrs);
+        if (Number(parsed.sleepNights) > 0) patch.sleepNights = Number(parsed.sleepNights);
+        patch.vitalsUpdatedAt = parsed.vitalsUpdatedAt || patch.googleHealthSyncedAt;
+      }
+      if (Number(parsed.weightKg) > 0) {
+        patch.weightKg = Number(parsed.weightKg);
+        patch.weightUpdatedAt = parsed.weightUpdatedAt || patch.googleHealthSyncedAt;
+      }
+      if (parsed.latestActivity && parsed.latestActivity.name) {
+        patch.latestActivity = parsed.latestActivity;
+      }
+
       const updated = await HezziAuth.saveWellness(patch);
       currentSession = updated;
       renderWellnessSnapshot(updated);
-      renderWellnessServices(updated);
-      showToast(parsed.activity ? 'Latest Strava activity synced privately!' : 'Strava connected.');
+      renderGoogleHealthCard(updated);
+      showToast('Google Health metrics synced privately!');
     } catch {
-      showToast('Strava connected, but could not save the activity summary.');
+      showToast('Google Health connected, but could not save the synced summary.');
     }
   }
 
-  document.getElementById('wellnessUpdateMetricsBtn')?.addEventListener('click', () => openServiceModal(''));
+  document.getElementById('wellnessUpdateMetricsBtn')?.addEventListener('click', () => openWellnessMetricsModal(false));
+  document.getElementById('ghManageManualBtn')?.addEventListener('click', () => openWellnessMetricsModal(false));
 
-  document.getElementById('wellnessServicesGrid')?.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-connect-service]');
-    if (!btn) return;
-    openServiceModal(btn.dataset.connectService || '');
+  document.getElementById('ghPrimaryActionBtn')?.addEventListener('click', () => {
+    if (googleHealthConfigured) {
+      window.location.href = '/api/google-health?action=connect';
+    } else {
+      openWellnessMetricsModal(true);
+    }
   });
 
-  document.getElementById('stravaOAuthLaunchBtn')?.addEventListener('click', () => {
-    window.location.href = '/api/strava?action=connect';
+  document.getElementById('ghOAuthLaunchBtn')?.addEventListener('click', () => {
+    window.location.href = '/api/google-health?action=connect';
   });
 
   document.getElementById('weightUnitToggle')?.addEventListener('click', async (e) => {
@@ -2724,75 +2618,64 @@
     const errText = document.getElementById('wmErrorText');
     errBox?.classList.add('hidden');
 
-    const svc = WELLNESS_SERVICES.find((s) => s.id === activeServiceId) || null;
     const patch = {};
     const nowIso = new Date().toISOString();
 
-    if (!svc || svc.groups.includes('vitals')) {
-      const rhrRaw = document.getElementById('wmRhr').value.trim();
-      const sleepRaw = document.getElementById('wmSleep').value.trim();
-      if (rhrRaw !== '') {
-        const rhr = Number(rhrRaw);
-        if (!Number.isFinite(rhr) || rhr < 30 || rhr > 140) {
-          errText.textContent = 'Enter a resting heart rate between 30 and 140 bpm.';
-          errBox?.classList.remove('hidden');
-          return;
-        }
-        patch.restingHr = Math.round(rhr);
-      }
-      if (sleepRaw !== '') {
-        const sleep = Number(sleepRaw);
-        if (!Number.isFinite(sleep) || sleep < 1 || sleep > 16) {
-          errText.textContent = 'Enter average sleep between 1 and 16 hours.';
-          errBox?.classList.remove('hidden');
-          return;
-        }
-        patch.avgSleepHrs = Number(sleep.toFixed(1));
-      }
-      if (rhrRaw !== '' || sleepRaw !== '') patch.vitalsUpdatedAt = nowIso;
-    }
-
-    if (!svc || svc.groups.includes('weight')) {
-      const wRaw = document.getElementById('wmWeight').value.trim();
-      const wUnit = document.getElementById('wmWeightUnit').value === 'kg' ? 'kg' : 'lbs';
-      patch.weightUnit = wUnit;
-      preferredWeightUnit = wUnit;
-      if (wRaw !== '') {
-        const wNum = Number(wRaw);
-        if (!Number.isFinite(wNum) || wNum < 20 || wNum > 500) {
-          errText.textContent = 'Enter a valid weight reading.';
-          errBox?.classList.remove('hidden');
-          return;
-        }
-        patch.weightKg = Number((wUnit === 'kg' ? wNum : wNum / 2.20462262).toFixed(2));
-        patch.weightUpdatedAt = nowIso;
-      }
-    }
-
-    if (!svc || svc.groups.includes('activity')) {
-      const actName = document.getElementById('wmActName').value.trim();
-      const actDist = document.getElementById('wmActDist').value.trim();
-      const actDur = document.getElementById('wmActDur').value.trim();
-      const actUrl = document.getElementById('wmActUrl').value.trim();
-
-      if (actUrl && !/^https?:\/\//i.test(actUrl)) {
-        errText.textContent = 'Activity link must start with https:// or http://';
+    const rhrRaw = document.getElementById('wmRhr').value.trim();
+    const sleepRaw = document.getElementById('wmSleep').value.trim();
+    if (rhrRaw !== '') {
+      const rhr = Number(rhrRaw);
+      if (!Number.isFinite(rhr) || rhr < 30 || rhr > 140) {
+        errText.textContent = 'Enter a resting heart rate between 30 and 140 bpm.';
         errBox?.classList.remove('hidden');
         return;
       }
-      if (actName || actDist || actDur || actUrl) {
-        patch.latestActivity = {
-          name: actName || 'Latest Activity',
-          distanceKm: actDist ? Number(Number(actDist).toFixed(2)) : 0,
-          duration: actDur,
-          url: actUrl,
-          date: nowIso.slice(0, 10),
-        };
+      patch.restingHr = Math.round(rhr);
+    }
+    if (sleepRaw !== '') {
+      const sleep = Number(sleepRaw);
+      if (!Number.isFinite(sleep) || sleep < 1 || sleep > 16) {
+        errText.textContent = 'Enter average sleep between 1 and 16 hours.';
+        errBox?.classList.remove('hidden');
+        return;
       }
+      patch.avgSleepHrs = Number(sleep.toFixed(1));
+    }
+    if (rhrRaw !== '' || sleepRaw !== '') patch.vitalsUpdatedAt = nowIso;
+
+    const wRaw = document.getElementById('wmWeight').value.trim();
+    const wUnit = document.getElementById('wmWeightUnit').value === 'kg' ? 'kg' : 'lbs';
+    patch.weightUnit = wUnit;
+    preferredWeightUnit = wUnit;
+    if (wRaw !== '') {
+      const wNum = Number(wRaw);
+      if (!Number.isFinite(wNum) || wNum < 20 || wNum > 500) {
+        errText.textContent = 'Enter a valid weight reading.';
+        errBox?.classList.remove('hidden');
+        return;
+      }
+      patch.weightKg = Number((wUnit === 'kg' ? wNum : wNum / 2.20462262).toFixed(2));
+      patch.weightUpdatedAt = nowIso;
     }
 
-    if (svc) {
-      patch.services = { [svc.id]: Boolean(document.getElementById('servicePreferInput').checked) };
+    const actName = document.getElementById('wmActName').value.trim();
+    const actDist = document.getElementById('wmActDist').value.trim();
+    const actDur = document.getElementById('wmActDur').value.trim();
+    const actUrl = document.getElementById('wmActUrl').value.trim();
+
+    if (actUrl && !/^https?:\/\//i.test(actUrl)) {
+      errText.textContent = 'Activity link must start with https:// or http://';
+      errBox?.classList.remove('hidden');
+      return;
+    }
+    if (actName || actDist || actDur || actUrl) {
+      patch.latestActivity = {
+        name: actName || 'Latest Workout',
+        distanceKm: actDist ? Number(Number(actDist).toFixed(2)) : 0,
+        duration: actDur,
+        url: actUrl,
+        date: nowIso.slice(0, 10),
+      };
     }
 
     const origLabel = saveBtn.textContent;
@@ -2803,7 +2686,7 @@
       const updated = await HezziAuth.saveWellness(patch);
       currentSession = updated;
       renderWellnessSnapshot(updated);
-      renderWellnessServices(updated);
+      renderGoogleHealthCard(updated);
       closeModal('connectServiceModal');
       showToast('Wellness snapshot saved privately.');
     } catch (err) {
