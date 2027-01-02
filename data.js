@@ -1,5 +1,11 @@
 /**
  * HEZZI CLUB — Structured Editorial & Dashboard Data
+ *
+ * Editorial conventions:
+ *  - Featured gear / affiliate-interest sections use `{ type: 'gearList', items: [{ category, name, description }] }`.
+ *    The `category` label (e.g., "Recovery MVP", "Layering System", "Stability & Traction", "Night Visibility & Fuel")
+ *    renders in signature HEZZI forest green (`--forest-600`) above the bold item name and description.
+ *  - Each story/guide includes `authorName` so private Daps are logged to the recipient for the future Wellness Dashboard.
  */
 
 window.HEZZI_DATA = {
@@ -13,6 +19,7 @@ window.HEZZI_DATA = {
       title: 'Above the Clouds & Into the Fire:\nHow Acatenango Forged the Mental Axe',
       deck: 'Steep volcanic switchbacks, burning knees, a 40-minute reset, and a night when Volcán de Fuego finally broke through the clouds.',
       byline: 'By Winston Huang, Founder of HEZZI CLUB',
+      authorName: 'Winston Huang',
       image: 'assets/acatenango_hero.jpg',
       imagePosition: 'center 72%',
       alt: 'Sunrise view from Acatenango ridge overlooking Volcán de Fuego with hikers along the ridgeline in Guatemala',
@@ -219,6 +226,7 @@ window.HEZZI_DATA = {
       title: 'From Volcanic Summits to 42.2 KM: How 10 Months of Grit Defined My First Marathon',
       deck: 'From a December living room conversation with Sanje and Ed to testing the Mental Axe in Guatemala and crossing the Toronto finish line in 4:16.',
       byline: 'By Winston Huang, Founder of HEZZI CLUB',
+      authorName: 'Winston Huang',
       image: 'assets/marathon_brothers.jpg',
       imagePosition: 'center 40%',
       alt: 'Edwin, Sanjevan, and Winston biting their 2026 TCS Toronto Waterfront Marathon finisher medals',
@@ -413,6 +421,7 @@ window.HEZZI_DATA = {
       title: 'Guatemala in 5 Days: Built Around Acatenango',
       deck: 'How to pace flights, Antigua acclimatization, the overnight volcano trek, and a real recovery day without burning out.',
       byline: 'HEZZI Field Journal',
+      authorName: 'HEZZI CLUB',
       image: 'assets/guide_guatemala_5days.jpg',
       imagePosition: 'center 42%',
       heroPosition: 'center 52%',
@@ -509,6 +518,7 @@ window.HEZZI_DATA = {
       title: 'What to Pack for Acatenango & Fuego',
       deck: 'Sweaty climb on the way up, biting wind at night. Here is what actually earned its spot on our March 2026 hike—adjust depending on the season.',
       byline: 'HEZZI Field Journal',
+      authorName: 'HEZZI CLUB',
       image: 'assets/guide_what_to_pack.jpg',
       imagePosition: 'center 50%',
       heroPosition: 'center 40%',
@@ -585,6 +595,7 @@ window.HEZZI_DATA = {
       title: 'Training for the Grind: Legs & the Mental Axe',
       deck: 'How to prep your knees for steep switchbacks and keep showing up when your brain tells you to stay at basecamp.',
       byline: 'HEZZI Field Journal',
+      authorName: 'HEZZI CLUB',
       image: 'assets/guide_mental_axe.jpg',
       imagePosition: 'center 36%',
       heroPosition: 'center 58%',
